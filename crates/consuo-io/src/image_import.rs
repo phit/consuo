@@ -1,10 +1,40 @@
 use std::collections::HashMap;
+use std::io::Cursor;
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use consuo_core::{ColorMatcher, MatchFilter, PaletteIndex, Project, Stash, StitchCell, ThreadCatalog};
+use consuo_core::{
+    ColorMatcher, MatchFilter, PaletteIndex, Project, ReferenceImage, Stash, StitchCell,
+    ThreadCatalog, encode_base64,
+};
 use image::imageops::FilterType;
-use image::RgbaImage;
+use image::{ImageFormat, RgbaImage};
+
+/// Loads any raster image (PNG, JPG, WebP, BMP) into a self-contained `ReferenceImage`
+/// suitable for tracing underlays/overlays in the Design Studio.
+pub fn load_reference_image(path: &Path) -> Result<ReferenceImage> {
+    let dyn_img = image::open(path)
+        .with_context(|| format!("failed to open reference image {}", path.display()))?;
+    let mut png_bytes = Cursor::new(Vec::new());
+    dyn_img
+        .write_to(&mut png_bytes, ImageFormat::Png)
+        .context("failed to encode reference image as PNG")?;
+    let name = path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("Reference Image")
+        .to_string();
+    Ok(ReferenceImage {
+        name,
+        visible: true,
+        opacity: 0.45,
+        offset_x: 0.0,
+        offset_y: 0.0,
+        scale: 1.0,
+        above_stitches: false,
+        png_base64: encode_base64(png_bytes.get_ref()),
+    })
+}
 
 #[derive(Debug, Clone)]
 pub struct ImageImportOptions {

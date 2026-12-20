@@ -9,9 +9,9 @@ use image::{Rgba, RgbaImage};
 use tempfile::tempdir;
 
 #[test]
-fn native_consuo_round_trip() {
+fn native_consuo_svg_round_trip_with_layers_and_reference() {
     let dir = tempdir().unwrap();
-    let path = dir.path().join("heart.consuo");
+    let path = dir.path().join("heart.consuo.svg");
 
     let mut project = Project::new("Little Heart", 12, 12);
     let red = project.ensure_palette_thread(ThreadId::dmc("666"));
@@ -23,12 +23,21 @@ fn native_consuo_round_trip() {
         red,
         1,
     ));
+    project.add_layer("Outline");
+    project.layers[1].opacity = 0.75;
     project.progress.set_completed(5, 5, true);
 
     save_project(&project, &path).unwrap();
-    let loaded = load_project(&path).unwrap();
+    let raw = std::fs::read_to_string(&path).unwrap();
+    assert!(raw.contains("<svg "));
+    assert!(raw.contains("<rect "));
+    assert!(raw.contains("<line "));
+    assert!(raw.contains("id=\"consuo-data\""));
 
+    let loaded = load_project(&path).unwrap();
     assert_eq!(loaded.title, "Little Heart");
+    assert_eq!(loaded.layers.len(), 2);
+    assert!((loaded.layers[1].opacity - 0.75).abs() < 1e-4);
     assert_eq!(loaded.composite_cell(5, 5), StitchCell::Full(red));
     assert_eq!(loaded.visible_backstitches().len(), 1);
     assert!(loaded.progress.is_completed(5, 5));

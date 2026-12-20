@@ -393,10 +393,13 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         );
     }
 
-    // Layers section
+    // Layers section (Photoshop-style stack: reorder, duplicate, delete, merge, lock, opacity)
+    let active_layer_idx = st.project.active_layer;
+    let layer_count = st.project.layers.len();
     let mut layers_box = div().flex().flex_col().gap_1();
     for (idx, layer) in st.project.layers.iter().enumerate().rev() {
-        let active = st.project.active_layer == idx;
+        let active = active_layer_idx == idx;
+        let op_pct = (layer.opacity * 100.0).round() as u32;
         layers_box = layers_box.child(
             div()
                 .id(SharedString::from(format!("layer-row-{idx}")))
@@ -404,6 +407,8 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 .py_1()
                 .rounded_sm()
                 .bg(if active { accent_soft() } else { bg_elevated() })
+                .border_1()
+                .border_color(if active { accent() } else { border_subtle() })
                 .flex()
                 .items_center()
                 .justify_between()
@@ -414,30 +419,173 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 }))
                 .child(
                     div()
-                        .text_xs()
-                        .text_color(text_primary())
-                        .child(layer.name.clone()),
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(text_primary())
+                                .child(layer.name.clone()),
+                        )
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(text_muted())
+                                .child(format!("{op_pct}%")),
+                        ),
                 )
                 .child(
                     div()
-                        .id(SharedString::from(format!("layer-vis-{idx}")))
-                        .px_1()
-                        .text_xs()
-                        .text_color(if layer.visible {
-                            status_owned()
-                        } else {
-                            text_muted()
-                        })
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            if let Some(l) = this.state.project.layers.get_mut(idx) {
-                                l.visible = !l.visible;
-                            }
-                            cx.notify();
-                        }))
-                        .child(if layer.visible { "Visible" } else { "Hidden" }),
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(
+                            div()
+                                .id(SharedString::from(format!("layer-lock-{idx}")))
+                                .px_1()
+                                .text_xs()
+                                .text_color(if layer.locked {
+                                    status_low()
+                                } else {
+                                    text_muted()
+                                })
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    if let Some(l) = this.state.project.layers.get_mut(idx) {
+                                        l.locked = !l.locked;
+                                    }
+                                    cx.notify();
+                                }))
+                                .child(if layer.locked { "Lock" } else { "Open" }),
+                        )
+                        .child(
+                            div()
+                                .id(SharedString::from(format!("layer-vis-{idx}")))
+                                .px_1()
+                                .text_xs()
+                                .text_color(if layer.visible {
+                                    status_owned()
+                                } else {
+                                    text_muted()
+                                })
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    if let Some(l) = this.state.project.layers.get_mut(idx) {
+                                        l.visible = !l.visible;
+                                    }
+                                    cx.notify();
+                                }))
+                                .child(if layer.visible { "Show" } else { "Hide" }),
+                        ),
                 ),
         );
     }
+
+    // Reference Image Underlay / Tracing Overlay section
+    let ref_section = if let Some(ref_img) = &st.project.reference_image {
+        let op_pct = (ref_img.opacity * 100.0).round() as u32;
+        let sc_pct = (ref_img.scale * 100.0).round() as u32;
+        div()
+            .p_2()
+            .rounded_sm()
+            .bg(bg_elevated())
+            .border_1()
+            .border_color(border_subtle())
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(text_primary())
+                            .child(ref_img.name.clone()),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_1()
+                            .child(action_btn(
+                                if ref_img.visible { "Show" } else { "Hide" },
+                                cx.listener(|this, _, _, cx| {
+                                    if let Some(r) = &mut this.state.project.reference_image {
+                                        r.visible = !r.visible;
+                                    }
+                                    cx.notify();
+                                }),
+                            ))
+                            .child(action_btn(
+                                if ref_img.above_stitches { "Over" } else { "Under" },
+                                cx.listener(|this, _, _, cx| {
+                                    if let Some(r) = &mut this.state.project.reference_image {
+                                        r.above_stitches = !r.above_stitches;
+                                    }
+                                    cx.notify();
+                                }),
+                            ))
+                            .child(action_btn("×", cx.listener(|this, _, _, cx| {
+                                this.state.project.reference_image = None;
+                                this.state.ref_render_image = None;
+                                cx.notify();
+                            }))),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_1()
+                            .child(div().text_xs().text_color(text_muted()).child(format!("Op {op_pct}%")))
+                            .child(action_btn("Op-", cx.listener(|this, _, _, cx| {
+                                if let Some(r) = &mut this.state.project.reference_image {
+                                    r.opacity = (r.opacity - 0.1).clamp(0.05, 1.0);
+                                }
+                                this.state.rebuild_reference_render_image();
+                                cx.notify();
+                            })))
+                            .child(action_btn("Op+", cx.listener(|this, _, _, cx| {
+                                if let Some(r) = &mut this.state.project.reference_image {
+                                    r.opacity = (r.opacity + 0.1).clamp(0.05, 1.0);
+                                }
+                                this.state.rebuild_reference_render_image();
+                                cx.notify();
+                            }))),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_1()
+                            .child(div().text_xs().text_color(text_muted()).child(format!("{sc_pct}%")))
+                            .child(action_btn("Sz-", cx.listener(|this, _, _, cx| {
+                                if let Some(r) = &mut this.state.project.reference_image {
+                                    r.scale = (r.scale - 0.1).clamp(0.2, 3.0);
+                                }
+                                cx.notify();
+                            })))
+                            .child(action_btn("Sz+", cx.listener(|this, _, _, cx| {
+                                if let Some(r) = &mut this.state.project.reference_image {
+                                    r.scale = (r.scale + 0.1).clamp(0.2, 3.0);
+                                }
+                                cx.notify();
+                            }))),
+                    ),
+            )
+    } else {
+        div()
+            .text_xs()
+            .text_color(text_muted())
+            .child("No reference image loaded (click + Ref Image to trace over a photo/sketch).")
+    };
 
     let mut lookup_results = div().flex().flex_col().gap_1();
     for (i, (tid, name, col_rgb, de)) in lookup_matches.into_iter().enumerate() {
@@ -523,14 +671,71 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 .flex()
                 .items_center()
                 .justify_between()
-                .child(section_title("LAYERS"))
-                .child(action_btn("+ Layer", cx.listener(|this, _, _, cx| {
-                    let n = this.state.project.layers.len() + 1;
-                    this.state.project.add_layer(format!("Layer {n}"));
+                .child(section_title(format!("LAYERS ({layer_count})")))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(action_btn("+ Layer", cx.listener(|this, _, _, cx| {
+                            let n = this.state.project.layers.len() + 1;
+                            this.state.project.add_layer(format!("Layer {n}"));
+                            cx.notify();
+                        })))
+                        .child(action_btn("+ Ref Image", cx.listener(|this, _, _, cx| {
+                            this.state.load_reference_image_dialog();
+                            cx.notify();
+                        }))),
+                ),
+        )
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap_1()
+                .child(action_btn("↑", cx.listener(|this, _, _, cx| {
+                    let idx = this.state.project.active_layer;
+                    this.state.project.move_layer_up(idx);
+                    cx.notify();
+                })))
+                .child(action_btn("↓", cx.listener(|this, _, _, cx| {
+                    let idx = this.state.project.active_layer;
+                    this.state.project.move_layer_down(idx);
+                    cx.notify();
+                })))
+                .child(action_btn("Dup", cx.listener(|this, _, _, cx| {
+                    let idx = this.state.project.active_layer;
+                    this.state.project.duplicate_layer(idx);
+                    cx.notify();
+                })))
+                .child(action_btn("Merge", cx.listener(|this, _, _, cx| {
+                    let idx = this.state.project.active_layer;
+                    this.state.project.merge_layer_down(idx);
+                    cx.notify();
+                })))
+                .child(action_btn("L-", cx.listener(|this, _, _, cx| {
+                    let idx = this.state.project.active_layer;
+                    if let Some(l) = this.state.project.layers.get_mut(idx) {
+                        l.opacity = (l.opacity - 0.25).clamp(0.25, 1.0);
+                    }
+                    cx.notify();
+                })))
+                .child(action_btn("L+", cx.listener(|this, _, _, cx| {
+                    let idx = this.state.project.active_layer;
+                    if let Some(l) = this.state.project.layers.get_mut(idx) {
+                        l.opacity = (l.opacity + 0.25).clamp(0.25, 1.0);
+                    }
+                    cx.notify();
+                })))
+                .child(action_btn("Del", cx.listener(|this, _, _, cx| {
+                    let idx = this.state.project.active_layer;
+                    this.state.project.delete_layer(idx);
                     cx.notify();
                 }))),
         )
         .child(layers_box)
+        .child(section_title("REFERENCE UNDERLAY"))
+        .child(ref_section)
 }
 
 pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {

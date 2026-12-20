@@ -5,7 +5,7 @@ pub mod oxs;
 pub mod stash_db;
 
 pub use dmc_html_import::{DmcHtmlImportReport, DmcHtmlRow, import_dmc_html_into_stash, parse_dmc_html};
-pub use image_import::{ImageImportOptions, import_image_file, import_rgba_image};
-pub use native::{load_project, save_project};
+pub use image_import::{ImageImportOptions, import_image_file, import_rgba_image, load_reference_image};
+pub use native::{deserialize_project_svg, load_project, save_project, serialize_project_svg};
 pub use oxs::{export_oxs, export_oxs_string, import_oxs, import_oxs_str};
 pub use stash_db::StashStore;

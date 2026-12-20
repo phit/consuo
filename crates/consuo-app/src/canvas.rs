@@ -1,8 +1,8 @@
-use consuo_core::{HalfGridPoint, StitchCell};
+use consuo_core::HalfGridPoint;
 use gpui::{
-    Bounds, Context, InteractiveElement, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, ParentElement, PathBuilder, Pixels, Point, Rgba, ScrollDelta, ScrollWheelEvent,
-    Styled, Window, canvas, div, fill, point, px, rgb, rgba, size,
+    Bounds, Context, Corners, InteractiveElement, IntoElement, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, ParentElement, PathBuilder, Pixels, Point, Rgba, ScrollDelta,
+    ScrollWheelEvent, Styled, Window, canvas, div, fill, point, px, rgb, rgba, size,
 };
 
 use crate::ConsuoApp;
@@ -174,6 +174,23 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
         fabric_color,
     ));
 
+    // 1b. Reference image underlay (when behind stitches)
+    if let (Some(ref_meta), Some(render_img)) = (&project.reference_image, &st.ref_render_image) {
+        if ref_meta.visible && !ref_meta.above_stitches {
+            paint_reference_image(
+                window,
+                render_img.clone(),
+                ref_meta,
+                st.ref_image_aspect,
+                origin_x,
+                origin_y,
+                pat_w,
+                pat_h,
+                cell_px,
+            );
+        }
+    }
+
     // Viewport culling bounds
     let view_left = f32::from(bounds.origin.x);
     let view_top = f32::from(bounds.origin.y);
@@ -187,10 +204,10 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
 
     let is_stitch_mode = st.mode == AppMode::Stitch;
 
-    // 2. Visible stitch cells
+    // 2. Visible stitch cells (respecting layer opacity)
     for y in min_y..max_y {
         for x in min_x..max_x {
-            let StitchCell::Full(pal_idx) = project.composite_cell(x, y) else {
+            let Some((pal_idx, layer_opacity)) = project.composite_cell_with_opacity(x, y) else {
                 continue;
             };
             let Some(entry) = project.palette.get(pal_idx as usize) else {
@@ -203,13 +220,14 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
             let dimmed = st.highlight_active_color && !is_highlighted;
             let completed = is_stitch_mode && project.progress.is_completed(x, y);
 
-            let alpha = if completed {
+            let base_alpha = if completed {
                 0.22
             } else if dimmed {
                 0.18
             } else {
                 1.0
             };
+            let alpha = base_alpha * layer_opacity;
 
             match st.render_mode {
                 CanvasRenderMode::PixelArt | CanvasRenderMode::SymbolsColor => {
@@ -363,6 +381,51 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
             window.paint_path(path, rgb(0xd97757));
         }
     }
+
+    // 6. Reference image overlay (when above stitches)
+    if let (Some(ref_meta), Some(render_img)) = (&project.reference_image, &st.ref_render_image) {
+        if ref_meta.visible && ref_meta.above_stitches {
+            paint_reference_image(
+                window,
+                render_img.clone(),
+                ref_meta,
+                st.ref_image_aspect,
+                origin_x,
+                origin_y,
+                pat_w,
+                pat_h,
+                cell_px,
+            );
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn paint_reference_image(
+    window: &mut Window,
+    render_img: std::sync::Arc<gpui::RenderImage>,
+    ref_meta: &consuo_core::ReferenceImage,
+    aspect: f32,
+    origin_x: f32,
+    origin_y: f32,
+    pat_w: f32,
+    pat_h: f32,
+    cell_px: f32,
+) {
+    let scale = ref_meta.scale.max(0.1);
+    let pat_aspect = if pat_h > 0.0 { pat_w / pat_h } else { 1.0 };
+    let (draw_w, draw_h) = if aspect >= pat_aspect {
+        let w = pat_w * scale;
+        (w, w / aspect.max(0.01))
+    } else {
+        let h = pat_h * scale;
+        (h * aspect, h)
+    };
+    let draw_x = origin_x + (pat_w - draw_w) * 0.5 + ref_meta.offset_x * cell_px;
+    let draw_y = origin_y + (pat_h - draw_h) * 0.5 + ref_meta.offset_y * cell_px;
+
+    let img_bounds = Bounds::new(point(px(draw_x), px(draw_y)), size(px(draw_w), px(draw_h)));
+    let _ = window.paint_image(img_bounds, Corners::default(), render_img, 0, false);
 }
 
 fn half_grid_to_screen(

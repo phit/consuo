@@ -192,6 +192,19 @@ pub enum SymmetryMode {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReferenceImage {
+    pub name: String,
+    pub visible: bool,
+    pub opacity: f32,
+    pub offset_x: f32,
+    pub offset_y: f32,
+    pub scale: f32,
+    pub above_stitches: bool,
+    /// PNG bytes stored as base64 so projects remain self-contained in `.consuo.svg`.
+    pub png_base64: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Project {
     pub format_version: u32,
     pub id: Uuid,
@@ -204,6 +217,8 @@ pub struct Project {
     pub palette: Vec<PaletteEntry>,
     pub layers: Vec<PatternLayer>,
     pub active_layer: usize,
+    #[serde(default)]
+    pub reference_image: Option<ReferenceImage>,
     pub progress: StitchProgress,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -229,6 +244,7 @@ impl Project {
             palette: Vec::new(),
             layers: vec![base_layer],
             active_layer: 0,
+            reference_image: None,
             progress: StitchProgress::new(width, height),
             created_at: now,
             updated_at: now,
@@ -316,12 +332,104 @@ impl Project {
         out
     }
 
+    /// Composites the top-most visible non-empty stitch at `(x, y)` along with its layer opacity.
+    pub fn composite_cell_with_opacity(&self, x: u32, y: u32) -> Option<(PaletteIndex, f32)> {
+        if !self.in_bounds(x, y) {
+            return None;
+        }
+        let idx = self.cell_index(x, y);
+        for layer in self.layers.iter().rev() {
+            if !layer.visible || layer.opacity <= 0.0 {
+                continue;
+            }
+            if let Some(&StitchCell::Full(pal)) = layer.cells.get(idx) {
+                return Some((pal, layer.opacity.clamp(0.0, 1.0)));
+            }
+        }
+        None
+    }
+
     pub fn add_layer(&mut self, name: impl Into<String>) -> usize {
         let layer = PatternLayer::new(name, self.width, self.height);
         self.layers.push(layer);
         self.active_layer = self.layers.len() - 1;
         self.updated_at = Utc::now();
         self.active_layer
+    }
+
+    pub fn duplicate_layer(&mut self, idx: usize) -> Option<usize> {
+        let src = self.layers.get(idx)?.clone();
+        let mut dup = src;
+        dup.id = Uuid::new_v4();
+        dup.name = format!("{} copy", dup.name);
+        for bs in &mut dup.backstitches {
+            bs.id = Uuid::new_v4();
+        }
+        let insert_at = idx + 1;
+        self.layers.insert(insert_at, dup);
+        self.active_layer = insert_at;
+        self.updated_at = Utc::now();
+        Some(insert_at)
+    }
+
+    pub fn delete_layer(&mut self, idx: usize) -> bool {
+        if self.layers.len() <= 1 || idx >= self.layers.len() {
+            return false;
+        }
+        self.layers.remove(idx);
+        if self.active_layer >= self.layers.len() {
+            self.active_layer = self.layers.len() - 1;
+        }
+        self.updated_at = Utc::now();
+        true
+    }
+
+    /// Moves layer one step toward the top of the stack (`idx + 1`).
+    pub fn move_layer_up(&mut self, idx: usize) -> bool {
+        if idx + 1 >= self.layers.len() {
+            return false;
+        }
+        self.layers.swap(idx, idx + 1);
+        if self.active_layer == idx {
+            self.active_layer = idx + 1;
+        } else if self.active_layer == idx + 1 {
+            self.active_layer = idx;
+        }
+        self.updated_at = Utc::now();
+        true
+    }
+
+    /// Moves layer one step toward the bottom of the stack (`idx - 1`).
+    pub fn move_layer_down(&mut self, idx: usize) -> bool {
+        if idx == 0 || idx >= self.layers.len() {
+            return false;
+        }
+        self.layers.swap(idx, idx - 1);
+        if self.active_layer == idx {
+            self.active_layer = idx - 1;
+        } else if self.active_layer == idx - 1 {
+            self.active_layer = idx;
+        }
+        self.updated_at = Utc::now();
+        true
+    }
+
+    /// Merges `layers[idx]` down into `layers[idx - 1]`.
+    pub fn merge_layer_down(&mut self, idx: usize) -> bool {
+        if idx == 0 || idx >= self.layers.len() {
+            return false;
+        }
+        let top = self.layers.remove(idx);
+        let below = &mut self.layers[idx - 1];
+        for (dst, src) in below.cells.iter_mut().zip(top.cells.into_iter()) {
+            if !src.is_empty() {
+                *dst = src;
+            }
+        }
+        below.backstitches.extend(top.backstitches);
+        self.active_layer = idx - 1;
+        self.updated_at = Utc::now();
+        true
     }
 
     pub fn symmetry_points(&self, x: u32, y: u32, mode: SymmetryMode) -> Vec<(u32, u32)> {

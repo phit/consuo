@@ -1,13 +1,15 @@
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use consuo_core::{
     Backstitch, CellDelta, CommandHistory, DmcLine, EditCommand, HalfGridPoint, PaletteIndex,
-    Project, Stash, StitchCell, SymmetryMode, ThreadId, bresenham_line,
+    Project, Stash, StitchCell, SymmetryMode, ThreadId, bresenham_line, decode_base64,
 };
 use consuo_io::{
     ImageImportOptions, StashStore, export_oxs, import_dmc_html_into_stash, import_image_file,
-    import_oxs, load_project, save_project,
+    import_oxs, load_project, load_reference_image, save_project,
 };
+use gpui::RenderImage;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppMode {
@@ -79,6 +81,10 @@ pub struct ConsuoState {
     pub history: CommandHistory,
     pub stash: Stash,
     pub stash_store: Option<StashStore>,
+
+    // Cached GPU texture for the background/tracing reference image
+    pub ref_render_image: Option<Arc<RenderImage>>,
+    pub ref_image_aspect: f32,
 
     // Design tools & view
     pub tool: DesignTool,
@@ -153,6 +159,8 @@ impl ConsuoState {
             history: CommandHistory::new(250),
             stash,
             stash_store,
+            ref_render_image: None,
+            ref_image_aspect: 1.0,
             tool: DesignTool::Pencil,
             render_mode: CanvasRenderMode::PixelArt,
             symmetry: SymmetryMode::None,
@@ -352,9 +360,54 @@ impl ConsuoState {
         }
     }
 
+    pub fn rebuild_reference_render_image(&mut self) {
+        let Some(ref_img) = &self.project.reference_image else {
+            self.ref_render_image = None;
+            return;
+        };
+        let Some(png_bytes) = decode_base64(&ref_img.png_base64) else {
+            self.ref_render_image = None;
+            return;
+        };
+        let Ok(dyn_img) = image::load_from_memory(&png_bytes) else {
+            self.ref_render_image = None;
+            return;
+        };
+        let mut rgba = dyn_img.to_rgba8();
+        let (w, h) = rgba.dimensions();
+        self.ref_image_aspect = if h > 0 { w as f32 / h as f32 } else { 1.0 };
+
+        // GPUI RenderImage expects BGRA8; also bake reference opacity into alpha channel.
+        let opacity = ref_img.opacity.clamp(0.0, 1.0);
+        for px in rgba.pixels_mut() {
+            let [r, g, b, a] = px.0;
+            let new_a = ((a as f32) * opacity).round().clamp(0.0, 255.0) as u8;
+            px.0 = [b, g, r, new_a];
+        }
+        let frame = image::Frame::new(rgba);
+        self.ref_render_image = Some(Arc::new(RenderImage::new(vec![frame])));
+    }
+
+    pub fn load_reference_image_dialog(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .add_filter("Reference Image", &["png", "jpg", "jpeg", "webp", "bmp"])
+            .pick_file();
+        if let Some(path) = picked {
+            match load_reference_image(&path) {
+                Ok(ref_img) => {
+                    let name = ref_img.name.clone();
+                    self.project.reference_image = Some(ref_img);
+                    self.rebuild_reference_render_image();
+                    self.status_message = format!("Loaded reference image: {name}");
+                }
+                Err(err) => self.status_message = format!("Reference image failed: {err}"),
+            }
+        }
+    }
+
     pub fn open_project_dialog(&mut self) {
         let picked = rfd::FileDialog::new()
-            .add_filter("Consuo Project", &["consuo"])
+            .add_filter("Consuo Project (SVG / JSON)", &["svg", "consuo"])
             .pick_file();
         if let Some(path) = picked {
             match load_project(&path) {
@@ -363,6 +416,7 @@ impl ConsuoState {
                     self.project_path = Some(path.clone());
                     self.history.clear();
                     self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                    self.rebuild_reference_render_image();
                     self.status_message = format!("Opened {}", path.display());
                 }
                 Err(err) => self.status_message = format!("Open failed: {err}"),
@@ -373,8 +427,8 @@ impl ConsuoState {
     pub fn save_project_dialog(&mut self) {
         let target = self.project_path.clone().or_else(|| {
             rfd::FileDialog::new()
-                .set_file_name(format!("{}.consuo", self.project.title.replace(' ', "_")))
-                .add_filter("Consuo Project", &["consuo"])
+                .set_file_name(format!("{}.consuo.svg", self.project.title.replace(' ', "_")))
+                .add_filter("Consuo Hybrid SVG", &["svg"])
                 .save_file()
         });
         if let Some(path) = target {

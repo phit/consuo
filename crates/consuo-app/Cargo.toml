@@ -8,5 +8,6 @@ anyhow.workspace = true
 consuo-core = { path = "../consuo-core" }
 consuo-io = { path = "../consuo-io" }
 gpui.workspace = true
+image.workspace = true
 rfd.workspace = true
 uuid.workspace = true
