@@ -1,24 +1,27 @@
 use consuo_core::HalfGridPoint;
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Bounds, Context, Corners, InteractiveElement, IntoElement, MouseButton, MouseDownEvent,
+    App, Bounds, Context, Corners, InteractiveElement, IntoElement, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, ParentElement, PathBuilder, Pixels, Point, Rgba, ScrollDelta,
-    ScrollWheelEvent, StatefulInteractiveElement, Styled, Window, canvas, div, fill, point, px,
-    rgb, rgba, size,
+    ScrollWheelEvent, SharedString, StatefulInteractiveElement, Styled, TextRun, Window, canvas,
+    div, fill, font, point, px, rgb, rgba, size,
 };
 
 use crate::ConsuoApp;
 use crate::state::{AppMode, CanvasRenderMode, DesignTool};
 use crate::theme::{
-    accent, bg_panel, contrasting_symbol_color, rgb_bytes_alpha_to_hsla, rgb_bytes_to_hsla,
-    text_primary,
+    accent, bg_panel, border_subtle, contrasting_symbol_color, rgb_bytes_alpha_to_hsla,
+    rgb_bytes_to_hsla, text_muted, text_primary,
 };
 
 pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {
     let entity = cx.entity().clone();
     let entity_paint = entity.clone();
+    let entity_mini = cx.entity().clone();
+    let entity_mini_paint = entity_mini.clone();
     let space_panning = app.state.space_held || app.state.is_panning;
     let moving_ref = app.state.moving_ref_image && app.state.project.reference_image.is_some();
+    let show_minimap = app.state.show_minimap;
 
     div()
         .id("stitch-canvas-container")
@@ -191,16 +194,60 @@ pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> imp
                 move |bounds, _window, cx| {
                     entity.update(cx, |this, _| {
                         this.last_canvas_origin = Some(bounds.origin);
+                        this.last_canvas_bounds = Some(bounds);
                     });
                     bounds
                 },
                 move |bounds: Bounds<Pixels>, _, window: &mut Window, cx| {
-                    let app_ref = entity_paint.read(cx);
-                    paint_pattern(app_ref, bounds, window);
+                    entity_paint.update(cx, |this, cx| {
+                        paint_pattern(this, bounds, window, cx);
+                    });
                 },
             )
             .size_full(),
         )
+        .when(show_minimap, |el| {
+            el.child(
+                div()
+                    .id("canvas-minimap")
+                    .absolute()
+                    .bottom(px(12.0))
+                    .left(px(12.0))
+                    .w(px(136.0))
+                    .h(px(136.0))
+                    .p_1()
+                    .rounded_md()
+                    .bg(bg_panel())
+                    .border_1()
+                    .border_color(border_subtle())
+                    .shadow_md()
+                    .cursor_pointer()
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|this, event: &MouseDownEvent, _, cx| {
+                            cx.stop_propagation();
+                            this.state.dragging_minimap = true;
+                            this.jump_camera_from_minimap(event.position);
+                            cx.notify();
+                        }),
+                    )
+                    .child(
+                        canvas(
+                            move |bounds, _window, cx| {
+                                entity_mini.update(cx, |this, _| {
+                                    this.last_minimap_bounds = Some(bounds);
+                                });
+                                bounds
+                            },
+                            move |bounds: Bounds<Pixels>, _, window: &mut Window, cx| {
+                                let app_ref = entity_mini_paint.read(cx);
+                                paint_minimap(app_ref, bounds, window);
+                            },
+                        )
+                        .size_full(),
+                    ),
+            )
+        })
         .when(moving_ref, |el| {
             el.child(
                 div()
@@ -243,7 +290,7 @@ pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> imp
         })
 }
 
-fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
+fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
     let st = &app.state;
     let project = &st.project;
     let cell_px = st.zoom;
@@ -252,6 +299,43 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
 
     let pat_w = project.width as f32 * cell_px;
     let pat_h = project.height as f32 * cell_px;
+
+    // Pre-shape chart symbols once per palette entry for 120 FPS rendering
+    let show_symbols = matches!(
+        st.render_mode,
+        CanvasRenderMode::SymbolsColor | CanvasRenderMode::SymbolsBw
+    ) && cell_px >= 9.0;
+    let sym_font_size = px((cell_px * 0.64).clamp(7.0, 26.0));
+    let ui_font = font("Segoe UI");
+    let shaped_symbols: Vec<Option<gpui::ShapedLine>> = if show_symbols {
+        project
+            .palette
+            .iter()
+            .map(|entry| {
+                let s = SharedString::from(entry.symbol.to_string());
+                let sym_col = if st.render_mode == CanvasRenderMode::SymbolsBw {
+                    rgb(0x141418).into()
+                } else {
+                    contrasting_symbol_color(entry.rgb)
+                };
+                let run = TextRun {
+                    len: s.len(),
+                    font: ui_font.clone(),
+                    color: sym_col,
+                    background_color: None,
+                    underline: None,
+                    strikethrough: None,
+                };
+                Some(
+                    window
+                        .text_system()
+                        .shape_line(s, sym_font_size, &[run], None),
+                )
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
 
     // 1. Fabric background quad
     let fabric_color = if st.render_mode == CanvasRenderMode::SymbolsBw {
@@ -326,20 +410,12 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
                         Bounds::new(point(px(cx_px), px(cy_px)), size(px(cell_px), px(cell_px))),
                         color,
                     ));
-                    // Subtle symbol marker in SymbolsColor when zoomed in
-                    if st.render_mode == CanvasRenderMode::SymbolsColor && cell_px >= 10.0 {
-                        let dot_size = (cell_px * 0.24).max(2.0);
-                        let sym_col = contrasting_symbol_color(entry.rgb);
-                        window.paint_quad(fill(
-                            Bounds::new(
-                                point(
-                                    px(cx_px + (cell_px - dot_size) * 0.5),
-                                    px(cy_px + (cell_px - dot_size) * 0.5),
-                                ),
-                                size(px(dot_size), px(dot_size)),
-                            ),
-                            sym_col,
-                        ));
+                    if st.render_mode == CanvasRenderMode::SymbolsColor && show_symbols {
+                        if let Some(Some(shaped)) = shaped_symbols.get(pal_idx as usize) {
+                            let tx = cx_px + (cell_px - f32::from(shaped.width)) * 0.5;
+                            let ty = cy_px + (cell_px - f32::from(sym_font_size)) * 0.42;
+                            let _ = shaped.paint(point(px(tx), px(ty)), px(cell_px), window, cx);
+                        }
                     }
                 }
                 CanvasRenderMode::SymbolsBw => {
@@ -348,15 +424,22 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
                     } else if completed {
                         rgba(0x4caf7d44)
                     } else {
-                        rgba(0x00000014)
+                        rgba(0x0000000a)
                     };
                     window.paint_quad(fill(
                         Bounds::new(
-                            point(px(cx_px + 1.0), px(cy_px + 1.0)),
-                            size(px((cell_px - 2.0).max(1.0)), px((cell_px - 2.0).max(1.0))),
+                            point(px(cx_px + 0.5), px(cy_px + 0.5)),
+                            size(px((cell_px - 1.0).max(1.0)), px((cell_px - 1.0).max(1.0))),
                         ),
                         shade,
                     ));
+                    if show_symbols {
+                        if let Some(Some(shaped)) = shaped_symbols.get(pal_idx as usize) {
+                            let tx = cx_px + (cell_px - f32::from(shaped.width)) * 0.5;
+                            let ty = cy_px + (cell_px - f32::from(sym_font_size)) * 0.42;
+                            let _ = shaped.paint(point(px(tx), px(ty)), px(cell_px), window, cx);
+                        }
+                    }
                 }
                 CanvasRenderMode::RealisticStitch => {
                     let stroke_w = (cell_px * 0.24).clamp(1.2, 6.0);
@@ -410,8 +493,9 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
         }
     }
 
-    // 4. Major 10x10 grid lines
+    // 4. Major 10x10 grid lines & coordinate rulers
     let major = rgba(0x11111888);
+    let ruler_font_size = px(10.0);
     let mut gx_cell = (min_x / 10) * 10;
     while gx_cell <= max_x {
         let gx = origin_x + gx_cell as f32 * cell_px;
@@ -419,6 +503,26 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
             Bounds::new(point(px(gx), px(origin_y)), size(px(1.8), px(pat_h))),
             major,
         ));
+        if gx_cell > 0 && cell_px >= 4.0 {
+            let label = SharedString::from(gx_cell.to_string());
+            let run = TextRun {
+                len: label.len(),
+                font: ui_font.clone(),
+                color: text_muted().into(),
+                background_color: None,
+                underline: None,
+                strikethrough: None,
+            };
+            let shaped = window
+                .text_system()
+                .shape_line(label, ruler_font_size, &[run], None);
+            let _ = shaped.paint(
+                point(px(gx - f32::from(shaped.width) * 0.5), px(origin_y - 14.0)),
+                px(12.0),
+                window,
+                cx,
+            );
+        }
         gx_cell += 10;
     }
     let mut gy_cell = (min_y / 10) * 10;
@@ -428,6 +532,26 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
             Bounds::new(point(px(origin_x), px(gy)), size(px(pat_w), px(1.8))),
             major,
         ));
+        if gy_cell > 0 && cell_px >= 4.0 {
+            let label = SharedString::from(gy_cell.to_string());
+            let run = TextRun {
+                len: label.len(),
+                font: ui_font.clone(),
+                color: text_muted().into(),
+                background_color: None,
+                underline: None,
+                strikethrough: None,
+            };
+            let shaped = window
+                .text_system()
+                .shape_line(label, ruler_font_size, &[run], None);
+            let _ = shaped.paint(
+                point(px(origin_x - f32::from(shaped.width) - 5.0), px(gy - 6.0)),
+                px(12.0),
+                window,
+                cx,
+            );
+        }
         gy_cell += 10;
     }
 
@@ -547,4 +671,76 @@ fn half_grid_to_screen(
         px(origin_x + (pt.x as f32 * 0.5) * cell_px),
         px(origin_y + (pt.y as f32 * 0.5) * cell_px),
     )
+}
+
+fn paint_minimap(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
+    let st = &app.state;
+    let project = &st.project;
+    let ox = f32::from(bounds.origin.x);
+    let oy = f32::from(bounds.origin.y);
+    let mw = f32::from(bounds.size.width).max(1.0);
+    let mh = f32::from(bounds.size.height).max(1.0);
+
+    // Fabric background
+    window.paint_quad(fill(
+        Bounds::new(point(px(ox), px(oy)), size(px(mw), px(mh))),
+        rgb_bytes_to_hsla(project.fabric.color_rgb),
+    ));
+
+    let pw = project.width.max(1);
+    let ph = project.height.max(1);
+    let step_x = (pw / 80).max(1);
+    let step_y = (ph / 80).max(1);
+    let cell_w = mw / pw as f32;
+    let cell_h = mh / ph as f32;
+
+    let mut y = 0;
+    while y < ph {
+        let mut x = 0;
+        while x < pw {
+            if let Some((pal, _)) = project.composite_cell_with_opacity(x, y) {
+                if let Some(entry) = project.palette.get(pal as usize) {
+                    window.paint_quad(fill(
+                        Bounds::new(
+                            point(px(ox + x as f32 * cell_w), px(oy + y as f32 * cell_h)),
+                            size(
+                                px((cell_w * step_x as f32).max(1.2)),
+                                px((cell_h * step_y as f32).max(1.2)),
+                            ),
+                        ),
+                        rgb_bytes_to_hsla(entry.rgb),
+                    ));
+                }
+            }
+            x += step_x;
+        }
+        y += step_y;
+    }
+
+    // Current viewport indicator box
+    if let Some(cb) = app.last_canvas_bounds {
+        let view_w = f32::from(cb.size.width);
+        let view_h = f32::from(cb.size.height);
+        let v_x0 = (-st.pan_x / st.zoom).clamp(0.0, pw as f32);
+        let v_y0 = (-st.pan_y / st.zoom).clamp(0.0, ph as f32);
+        let v_x1 = ((view_w - st.pan_x) / st.zoom).clamp(0.0, pw as f32);
+        let v_y1 = ((view_h - st.pan_y) / st.zoom).clamp(0.0, ph as f32);
+
+        let rx = ox + v_x0 * cell_w;
+        let ry = oy + v_y0 * cell_h;
+        let rw = ((v_x1 - v_x0) * cell_w).max(4.0);
+        let rh = ((v_y1 - v_y0) * cell_h).max(4.0);
+        let c = accent();
+
+        window.paint_quad(fill(Bounds::new(point(px(rx), px(ry)), size(px(rw), px(1.5))), c));
+        window.paint_quad(fill(
+            Bounds::new(point(px(rx), px(ry + rh - 1.5)), size(px(rw), px(1.5))),
+            c,
+        ));
+        window.paint_quad(fill(Bounds::new(point(px(rx), px(ry)), size(px(1.5), px(rh))), c));
+        window.paint_quad(fill(
+            Bounds::new(point(px(rx + rw - 1.5), px(ry)), size(px(1.5), px(rh))),
+            c,
+        ));
+    }
 }

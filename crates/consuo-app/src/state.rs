@@ -108,10 +108,12 @@ pub struct ConsuoState {
     pub active_palette_idx: Option<PaletteIndex>,
     pub highlight_active_color: bool,
 
-    // Canvas camera
+    // Canvas camera & overlays
     pub zoom: f32,
     pub pan_x: f32,
     pub pan_y: f32,
+    pub show_minimap: bool,
+    pub dragging_minimap: bool,
 
     // Active pointer interaction
     pub next_stroke_id: u64,
@@ -223,6 +225,8 @@ impl ConsuoState {
             zoom: 16.0,
             pan_x: 32.0,
             pan_y: 32.0,
+            show_minimap: true,
+            dragging_minimap: false,
             next_stroke_id: 1,
             current_stroke_id: None,
             last_painted_cell: None,

@@ -27,6 +27,8 @@ pub struct ConsuoApp {
     pub state: ConsuoState,
     pub focus_handle: FocusHandle,
     pub last_canvas_origin: Option<Point<Pixels>>,
+    pub last_canvas_bounds: Option<Bounds<Pixels>>,
+    pub last_minimap_bounds: Option<Bounds<Pixels>>,
     pub last_sv_bounds: Option<Bounds<Pixels>>,
     pub last_hue_bounds: Option<Bounds<Pixels>>,
     pub last_layer_op_bounds: Option<Bounds<Pixels>>,
@@ -40,12 +42,32 @@ impl ConsuoApp {
             state: ConsuoState::new(),
             focus_handle: cx.focus_handle(),
             last_canvas_origin: None,
+            last_canvas_bounds: None,
+            last_minimap_bounds: None,
             last_sv_bounds: None,
             last_hue_bounds: None,
             last_layer_op_bounds: None,
             last_ref_op_bounds: None,
             last_ref_scale_bounds: None,
         }
+    }
+
+    pub fn jump_camera_from_minimap(&mut self, pos: Point<Pixels>) {
+        let (Some(mb), Some(cb)) = (self.last_minimap_bounds, self.last_canvas_bounds) else {
+            return;
+        };
+        let mw = f32::from(mb.size.width).max(1.0);
+        let mh = f32::from(mb.size.height).max(1.0);
+        let fx = (f32::from(pos.x - mb.origin.x) / mw).clamp(0.0, 1.0);
+        let fy = (f32::from(pos.y - mb.origin.y) / mh).clamp(0.0, 1.0);
+
+        let target_cell_x = fx * self.state.project.width as f32;
+        let target_cell_y = fy * self.state.project.height as f32;
+        let view_w = f32::from(cb.size.width);
+        let view_h = f32::from(cb.size.height);
+
+        self.state.pan_x = view_w * 0.5 - target_cell_x * self.state.zoom;
+        self.state.pan_y = view_h * 0.5 - target_cell_y * self.state.zoom;
     }
 
     pub fn update_layer_opacity_from_position(&mut self, pos: Point<Pixels>) {
@@ -364,6 +386,10 @@ impl Render for ConsuoApp {
                     this.update_hue_from_position(event.position);
                     changed = true;
                 }
+                if this.state.dragging_minimap {
+                    this.jump_camera_from_minimap(event.position);
+                    changed = true;
+                }
                 if changed {
                     cx.notify();
                 }
@@ -376,7 +402,8 @@ impl Render for ConsuoApp {
                         || this.state.dragging_ref_opacity
                         || this.state.dragging_ref_scale
                         || this.state.dragging_sv
-                        || this.state.dragging_hue;
+                        || this.state.dragging_hue
+                        || this.state.dragging_minimap;
                     if was_dragging {
                         this.state.dragging_dock_splitter = false;
                         this.state.last_splitter_y = None;
@@ -385,6 +412,7 @@ impl Render for ConsuoApp {
                         this.state.dragging_ref_scale = false;
                         this.state.dragging_sv = false;
                         this.state.dragging_hue = false;
+                        this.state.dragging_minimap = false;
                         cx.notify();
                     }
                 }),

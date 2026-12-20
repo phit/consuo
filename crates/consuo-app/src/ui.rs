@@ -386,6 +386,17 @@ pub fn render_top_menu_dropdown(
                     }),
                 ))
                 .child(dropdown_item(
+                    "menu-toggle-minimap",
+                    Icon::Photo,
+                    "Show Minimap",
+                    app.state.show_minimap,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.show_minimap = !this.state.show_minimap;
+                        this.state.open_menu = None;
+                        cx.notify();
+                    }),
+                ))
+                .child(dropdown_item(
                     "menu-reset-view",
                     Icon::ArrowsRightLeft,
                     "Reset Zoom & Position",
