@@ -13,7 +13,7 @@ use crate::ConsuoApp;
 use crate::color_picker::render_color_picker;
 use crate::icons::{Icon, render_icon};
 use crate::state::{
-    AppMode, CanvasRenderMode, DesignTool, StashSort, TextFieldTarget, TopMenu,
+    AppMode, CanvasRenderMode, DesignTool, StashSort, StitchTool, TextFieldTarget, TopMenu,
 };
 use crate::theme::{
     accent, accent_soft, bg_app, bg_elevated, bg_hover, bg_panel, border_subtle, rgb_bytes_to_hsla,
@@ -594,11 +594,30 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
 
     if is_stitch {
         let (done, total) = st.project.progress.completion_summary(&st.project);
+        let remaining = total.saturating_sub(done);
         let pct = if total > 0 {
             (done as f32 / total as f32) * 100.0
         } else {
             0.0
         };
+        let elapsed = st.current_session_secs();
+        let mins = elapsed / 60;
+        let secs = elapsed % 60;
+        let rate_per_hr = if elapsed >= 10 && st.session_stitches_marked > 0 {
+            Some((st.session_stitches_marked as f32) / (elapsed as f32 / 3600.0))
+        } else {
+            None
+        };
+        let eta_text = match rate_per_hr {
+            Some(r) if r > 1.0 && remaining > 0 => {
+                let hrs = remaining as f32 / r;
+                format!("~{hrs:.1}h left ({r:.0}/hr)")
+            }
+            _ => format!("{} session st", st.session_stitches_marked),
+        };
+        let bs_done = st.project.progress.completed_backstitches.len();
+        let bs_total = st.project.visible_backstitches().len();
+
         rail = rail
             .child(section_title("STITCH MODE"))
             .child(
@@ -621,14 +640,36 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
                             .text_xs()
                             .text_color(text_muted())
                             .child(format!("{done} / {total} stitches")),
-                    ),
+                    )
+                    .when(bs_total > 0, |el| {
+                        el.child(
+                            div()
+                                .text_xs()
+                                .text_color(text_muted())
+                                .child(format!("{bs_done} / {bs_total} backstitch")),
+                        )
+                    }),
             )
-            .child(
-                div()
-                    .text_xs()
-                    .text_color(text_muted())
-                    .child("Pattern is locked. Click or drag stitches to mark them complete."),
-            )
+            .child(toggle_pill_icon(
+                "stitch-mark-tool",
+                Icon::CheckCircle,
+                "Mark Stitches",
+                st.stitch_tool == StitchTool::MarkStitch,
+                cx.listener(|this, _, _, cx| {
+                    this.state.stitch_tool = StitchTool::MarkStitch;
+                    cx.notify();
+                }),
+            ))
+            .child(toggle_pill_icon(
+                "stitch-park-tool",
+                Icon::Swatch,
+                "Park Thread (P)",
+                st.stitch_tool == StitchTool::ParkThread,
+                cx.listener(|this, _, _, cx| {
+                    this.state.stitch_tool = StitchTool::ParkThread;
+                    cx.notify();
+                }),
+            ))
             .child(toggle_pill_icon(
                 "stitch-isolate",
                 Icon::Funnel,
@@ -638,7 +679,50 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
                     this.state.highlight_active_color = !this.state.highlight_active_color;
                     cx.notify();
                 }),
-            ));
+            ))
+            .child(section_title("SESSION"))
+            .child(
+                div()
+                    .p_2()
+                    .rounded_md()
+                    .bg(bg_elevated())
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(
+                        div()
+                            .text_xs()
+                            .font_weight(gpui::FontWeight::BOLD)
+                            .text_color(text_primary())
+                            .child(format!("{mins:02}:{secs:02}")),
+                    )
+                    .child(div().text_xs().text_color(text_muted()).child(eta_text))
+                    .child(
+                        div()
+                            .flex()
+                            .gap_1()
+                            .child(action_btn(
+                                "session-toggle",
+                                if st.session_running_since.is_some() {
+                                    "Pause"
+                                } else {
+                                    "Start"
+                                },
+                                cx.listener(|this, _, _, cx| {
+                                    this.state.toggle_session_timer();
+                                    cx.notify();
+                                }),
+                            ))
+                            .child(action_btn(
+                                "session-reset",
+                                "Reset",
+                                cx.listener(|this, _, _, cx| {
+                                    this.state.reset_session_timer();
+                                    cx.notify();
+                                }),
+                            )),
+                    ),
+            );
     } else {
         rail = rail.child(section_title("TOOLS"));
         for tool in [

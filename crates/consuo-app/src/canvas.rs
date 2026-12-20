@@ -568,11 +568,12 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window, c
         center_col,
     ));
 
-    // 5. Backstitches (vector lines)
+    // 5. Backstitches (vector lines; dimmed in Stitch Mode when completed)
     for bs in project.visible_backstitches() {
         let Some(entry) = project.palette.get(bs.palette_index as usize) else {
             continue;
         };
+        let bs_done = is_stitch_mode && project.progress.completed_backstitches.contains(&bs.id);
         let p1 = half_grid_to_screen(bs.start, origin_x, origin_y, cell_px);
         let p2 = half_grid_to_screen(bs.end, origin_x, origin_y, cell_px);
         let width = (cell_px * 0.14 * (bs.strands.max(1) as f32 * 0.65)).clamp(1.5, 5.0);
@@ -580,7 +581,35 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window, c
         pb.move_to(p1);
         pb.line_to(p2);
         if let Ok(path) = pb.build() {
-            window.paint_path(path, rgb_bytes_to_hsla(entry.rgb));
+            let col = if bs_done {
+                rgb_bytes_alpha_to_hsla([76, 175, 125], 0.45)
+            } else {
+                rgb_bytes_to_hsla(entry.rgb)
+            };
+            window.paint_path(path, col);
+        }
+    }
+
+    // 5b. Parked thread pins (in Stitch Mode)
+    if is_stitch_mode {
+        for pin in &project.progress.parked_threads {
+            let Some(entry) = project.palette.get(pin.palette_index as usize) else {
+                continue;
+            };
+            let px_x = origin_x + pin.x as f32 * cell_px;
+            let px_y = origin_y + pin.y as f32 * cell_px;
+            let pin_sz = (cell_px * 0.44).clamp(5.0, 12.0);
+            window.paint_quad(fill(
+                Bounds::new(point(px(px_x), px(px_y)), size(px(pin_sz), px(pin_sz))),
+                rgb(0xffffff),
+            ));
+            window.paint_quad(fill(
+                Bounds::new(
+                    point(px(px_x + 1.5), px(px_y + 1.5)),
+                    size(px((pin_sz - 3.0).max(2.0)), px((pin_sz - 3.0).max(2.0))),
+                ),
+                rgb_bytes_to_hsla(entry.rgb),
+            ));
         }
     }
 

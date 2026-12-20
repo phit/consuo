@@ -15,7 +15,7 @@ use gpui::{
 
 use crate::canvas::render_stitch_canvas;
 use crate::icons::ConsuoAssets;
-use crate::state::{AppMode, ConsuoState, DesignTool, PickerTarget, TextFieldTarget};
+use crate::state::{AppMode, ConsuoState, DesignTool, PickerTarget, StitchTool, TextFieldTarget};
 use crate::theme::{bg_app, text_primary};
 use crate::ui::{
     render_canvas_settings_bar, render_close_prompt_modal, render_layer_context_menu,
@@ -175,10 +175,26 @@ impl ConsuoApp {
                 }
             }
             AppMode::Stitch => {
+                if self.state.stitch_tool == StitchTool::ParkThread {
+                    if let Some((cx, cy)) = self.screen_to_cell(local_x, local_y) {
+                        self.state.toggle_parked_thread(cx, cy);
+                    }
+                    return;
+                }
+                // Check if clicking near a backstitch first (within 0.28 cells)
+                let cell_fx = (local_x - self.state.pan_x) / self.state.zoom.max(1.0);
+                let cell_fy = (local_y - self.state.pan_y) / self.state.zoom.max(1.0);
+                if self.state.try_toggle_nearest_backstitch(cell_fx, cell_fy, 0.25) {
+                    return;
+                }
                 if let Some((cx, cy)) = self.screen_to_cell(local_x, local_y) {
                     self.state.begin_stroke();
                     let next = self.state.project.progress.toggle_completed(cx, cy);
                     self.state.stitch_mark_value = next;
+                    if next {
+                        self.state.session_stitches_marked =
+                            self.state.session_stitches_marked.saturating_add(1);
+                    }
                     self.state.dirty = true;
                 }
             }
@@ -195,10 +211,20 @@ impl ConsuoApp {
                 self.state.paint_cell_with_active_tool(cx, cy);
             }
             AppMode::Stitch => {
-                self.state
-                    .project
-                    .progress
-                    .set_completed(cx, cy, self.state.stitch_mark_value);
+                if self.state.stitch_tool == StitchTool::MarkStitch {
+                    let was_done = self.state.project.progress.is_completed(cx, cy);
+                    if was_done != self.state.stitch_mark_value {
+                        self.state
+                            .project
+                            .progress
+                            .set_completed(cx, cy, self.state.stitch_mark_value);
+                        if self.state.stitch_mark_value {
+                            self.state.session_stitches_marked =
+                                self.state.session_stitches_marked.saturating_add(1);
+                        }
+                        self.state.dirty = true;
+                    }
+                }
             }
             AppMode::Stash | AppMode::ShoppingList => {}
         }
@@ -281,6 +307,14 @@ impl ConsuoApp {
             "g" => self.state.tool = DesignTool::Fill,
             "i" => self.state.tool = DesignTool::Eyedropper,
             "k" => self.state.tool = DesignTool::Backstitch,
+            "p" => {
+                if self.state.mode == AppMode::Stitch {
+                    self.state.stitch_tool = match self.state.stitch_tool {
+                        StitchTool::MarkStitch => StitchTool::ParkThread,
+                        StitchTool::ParkThread => StitchTool::MarkStitch,
+                    };
+                }
+            }
             "h" => self.state.highlight_active_color = !self.state.highlight_active_color,
             "=" | "+" => self.state.zoom = (self.state.zoom * 1.15).clamp(4.0, 56.0),
             "-" => self.state.zoom = (self.state.zoom / 1.15).clamp(4.0, 56.0),

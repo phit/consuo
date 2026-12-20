@@ -1,11 +1,12 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Instant;
 
 use consuo_core::{
     Backstitch, CellDelta, CommandHistory, DmcLine, EditCommand, FabricSpec, HalfGridPoint,
-    PaletteIndex, Project, Stash, StitchCell, SymmetryMode, ThreadId, bresenham_line,
-    decode_base64,
+    PaletteIndex, ParkCorner, ParkedThread, Project, Stash, StitchCell, SymmetryMode, ThreadId,
+    bresenham_line, decode_base64,
 };
 use consuo_io::{
     ImageImportOptions, PdfExportOptions, PsdImportOptions, StashStore, export_oxs, export_pdf,
@@ -89,6 +90,12 @@ pub enum TopMenu {
     View,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StitchTool {
+    MarkStitch,
+    ParkThread,
+}
+
 pub struct ConsuoState {
     pub mode: AppMode,
     pub project: Project,
@@ -103,10 +110,16 @@ pub struct ConsuoState {
 
     // Design tools & view
     pub tool: DesignTool,
+    pub stitch_tool: StitchTool,
     pub render_mode: CanvasRenderMode,
     pub symmetry: SymmetryMode,
     pub active_palette_idx: Option<PaletteIndex>,
     pub highlight_active_color: bool,
+
+    // Stitch Mode session timer & stats
+    pub session_running_since: Option<Instant>,
+    pub session_elapsed_secs: u64,
+    pub session_stitches_marked: u32,
 
     // Canvas camera & overlays
     pub zoom: f32,
@@ -218,10 +231,14 @@ impl ConsuoState {
             ref_render_image: None,
             ref_image_aspect: 1.0,
             tool: DesignTool::Pencil,
+            stitch_tool: StitchTool::MarkStitch,
             render_mode: CanvasRenderMode::PixelArt,
             symmetry: SymmetryMode::None,
             active_palette_idx: Some(0),
             highlight_active_color: false,
+            session_running_since: None,
+            session_elapsed_secs: 0,
+            session_stitches_marked: 0,
             zoom: 16.0,
             pan_x: 32.0,
             pan_y: 32.0,
@@ -595,6 +612,77 @@ impl ConsuoState {
         self.status_message = "View reset".to_string();
     }
 
+    pub fn toggle_session_timer(&mut self) {
+        if let Some(started) = self.session_running_since.take() {
+            self.session_elapsed_secs += started.elapsed().as_secs();
+        } else {
+            self.session_running_since = Some(Instant::now());
+        }
+    }
+
+    pub fn reset_session_timer(&mut self) {
+        self.session_running_since = None;
+        self.session_elapsed_secs = 0;
+        self.session_stitches_marked = 0;
+    }
+
+    pub fn current_session_secs(&self) -> u64 {
+        self.session_elapsed_secs
+            + self
+                .session_running_since
+                .map_or(0, |s| s.elapsed().as_secs())
+    }
+
+    pub fn toggle_parked_thread(&mut self, cx: u32, cy: u32) {
+        if let Some(pos) = self
+            .project
+            .progress
+            .parked_threads
+            .iter()
+            .position(|p| p.x == cx && p.y == cy)
+        {
+            self.project.progress.parked_threads.remove(pos);
+            self.dirty = true;
+            self.status_message = format!("Removed parked thread at ({}, {})", cx + 1, cy + 1);
+        } else if let Some(pal) = self.active_palette_idx {
+            self.project.progress.parked_threads.push(ParkedThread {
+                x: cx,
+                y: cy,
+                corner: ParkCorner::TopLeft,
+                palette_index: pal,
+            });
+            self.dirty = true;
+            self.status_message = format!("Parked thread at ({}, {})", cx + 1, cy + 1);
+        }
+    }
+
+    /// Finds the nearest visible backstitch within `max_dist_cells` of `(cell_x, cell_y)` and toggles it.
+    pub fn try_toggle_nearest_backstitch(&mut self, cell_x: f32, cell_y: f32, max_dist_cells: f32) -> bool {
+        let mut best: Option<(uuid::Uuid, f32)> = None;
+        for bs in self.project.visible_backstitches() {
+            let x1 = bs.start.x as f32 * 0.5;
+            let y1 = bs.start.y as f32 * 0.5;
+            let x2 = bs.end.x as f32 * 0.5;
+            let y2 = bs.end.y as f32 * 0.5;
+            let dist = point_to_segment_dist(cell_x, cell_y, x1, y1, x2, y2);
+            if dist <= max_dist_cells && best.map_or(true, |(_, bd)| dist < bd) {
+                best = Some((bs.id, dist));
+            }
+        }
+        if let Some((id, _)) = best {
+            let done = self.project.progress.toggle_backstitch(id);
+            self.dirty = true;
+            self.status_message = if done {
+                "Marked backstitch complete".to_string()
+            } else {
+                "Unmarked backstitch".to_string()
+            };
+            true
+        } else {
+            false
+        }
+    }
+
     pub fn rebuild_reference_render_image(&mut self) {
         let Some(ref_img) = &self.project.reference_image else {
             self.ref_render_image = None;
@@ -845,4 +933,17 @@ pub fn hsv_to_rgb(h: f32, s: f32, v: f32) -> [u8; 3] {
         ((g1 + m) * 255.0).round().clamp(0.0, 255.0) as u8,
         ((b1 + m) * 255.0).round().clamp(0.0, 255.0) as u8,
     ]
+}
+
+fn point_to_segment_dist(px: f32, py: f32, x1: f32, y1: f32, x2: f32, y2: f32) -> f32 {
+    let dx = x2 - x1;
+    let dy = y2 - y1;
+    let len_sq = dx * dx + dy * dy;
+    if len_sq < 1e-6 {
+        return ((px - x1).powi(2) + (py - y1).powi(2)).sqrt();
+    }
+    let t = (((px - x1) * dx + (py - y1) * dy) / len_sq).clamp(0.0, 1.0);
+    let proj_x = x1 + t * dx;
+    let proj_y = y1 + t * dy;
+    ((px - proj_x).powi(2) + (py - proj_y).powi(2)).sqrt()
 }
