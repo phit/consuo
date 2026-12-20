@@ -159,9 +159,11 @@ pub struct ConsuoState {
     pub dragging_dock_splitter: bool,
     pub last_splitter_y: Option<f32>,
 
-    // Unsaved changes guard & recent files (max 5)
+    // Unsaved changes guard, autosave recovery, & recent files (max 5)
     pub dirty: bool,
     pub show_close_prompt: bool,
+    pub pending_recovery_path: Option<PathBuf>,
+    pub last_autosave_at: Instant,
     pub recent_projects: Vec<(PathBuf, String)>,
 
     // Search / lookup inputs
@@ -221,6 +223,10 @@ impl ConsuoState {
             ),
         };
 
+        let pending_recovery_path = StashStore::autosave_path()
+            .ok()
+            .filter(|p| p.exists());
+
         Self {
             mode: AppMode::Design,
             project,
@@ -271,6 +277,8 @@ impl ConsuoState {
             last_splitter_y: None,
             dirty: false,
             show_close_prompt: false,
+            pending_recovery_path,
+            last_autosave_at: Instant::now(),
             recent_projects,
             active_text_field: None,
             hex_lookup_query: String::new(),
@@ -598,6 +606,7 @@ impl ConsuoState {
         self.active_palette_idx = Some(0);
         self.use_default_aida = true;
         self.dirty = false;
+        StashStore::clear_autosave();
         self.sync_selected_layers_to_active();
         self.pan_x = 32.0;
         self.pan_y = 32.0;
@@ -749,6 +758,7 @@ impl ConsuoState {
                 self.sync_selected_layers_to_active();
                 self.moving_ref_image = false;
                 self.dirty = false;
+                StashStore::clear_autosave();
                 self.rebuild_reference_render_image();
                 self.record_recent(&path);
                 self.status_message = format!("Opened {}", path.display());
@@ -778,6 +788,7 @@ impl ConsuoState {
                 Ok(()) => {
                     self.project_path = Some(path.clone());
                     self.dirty = false;
+                    StashStore::clear_autosave();
                     self.record_recent(&path);
                     self.status_message = format!("Saved {}", path.display());
                 }
@@ -888,6 +899,57 @@ impl ConsuoState {
                 }
                 Err(err) => self.status_message = format!("PSD import failed: {err}"),
             }
+        }
+    }
+
+    pub fn maybe_autosave(&mut self) {
+        if !self.dirty || self.last_autosave_at.elapsed().as_secs() < 30 {
+            return;
+        }
+        if let Ok(path) = StashStore::autosave_path() {
+            if save_project(&self.project, &path).is_ok() {
+                self.last_autosave_at = Instant::now();
+            }
+        }
+    }
+
+    pub fn recover_autosave(&mut self) {
+        if let Some(path) = self.pending_recovery_path.take() {
+            match load_project(&path) {
+                Ok(project) => {
+                    self.project = project;
+                    self.project_path = None;
+                    self.history.clear();
+                    self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                    self.sync_selected_layers_to_active();
+                    self.rebuild_reference_render_image();
+                    self.dirty = true;
+                    self.status_message = "Recovered unsaved work from autosave".to_string();
+                }
+                Err(err) => {
+                    self.status_message = format!("Recovery failed: {err}");
+                }
+            }
+            StashStore::clear_autosave();
+        }
+    }
+
+    pub fn discard_autosave(&mut self) {
+        self.pending_recovery_path = None;
+        StashStore::clear_autosave();
+    }
+
+    pub fn window_title(&self) -> String {
+        let name = self
+            .project_path
+            .as_ref()
+            .and_then(|p| p.file_name())
+            .and_then(|s| s.to_str())
+            .unwrap_or(&self.project.title);
+        if self.dirty {
+            format!("{name} • — Consuo")
+        } else {
+            format!("{name} — Consuo")
         }
     }
 

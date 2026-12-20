@@ -19,13 +19,14 @@ use crate::state::{AppMode, ConsuoState, DesignTool, PickerTarget, StitchTool, T
 use crate::theme::{bg_app, text_primary};
 use crate::ui::{
     render_canvas_settings_bar, render_close_prompt_modal, render_layer_context_menu,
-    render_left_tool_rail, render_right_dock, render_shopping_list_view, render_stash_view,
-    render_status_bar, render_top_bar, render_top_menu_dropdown,
+    render_left_tool_rail, render_recovery_modal, render_right_dock, render_shopping_list_view,
+    render_stash_view, render_status_bar, render_top_bar, render_top_menu_dropdown,
 };
 
 pub struct ConsuoApp {
     pub state: ConsuoState,
     pub focus_handle: FocusHandle,
+    pub last_window_title: String,
     pub last_canvas_origin: Option<Point<Pixels>>,
     pub last_canvas_bounds: Option<Bounds<Pixels>>,
     pub last_minimap_bounds: Option<Bounds<Pixels>>,
@@ -38,9 +39,31 @@ pub struct ConsuoApp {
 
 impl ConsuoApp {
     pub fn new(cx: &mut Context<Self>) -> Self {
+        // Periodic background ticker for 30s autosave and live Stitch Mode session timer
+        cx.spawn(async |weak, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(std::time::Duration::from_secs(1))
+                    .await;
+                let keep_going = weak
+                    .update(cx, |this, cx| {
+                        this.state.maybe_autosave();
+                        if this.state.session_running_since.is_some() {
+                            cx.notify();
+                        }
+                    })
+                    .is_ok();
+                if !keep_going {
+                    break;
+                }
+            }
+        })
+        .detach();
+
         Self {
             state: ConsuoState::new(),
             focus_handle: cx.focus_handle(),
+            last_window_title: String::new(),
             last_canvas_origin: None,
             last_canvas_bounds: None,
             last_minimap_bounds: None,
@@ -340,7 +363,13 @@ impl Focusable for ConsuoApp {
 }
 
 impl Render for ConsuoApp {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let desired_title = self.state.window_title();
+        if desired_title != self.last_window_title {
+            window.set_window_title(&desired_title);
+            self.last_window_title = desired_title;
+        }
+
         let body = match self.state.mode {
             AppMode::Design | AppMode::Stitch => div()
                 .flex_1()
@@ -380,6 +409,11 @@ impl Render for ConsuoApp {
             .map(|(idx, pos)| render_layer_context_menu(self, idx, pos, cx));
         let close_prompt_overlay = if self.state.show_close_prompt {
             Some(render_close_prompt_modal(self, cx))
+        } else {
+            None
+        };
+        let recovery_overlay = if self.state.pending_recovery_path.is_some() {
+            Some(render_recovery_modal(cx))
         } else {
             None
         };
@@ -464,6 +498,7 @@ impl Render for ConsuoApp {
             .children(dropdown_overlay)
             .children(layer_menu_overlay)
             .children(close_prompt_overlay)
+            .children(recovery_overlay)
     }
 }
 

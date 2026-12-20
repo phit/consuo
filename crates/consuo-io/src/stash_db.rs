@@ -19,6 +19,22 @@ impl StashStore {
         Ok(data_dir.join("consuo.db"))
     }
 
+    pub fn autosave_path() -> Result<PathBuf> {
+        let dirs = ProjectDirs::from("com", "consuo", "Consuo")
+            .context("unable to determine application data directory")?;
+        let data_dir = dirs.data_dir();
+        fs::create_dir_all(data_dir)?;
+        Ok(data_dir.join("autosave.consuo.svg"))
+    }
+
+    pub fn clear_autosave() {
+        if let Ok(path) = Self::autosave_path() {
+            if path.exists() {
+                let _ = fs::remove_file(path);
+            }
+        }
+    }
+
     pub fn open_default() -> Result<Self> {
         let path = Self::default_db_path()?;
         Self::open(&path)

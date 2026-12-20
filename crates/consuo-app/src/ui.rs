@@ -1821,6 +1821,7 @@ pub fn render_close_prompt_modal(
                                 .on_click(cx.listener(|this, _, window, cx| {
                                     this.state.dirty = false;
                                     this.state.show_close_prompt = false;
+                                    consuo_io::StashStore::clear_autosave();
                                     window.remove_window();
                                     cx.notify();
                                 }))
@@ -1845,6 +1846,74 @@ pub fn render_close_prompt_modal(
                                     cx.notify();
                                 }))
                                 .child("Save"),
+                        ),
+                ),
+        )
+}
+
+pub fn render_recovery_modal(cx: &mut Context<ConsuoApp>) -> impl IntoElement + use<> {
+    div()
+        .id("recovery-backdrop")
+        .absolute()
+        .inset_0()
+        .bg(gpui::rgba(0x00000099))
+        .flex()
+        .items_center()
+        .justify_center()
+        .child(
+            div()
+                .w(px(380.0))
+                .p_4()
+                .rounded_md()
+                .bg(bg_panel())
+                .border_1()
+                .border_color(border_subtle())
+                .shadow_lg()
+                .flex()
+                .flex_col()
+                .gap_3()
+                .child(
+                    div()
+                        .text_sm()
+                        .font_weight(gpui::FontWeight::BOLD)
+                        .text_color(text_primary())
+                        .child("Recover Unsaved Work?"),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(text_muted())
+                        .child("An autosave from a previous session was found. Would you like to restore it?"),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_end()
+                        .gap_2()
+                        .child(action_btn(
+                            "recover-discard",
+                            "Discard",
+                            cx.listener(|this, _, _, cx| {
+                                this.state.discard_autosave();
+                                cx.notify();
+                            }),
+                        ))
+                        .child(
+                            div()
+                                .id("recover-restore")
+                                .px_3()
+                                .py_1()
+                                .rounded_sm()
+                                .bg(accent())
+                                .text_xs()
+                                .text_color(rgb(0xffffff))
+                                .cursor_pointer()
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.state.recover_autosave();
+                                    cx.notify();
+                                }))
+                                .child("Recover"),
                         ),
                 ),
         )
