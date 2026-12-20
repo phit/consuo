@@ -12,7 +12,7 @@ use crate::ConsuoApp;
 use crate::color_picker::render_color_picker;
 use crate::icons::{Icon, render_icon};
 use crate::state::{
-    AppMode, CanvasRenderMode, DesignTool, PickerTarget, StashSort, TextFieldTarget, TopMenu,
+    AppMode, CanvasRenderMode, DesignTool, StashSort, TextFieldTarget, TopMenu,
 };
 use crate::theme::{
     accent, accent_soft, bg_app, bg_elevated, bg_hover, bg_panel, border_subtle, rgb_bytes_to_hsla,
@@ -1583,7 +1583,6 @@ pub fn render_canvas_settings_bar(
     let count = st.project.fabric.count;
     let over = st.project.fabric.over_threads;
     let aida_rgb = st.project.fabric.color_rgb;
-    let aida_hex = consuo_core::rgb_to_hex(aida_rgb);
 
     div()
         .w_full()
@@ -1718,23 +1717,12 @@ pub fn render_canvas_settings_bar(
                                 .border_1()
                                 .border_color(rgb(0x000000)),
                         )
-                        .child(div().text_xs().text_color(text_muted()).child(aida_hex))
                         .child(toggle_pill(
                             "aida-default-toggle",
                             "Default Aida",
                             st.use_default_aida,
                             cx.listener(|this, _, _, cx| {
                                 this.state.toggle_default_aida();
-                                cx.notify();
-                            }),
-                        ))
-                        .child(toggle_pill(
-                            "aida-pick-rgb",
-                            "Pick Aida RGB",
-                            st.picker_target == PickerTarget::AidaColor && st.picker_open,
-                            cx.listener(|this, _, _, cx| {
-                                this.state.picker_open = true;
-                                this.state.picker_target = PickerTarget::AidaColor;
                                 cx.notify();
                             }),
                         )),
