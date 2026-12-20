@@ -1308,6 +1308,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         .child(layers_box);
 
     let has_ref = st.project.reference_image.is_some();
+    let ref_open = st.ref_panel_open;
 
     div()
         .w(px(304.0))
@@ -1333,8 +1334,30 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                     .flex()
                     .flex_col()
                     .gap_1()
-                    .child(section_title("REFERENCE UNDERLAY"))
-                    .child(ref_section),
+                    .child(
+                        div()
+                            .id("toggle-ref-panel")
+                            .cursor_pointer()
+                            .flex()
+                            .items_center()
+                            .justify_between()
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.state.ref_panel_open = !this.state.ref_panel_open;
+                                cx.notify();
+                            }))
+                            .child(section_title(if ref_open {
+                                "REFERENCE UNDERLAY ▾"
+                            } else {
+                                "REFERENCE UNDERLAY ▸"
+                            }))
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(text_muted())
+                                    .child(if ref_open { "Hide" } else { "Show" }),
+                            ),
+                    )
+                    .when(ref_open, |panel| panel.child(ref_section)),
             )
         })
 }

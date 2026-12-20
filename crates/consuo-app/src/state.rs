@@ -136,6 +136,7 @@ pub struct ConsuoState {
     pub dragging_ref_opacity: bool,
     pub dragging_ref_scale: bool,
     pub moving_ref_image: bool,
+    pub ref_panel_open: bool,
     pub dragging_ref_pos: bool,
     pub last_ref_drag_pos: Option<(f32, f32)>,
     pub layers_panel_height: f32,
@@ -240,6 +241,7 @@ impl ConsuoState {
             dragging_ref_opacity: false,
             dragging_ref_scale: false,
             moving_ref_image: false,
+            ref_panel_open: true,
             dragging_ref_pos: false,
             last_ref_drag_pos: None,
             layers_panel_height: 165.0,
@@ -625,6 +627,7 @@ impl ConsuoState {
                 Ok(ref_img) => {
                     let name = ref_img.name.clone();
                     self.project.reference_image = Some(ref_img);
+                    self.ref_panel_open = true;
                     self.rebuild_reference_render_image();
                     self.dirty = true;
                     self.status_message = format!("Loaded reference image: {name}");
