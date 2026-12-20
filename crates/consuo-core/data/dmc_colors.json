@@ -1,0 +1,6712 @@
+[
+    {
+        "line":  "StrandedCotton",
+        "code":  "3713",
+        "name":  "Salmon - Very Light",
+        "rgb":  [
+                    253,
+                    213,
+                    208
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "894",
+        "name":  "Carnation - Very Light",
+        "rgb":  [
+                    253,
+                    149,
+                    163
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "23",
+        "name":  "Apple Blossom",
+        "rgb":  [
+                    237,
+                    226,
+                    237
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "778",
+        "name":  "Antique Mauve - Very Light",
+        "rgb":  [
+                    220,
+                    166,
+                    164
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3743",
+        "name":  "Antique Violet - Very Light",
+        "rgb":  [
+                    207,
+                    194,
+                    201
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3840",
+        "name":  "Lavender Blue - Light",
+        "rgb":  [
+                    178,
+                    189,
+                    234
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "159",
+        "name":  "Petrol Blue - Light",
+        "rgb":  [
+                    188,
+                    181,
+                    222
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "828",
+        "name":  "Blue - Ultra Very Light",
+        "rgb":  [
+                    195,
+                    215,
+                    230
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "964",
+        "name":  "Seagreen - Light",
+        "rgb":  [
+                    165,
+                    228,
+                    212
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "955",
+        "name":  "Nile Green - Light",
+        "rgb":  [
+                    168,
+                    235,
+                    173
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "14",
+        "name":  "Apple Green - Pale",
+        "rgb":  [
+                    208,
+                    251,
+                    178
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "10",
+        "name":  "Tender Green - Very Light",
+        "rgb":  [
+                    237,
+                    254,
+                    217
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "17",
+        "name":  "Yellow Plum - Light",
+        "rgb":  [
+                    229,
+                    226,
+                    114
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "676",
+        "name":  "Old Gold - Light",
+        "rgb":  [
+                    236,
+                    191,
+                    125
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "445",
+        "name":  "Lemon - Light",
+        "rgb":  [
+                    252,
+                    249,
+                    153
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "951",
+        "name":  "Tawny - Light",
+        "rgb":  [
+                    250,
+                    221,
+                    182
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "948",
+        "name":  "Peach - Very Light",
+        "rgb":  [
+                    253,
+                    230,
+                    211
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "453",
+        "name":  "Shell Gray - Light",
+        "rgb":  [
+                    204,
+                    184,
+                    170
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3865",
+        "name":  "Winter White",
+        "rgb":  [
+                    255,
+                    253,
+                    249
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3072",
+        "name":  "Beaver Gray - Very Light",
+        "rgb":  [
+                    210,
+                    210,
+                    202
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "48",
+        "name":  "Variegated - Baby Pink",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E316",
+        "name":  "Metallic - Pink Amethyst",
+        "rgb":  [
+                    188,
+                    117,
+                    127
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E5200",
+        "name":  "Metallic - White",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4010",
+        "name":  "Variations - Winter Sky",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4130",
+        "name":  "Variations - Chilean Sunset",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "MetallicPearl",
+        "code":  "5282",
+        "name":  "Metallic Pearl - Gold",
+        "rgb":  [
+                    242,
+                    174,
+                    63
+                ],
+        "color_card_column":  26
+    },
+    {
+        "line":  "Etoile",
+        "code":  "Blanc",
+        "name":  "Étoile - Blanc",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "761",
+        "name":  "Salmon - Light",
+        "rgb":  [
+                    248,
+                    180,
+                    173
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "893",
+        "name":  "Carnation - Light",
+        "rgb":  [
+                    246,
+                    104,
+                    121
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3689",
+        "name":  "Mauve - Light",
+        "rgb":  [
+                    248,
+                    187,
+                    200
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3727",
+        "name":  "Antique Mauve - Light",
+        "rgb":  [
+                    218,
+                    158,
+                    166
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3042",
+        "name":  "Antique Violet - Light",
+        "rgb":  [
+                    175,
+                    152,
+                    160
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3839",
+        "name":  "Lavender Blue - Medium",
+        "rgb":  [
+                    122,
+                    126,
+                    197
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "160",
+        "name":  "Petrol Blue - Medium",
+        "rgb":  [
+                    129,
+                    120,
+                    169
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3761",
+        "name":  "Sky Blue - Light",
+        "rgb":  [
+                    177,
+                    208,
+                    223
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "959",
+        "name":  "Seagreen - Medium",
+        "rgb":  [
+                    114,
+                    208,
+                    183
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "13",
+        "name":  "Nile Green - Medium Light",
+        "rgb":  [
+                    191,
+                    246,
+                    224
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "15",
+        "name":  "Apple Green",
+        "rgb":  [
+                    209,
+                    237,
+                    164
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "11",
+        "name":  "Tender Green - Light",
+        "rgb":  [
+                    226,
+                    237,
+                    181
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "18",
+        "name":  "Yellow Plum",
+        "rgb":  [
+                    217,
+                    213,
+                    109
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "729",
+        "name":  "Old Gold - Medium",
+        "rgb":  [
+                    206,
+                    150,
+                    87
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "307",
+        "name":  "Lemon",
+        "rgb":  [
+                    253,
+                    233,
+                    73
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3856",
+        "name":  "Mahogany - Ultra Very Light",
+        "rgb":  [
+                    253,
+                    190,
+                    142
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "754",
+        "name":  "Peach - Light",
+        "rgb":  [
+                    247,
+                    201,
+                    176
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "452",
+        "name":  "Shell Gray - Medium",
+        "rgb":  [
+                    173,
+                    153,
+                    148
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "Ecru",
+        "name":  "Ecru/off-white",
+        "rgb":  [
+                    255,
+                    247,
+                    231
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "647",
+        "name":  "Beaver Gray - Medium",
+        "rgb":  [
+                    144,
+                    142,
+                    133
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "107",
+        "name":  "Variegated - Carnation",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E718",
+        "name":  "Metallic - Pink Garnet",
+        "rgb":  [
+                    203,
+                    32,
+                    137
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E746",
+        "name":  "Metallic - Cream",
+        "rgb":  [
+                    250,
+                    242,
+                    213
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4015",
+        "name":  "Variations - Stormy Skies",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4140",
+        "name":  "Variations - Driftwood",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "MetallicPearl",
+        "code":  "5283",
+        "name":  "Metallic Pearl - Silver",
+        "rgb":  [
+                    197,
+                    196,
+                    201
+                ],
+        "color_card_column":  26
+    },
+    {
+        "line":  "Etoile",
+        "code":  "Ecru",
+        "name":  "Étoile - Ecru",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "760",
+        "name":  "Salmon",
+        "rgb":  [
+                    236,
+                    136,
+                    128
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "892",
+        "name":  "Carnation - Medium",
+        "rgb":  [
+                    244,
+                    71,
+                    83
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3688",
+        "name":  "Mauve - Medium",
+        "rgb":  [
+                    220,
+                    124,
+                    134
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "316",
+        "name":  "Antique Mauve - Medium",
+        "rgb":  [
+                    188,
+                    117,
+                    127
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3041",
+        "name":  "Antique Violet - Medium",
+        "rgb":  [
+                    134,
+                    106,
+                    118
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3838",
+        "name":  "Lavender Blue - Dark",
+        "rgb":  [
+                    96,
+                    107,
+                    173
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "161",
+        "name":  "Petrol Blue - Dark",
+        "rgb":  [
+                    96,
+                    86,
+                    139
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "519",
+        "name":  "Sky Blue",
+        "rgb":  [
+                    148,
+                    183,
+                    203
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "958",
+        "name":  "Seagreen - Dark",
+        "rgb":  [
+                    13,
+                    178,
+                    148
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "954",
+        "name":  "Nile Green",
+        "rgb":  [
+                    111,
+                    218,
+                    138
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "16",
+        "name":  "Chartreuse - Light",
+        "rgb":  [
+                    164,
+                    214,
+                    124
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "12",
+        "name":  "Tender Green",
+        "rgb":  [
+                    205,
+                    217,
+                    154
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "834",
+        "name":  "Golden Olive - Very Light",
+        "rgb":  [
+                    210,
+                    180,
+                    104
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "680",
+        "name":  "Old Gold - Dark",
+        "rgb":  [
+                    176,
+                    123,
+                    70
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "973",
+        "name":  "Canary - Bright",
+        "rgb":  [
+                    252,
+                    205,
+                    45
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "722",
+        "name":  "Orange Spice - Light",
+        "rgb":  [
+                    249,
+                    135,
+                    86
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3771",
+        "name":  "Peach - Dark",
+        "rgb":  [
+                    232,
+                    172,
+                    155
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "451",
+        "name":  "Shell Gray - Dark",
+        "rgb":  [
+                    136,
+                    119,
+                    115
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "822",
+        "name":  "Beige Gray - Light",
+        "rgb":  [
+                    232,
+                    223,
+                    199
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3023",
+        "name":  "Brown Gray - Light",
+        "rgb":  [
+                    162,
+                    155,
+                    134
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "115",
+        "name":  "Variegated - Garnet",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E3837",
+        "name":  "Metallic - Purple Ruby",
+        "rgb":  [
+                    112,
+                    48,
+                    160
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E967",
+        "name":  "Metallic - Soft Peach",
+        "rgb":  [
+                    255,
+                    194,
+                    172
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4020",
+        "name":  "Variations - Tropical Waters",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4145",
+        "name":  "Variations - Sandune",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C310",
+        "name":  "Étoile - Metallic Black",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3712",
+        "name":  "Salmon - Medium",
+        "rgb":  [
+                    217,
+                    93,
+                    93
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "891",
+        "name":  "Carnation - Dark",
+        "rgb":  [
+                    238,
+                    50,
+                    70
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3687",
+        "name":  "Mauve",
+        "rgb":  [
+                    181,
+                    69,
+                    93
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3726",
+        "name":  "Antique Mauve - Dark",
+        "rgb":  [
+                    149,
+                    86,
+                    92
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3740",
+        "name":  "Antique Violet - Dark",
+        "rgb":  [
+                    113,
+                    83,
+                    93
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "800",
+        "name":  "Delft Blue - Pale",
+        "rgb":  [
+                    181,
+                    199,
+                    233
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3756",
+        "name":  "Baby Blue - Light",
+        "rgb":  [
+                    233,
+                    244,
+                    250
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "518",
+        "name":  "Wedgewood - Light",
+        "rgb":  [
+                    80,
+                    129,
+                    156
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3812",
+        "name":  "Seagreen - Very Dark",
+        "rgb":  [
+                    7,
+                    161,
+                    132
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "913",
+        "name":  "Nile Green - Medium",
+        "rgb":  [
+                    85,
+                    202,
+                    125
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "704",
+        "name":  "Chartreuse - Bright",
+        "rgb":  [
+                    136,
+                    197,
+                    58
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "165",
+        "name":  "Green - Bright",
+        "rgb":  [
+                    225,
+                    244,
+                    119
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "833",
+        "name":  "Golden Olive - Light",
+        "rgb":  [
+                    185,
+                    153,
+                    86
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3829",
+        "name":  "Old Gold - Very Dark",
+        "rgb":  [
+                    167,
+                    103,
+                    29
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "444",
+        "name":  "Lemon - Dark",
+        "rgb":  [
+                    245,
+                    188,
+                    19
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "721",
+        "name":  "Orange Spice - Medium",
+        "rgb":  [
+                    244,
+                    100,
+                    64
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "758",
+        "name":  "Terra Cotta - Very Light",
+        "rgb":  [
+                    233,
+                    159,
+                    131
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3861",
+        "name":  "Cocoa - Light",
+        "rgb":  [
+                    172,
+                    133,
+                    131
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "644",
+        "name":  "Beige Gray - Medium",
+        "rgb":  [
+                    196,
+                    190,
+                    166
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3022",
+        "name":  "Brown Gray - Medium",
+        "rgb":  [
+                    132,
+                    130,
+                    116
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "99",
+        "name":  "Variegated - Mauve",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E155",
+        "name":  "Metallic - Amethyst",
+        "rgb":  [
+                    151,
+                    116,
+                    182
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E818",
+        "name":  "Metallic - Soft Pink",
+        "rgb":  [
+                    254,
+                    222,
+                    221
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4025",
+        "name":  "Variations - Caribbean Bay",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4150",
+        "name":  "Variations - Desert Sand",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C3371",
+        "name":  "Étoile - Peppercorn",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3328",
+        "name":  "Salmon - Dark",
+        "rgb":  [
+                    190,
+                    68,
+                    74
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "818",
+        "name":  "Baby Pink",
+        "rgb":  [
+                    254,
+                    222,
+                    221
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3803",
+        "name":  "Mauve - Dark",
+        "rgb":  [
+                    135,
+                    42,
+                    67
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "315",
+        "name":  "Antique Mauve - Medium Dark",
+        "rgb":  [
+                    125,
+                    66,
+                    70
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "27",
+        "name":  "White Violet",
+        "rgb":  [
+                    233,
+                    236,
+                    252
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "809",
+        "name":  "Delft Blue",
+        "rgb":  [
+                    145,
+                    159,
+                    213
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "775",
+        "name":  "Baby Blue - Very Light",
+        "rgb":  [
+                    212,
+                    227,
+                    239
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3760",
+        "name":  "Wedgewood - Medium**PREVIOUSLY 806**",
+        "rgb":  [
+                    70,
+                    114,
+                    147
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3851",
+        "name":  "Bright Green - Light",
+        "rgb":  [
+                    97,
+                    187,
+                    132
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "912",
+        "name":  "Emerald Green - Light",
+        "rgb":  [
+                    54,
+                    178,
+                    107
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "703",
+        "name":  "Chartreuse",
+        "rgb":  [
+                    99,
+                    179,
+                    48
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3819",
+        "name":  "Moss Green - Light",
+        "rgb":  [
+                    204,
+                    201,
+                    89
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "832",
+        "name":  "Golden Olive",
+        "rgb":  [
+                    156,
+                    114,
+                    48
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3822",
+        "name":  "Straw - Light",
+        "rgb":  [
+                    247,
+                    209,
+                    105
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3078",
+        "name":  "Golden Yellow - Very Light",
+        "rgb":  [
+                    252,
+                    246,
+                    182
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "720",
+        "name":  "Orange Spice - Dark",
+        "rgb":  [
+                    200,
+                    58,
+                    36
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3778",
+        "name":  "Terra Cotta - Light",
+        "rgb":  [
+                    210,
+                    112,
+                    92
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3860",
+        "name":  "Cocoa",
+        "rgb":  [
+                    137,
+                    99,
+                    98
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "642",
+        "name":  "Beige Gray - Dark",
+        "rgb":  [
+                    149,
+                    141,
+                    121
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3024",
+        "name":  "Brown Gray - Very Light",
+        "rgb":  [
+                    190,
+                    184,
+                    172
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "52",
+        "name":  "Variegated - Violet",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E825",
+        "name":  "Metallic - Blue Sapphire",
+        "rgb":  [
+                    52,
+                    88,
+                    143
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E211",
+        "name":  "Metallic - Lilac",
+        "rgb":  [
+                    229,
+                    189,
+                    237
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4030",
+        "name":  "Variations - Monet\u0026#39;s Garden",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4160",
+        "name":  "Variations - Glistening Pearl",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C318",
+        "name":  "Étoile - Grey",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "347",
+        "name":  "Salmon - Very Dark",
+        "rgb":  [
+                    171,
+                    27,
+                    51
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "957",
+        "name":  "Geranium - Pale",
+        "rgb":  [
+                    253,
+                    153,
+                    175
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3685",
+        "name":  "Mauve - Very Dark",
+        "rgb":  [
+                    121,
+                    38,
+                    59
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3802",
+        "name":  "Antique Mauve - Very Dark",
+        "rgb":  [
+                    103,
+                    42,
+                    51
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "28",
+        "name":  "Eggplant - Medium Light",
+        "rgb":  [
+                    125,
+                    78,
+                    146
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "799",
+        "name":  "Delft Blue - Medium",
+        "rgb":  [
+                    107,
+                    127,
+                    192
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3841",
+        "name":  "Baby Blue - Pale",
+        "rgb":  [
+                    217,
+                    234,
+                    242
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "517",
+        "name":  "Wedgewood - Dark",
+        "rgb":  [
+                    33,
+                    98,
+                    133
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "943",
+        "name":  "Aquamarine - Medium",
+        "rgb":  [
+                    0,
+                    154,
+                    119
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "911",
+        "name":  "Emerald Green - Medium",
+        "rgb":  [
+                    16,
+                    146,
+                    86
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "702",
+        "name":  "Kelly Green",
+        "rgb":  [
+                    55,
+                    145,
+                    48
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "166",
+        "name":  "Lime Green",
+        "rgb":  [
+                    173,
+                    194,
+                    56
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "831",
+        "name":  "Golden Olive - Medium",
+        "rgb":  [
+                    124,
+                    95,
+                    32
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3821",
+        "name":  "Straw",
+        "rgb":  [
+                    235,
+                    187,
+                    82
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "727",
+        "name":  "Topaz - Very Light",
+        "rgb":  [
+                    253,
+                    233,
+                    139
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3825",
+        "name":  "Pumpkin - Pale",
+        "rgb":  [
+                    254,
+                    163,
+                    112
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "356",
+        "name":  "Terra Cotta - Medium",
+        "rgb":  [
+                    190,
+                    92,
+                    75
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "779",
+        "name":  "Brown",
+        "rgb":  [
+                    83,
+                    51,
+                    45
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "640",
+        "name":  "Beige Gray - Very Dark",
+        "rgb":  [
+                    129,
+                    120,
+                    104
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "648",
+        "name":  "Beaver Gray - Light",
+        "rgb":  [
+                    167,
+                    166,
+                    159
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "93",
+        "name":  "Variegated - Blue Haze",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E3843",
+        "name":  "Metallic - Light Blue Sapphire",
+        "rgb":  [
+                    0,
+                    176,
+                    240
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E3747",
+        "name":  "Metallic - Sky Blue",
+        "rgb":  [
+                    184,
+                    204,
+                    228
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4040",
+        "name":  "Variations - Water Lillies",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4170",
+        "name":  "Variations - Whispering Wind",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C3799",
+        "name":  "Étoile - Anthracite",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "353",
+        "name":  "Peach",
+        "rgb":  [
+                    253,
+                    180,
+                    161
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "956",
+        "name":  "Geranium",
+        "rgb":  [
+                    247,
+                    86,
+                    109
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "605",
+        "name":  "Cranberry - Very Light",
+        "rgb":  [
+                    251,
+                    172,
+                    196
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "902",
+        "name":  "Garnet - Very Dark",
+        "rgb":  [
+                    101,
+                    19,
+                    41
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "29",
+        "name":  "Eggplant",
+        "rgb":  [
+                    103,
+                    64,
+                    118
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "798",
+        "name":  "Delft Blue - Dark",
+        "rgb":  [
+                    78,
+                    92,
+                    167
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3325",
+        "name":  "Baby Blue - Light",
+        "rgb":  [
+                    173,
+                    205,
+                    231
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3842",
+        "name":  "Wedgewood - Dark",
+        "rgb":  [
+                    6,
+                    80,
+                    106
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3850",
+        "name":  "Bright Green - Dark",
+        "rgb":  [
+                    32,
+                    139,
+                    70
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "910",
+        "name":  "Emerald Green - Dark",
+        "rgb":  [
+                    16,
+                    129,
+                    78
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "701",
+        "name":  "Green - Light",
+        "rgb":  [
+                    33,
+                    124,
+                    54
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "581",
+        "name":  "Moss Green",
+        "rgb":  [
+                    131,
+                    138,
+                    41
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "830",
+        "name":  "Golden Olive - Dark",
+        "rgb":  [
+                    110,
+                    80,
+                    29
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3820",
+        "name":  "Straw - Dark",
+        "rgb":  [
+                    219,
+                    165,
+                    62
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "726",
+        "name":  "Topaz - Light",
+        "rgb":  [
+                    253,
+                    219,
+                    99
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "922",
+        "name":  "Copper - Light",
+        "rgb":  [
+                    221,
+                    110,
+                    76
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3830",
+        "name":  "Terra Cotta",
+        "rgb":  [
+                    169,
+                    65,
+                    56
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "09",
+        "name":  "Cocoa - Very Dark",
+        "rgb":  [
+                    85,
+                    32,
+                    20
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3787",
+        "name":  "Brown Gray - Dark",
+        "rgb":  [
+                    98,
+                    82,
+                    76
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "646",
+        "name":  "Beaver Gray - Dark",
+        "rgb":  [
+                    107,
+                    104,
+                    96
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "121",
+        "name":  "Variegated - Delft Blue",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E334",
+        "name":  "Metallic - Blue Topaz",
+        "rgb":  [
+                    96,
+                    133,
+                    184
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E747",
+        "name":  "Metallic - Baby Blue",
+        "rgb":  [
+                    206,
+                    233,
+                    234
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4045",
+        "name":  "Variations - Evergreen Forest",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4180",
+        "name":  "Variations - Rose Petals",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C321",
+        "name":  "Étoile - Metallic Carmine Red",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "352",
+        "name":  "Coral - Light",
+        "rgb":  [
+                    247,
+                    131,
+                    114
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3708",
+        "name":  "Melon - Light",
+        "rgb":  [
+                    253,
+                    160,
+                    174
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "604",
+        "name":  "Cranberry - Light",
+        "rgb":  [
+                    247,
+                    147,
+                    178
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3836",
+        "name":  "Grape - Light",
+        "rgb":  [
+                    197,
+                    151,
+                    185
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3747",
+        "name":  "Blue Violet - Very Light",
+        "rgb":  [
+                    208,
+                    197,
+                    236
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "797",
+        "name":  "Royal Blue",
+        "rgb":  [
+                    43,
+                    50,
+                    136
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3755",
+        "name":  "Baby Blue",
+        "rgb":  [
+                    129,
+                    165,
+                    216
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "311",
+        "name":  "Blue - Medium",
+        "rgb":  [
+                    0,
+                    42,
+                    100
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "993",
+        "name":  "Aquamarine - Very Light",
+        "rgb":  [
+                    98,
+                    216,
+                    182
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "909",
+        "name":  "Emerald Green - Very Dark",
+        "rgb":  [
+                    16,
+                    107,
+                    67
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "700",
+        "name":  "Green - Bright",
+        "rgb":  [
+                    7,
+                    108,
+                    52
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "580",
+        "name":  "Moss Green - Dark",
+        "rgb":  [
+                    53,
+                    95,
+                    11
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "829",
+        "name":  "Golden Olive - Very Dark",
+        "rgb":  [
+                    100,
+                    72,
+                    12
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3852",
+        "name":  "Straw - Very Dark",
+        "rgb":  [
+                    227,
+                    167,
+                    48
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "725",
+        "name":  "Topaz",
+        "rgb":  [
+                    249,
+                    193,
+                    91
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "921",
+        "name":  "Copper",
+        "rgb":  [
+                    192,
+                    87,
+                    61
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "355",
+        "name":  "Terra Cotta - Dark",
+        "rgb":  [
+                    151,
+                    56,
+                    43
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "712",
+        "name":  "Cream",
+        "rgb":  [
+                    246,
+                    239,
+                    218
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3021",
+        "name":  "Brown Gray - Very Dark",
+        "rgb":  [
+                    80,
+                    64,
+                    59
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "645",
+        "name":  "Beaver Gray - Very Dark",
+        "rgb":  [
+                    93,
+                    93,
+                    84
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "67",
+        "name":  "Variegated - Baby Blue",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E3849",
+        "name":  "Metallic - Aquamarine Blue",
+        "rgb":  [
+                    0,
+                    255,
+                    153
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E966",
+        "name":  "Metallic - Lime",
+        "rgb":  [
+                    148,
+                    210,
+                    138
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4050",
+        "name":  "Variations - Roaming Pastures",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4190",
+        "name":  "Variations - Ocean Coral",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C666",
+        "name":  "Étoile - Scarlet",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "351",
+        "name":  "Coral",
+        "rgb":  [
+                    237,
+                    98,
+                    91
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3706",
+        "name":  "Melon - Medium",
+        "rgb":  [
+                    253,
+                    110,
+                    112
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "603",
+        "name":  "Cranberry - Light Medium",
+        "rgb":  [
+                    251,
+                    75,
+                    124
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3835",
+        "name":  "Grape - Medium",
+        "rgb":  [
+                    146,
+                    77,
+                    120
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "341",
+        "name":  "Blue Violet - Light",
+        "rgb":  [
+                    163,
+                    154,
+                    215
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "796",
+        "name":  "Royal Blue - Dark",
+        "rgb":  [
+                    39,
+                    34,
+                    118
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "334",
+        "name":  "Baby Blue - Medium",
+        "rgb":  [
+                    96,
+                    133,
+                    184
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "747",
+        "name":  "Sky Blue - Very Light",
+        "rgb":  [
+                    206,
+                    233,
+                    234
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "992",
+        "name":  "Aquamarine - Light",
+        "rgb":  [
+                    66,
+                    181,
+                    158
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3818",
+        "name":  "Emerald Green - Ultra Very Dark",
+        "rgb":  [
+                    0,
+                    93,
+                    46
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "699",
+        "name":  "Green",
+        "rgb":  [
+                    7,
+                    91,
+                    38
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "523",
+        "name":  "Fern Green - Light",
+        "rgb":  [
+                    149,
+                    159,
+                    122
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "746",
+        "name":  "Off White",
+        "rgb":  [
+                    250,
+                    242,
+                    213
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "728",
+        "name":  "Golden Yellow",
+        "rgb":  [
+                    242,
+                    174,
+                    63
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "972",
+        "name":  "Canary - Deep",
+        "rgb":  [
+                    251,
+                    159,
+                    17
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "920",
+        "name":  "Copper - Medium",
+        "rgb":  [
+                    171,
+                    72,
+                    54
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3777",
+        "name":  "Terra Cotta - Very Dark",
+        "rgb":  [
+                    146,
+                    47,
+                    37
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "739",
+        "name":  "Tan - Ultra Very Light",
+        "rgb":  [
+                    242,
+                    222,
+                    185
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "844",
+        "name":  "Beaver Gray - Ultra Dark",
+        "rgb":  [
+                    73,
+                    72,
+                    66
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "B5200",
+        "name":  "Snow White",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "125",
+        "name":  "Variegated - Seafoam Green",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E703",
+        "name":  "Metallic - Light Green Emerald",
+        "rgb":  [
+                    99,
+                    179,
+                    48
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E168",
+        "name":  "Metallic - Silver",
+        "rgb":  [
+                    177,
+                    174,
+                    183
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4060",
+        "name":  "Variations - Weeping Willow",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4200",
+        "name":  "Variations - Wild Fire",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C814",
+        "name":  "Étoile - Vin Rouge",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "350",
+        "name":  "Coral - Medium",
+        "rgb":  [
+                    222,
+                    63,
+                    64
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3705",
+        "name":  "Melon - Dark",
+        "rgb":  [
+                    242,
+                    73,
+                    79
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "602",
+        "name":  "Cranberry - Medium",
+        "rgb":  [
+                    214,
+                    63,
+                    104
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3834",
+        "name":  "Grape - Dark",
+        "rgb":  [
+                    106,
+                    34,
+                    88
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "156",
+        "name":  "Blue - Medium",
+        "rgb":  [
+                    133,
+                    119,
+                    180
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "820",
+        "name":  "Royal Blue - Very Dark",
+        "rgb":  [
+                    21,
+                    18,
+                    100
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "322",
+        "name":  "Baby Blue",
+        "rgb":  [
+                    58,
+                    96,
+                    157
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3766",
+        "name":  "Peacock Blue - Light",
+        "rgb":  [
+                    75,
+                    138,
+                    161
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3814",
+        "name":  "Aquamarine",
+        "rgb":  [
+                    11,
+                    134,
+                    115
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "369",
+        "name":  "Pistachio Green - Very Light",
+        "rgb":  [
+                    205,
+                    239,
+                    166
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "907",
+        "name":  "Parrot Green - Light",
+        "rgb":  [
+                    157,
+                    199,
+                    45
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3053",
+        "name":  "Green Gray",
+        "rgb":  [
+                    153,
+                    157,
+                    117
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "677",
+        "name":  "Old Gold - Very Light",
+        "rgb":  [
+                    242,
+                    220,
+                    159
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "783",
+        "name":  "Topaz - Medium",
+        "rgb":  [
+                    208,
+                    136,
+                    61
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "745",
+        "name":  "Yellow - Light Pale",
+        "rgb":  [
+                    254,
+                    235,
+                    165
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "919",
+        "name":  "Red Copper",
+        "rgb":  [
+                    155,
+                    55,
+                    27
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3779",
+        "name":  "Terra Cotta - Ultra Very Light",
+        "rgb":  [
+                    242,
+                    171,
+                    149
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "738",
+        "name":  "Tan - Very Light",
+        "rgb":  [
+                    226,
+                    183,
+                    131
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3033",
+        "name":  "Mocha Brown - Very Light",
+        "rgb":  [
+                    219,
+                    199,
+                    173
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "Blanc",
+        "name":  "White",
+        "rgb":  [
+                    252,
+                    252,
+                    255
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "92",
+        "name":  "Variegated - Avocado",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E699",
+        "name":  "Metallic - Green Emerald",
+        "rgb":  [
+                    7,
+                    91,
+                    38
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E415",
+        "name":  "Metallic - Pewter",
+        "rgb":  [
+                    184,
+                    185,
+                    189
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4065",
+        "name":  "Variations - Morning Meadow",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4210",
+        "name":  "Variations - Radiant Ruby",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C816",
+        "name":  "Étoile - Cherry Red",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "349",
+        "name":  "Coral - Dark",
+        "rgb":  [
+                    198,
+                    44,
+                    56
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "963",
+        "name":  "Dusty Rose - Ultra Very Light",
+        "rgb":  [
+                    253,
+                    204,
+                    209
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "601",
+        "name":  "Cranberry - Dark",
+        "rgb":  [
+                    198,
+                    42,
+                    83
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "154",
+        "name":  "Red - Very Dark",
+        "rgb":  [
+                    75,
+                    35,
+                    58
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "340",
+        "name":  "Blue Violet - Medium",
+        "rgb":  [
+                    153,
+                    109,
+                    195
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "162",
+        "name":  "Baby Blue - Light",
+        "rgb":  [
+                    202,
+                    231,
+                    240
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "312",
+        "name":  "Baby Blue - Very Dark",
+        "rgb":  [
+                    31,
+                    50,
+                    121
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "807",
+        "name":  "Peacock Blue",
+        "rgb":  [
+                    85,
+                    139,
+                    158
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "991",
+        "name":  "Aquamarine - Dark",
+        "rgb":  [
+                    19,
+                    95,
+                    85
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "368",
+        "name":  "Pistachio Green - Light",
+        "rgb":  [
+                    127,
+                    198,
+                    109
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "906",
+        "name":  "Parrot Green - Medium",
+        "rgb":  [
+                    108,
+                    158,
+                    41
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3052",
+        "name":  "Green Gray - Medium",
+        "rgb":  [
+                    120,
+                    126,
+                    92
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "422",
+        "name":  "Hazelnut Brown - Light",
+        "rgb":  [
+                    201,
+                    154,
+                    103
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "782",
+        "name":  "Topaz - Dark**PREVIOUSLY 781**",
+        "rgb":  [
+                    178,
+                    105,
+                    35
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "744",
+        "name":  "Yellow - Pale",
+        "rgb":  [
+                    254,
+                    232,
+                    141
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "918",
+        "name":  "Red Copper - Dark",
+        "rgb":  [
+                    136,
+                    54,
+                    48
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3859",
+        "name":  "Rosewood - Light",
+        "rgb":  [
+                    186,
+                    122,
+                    108
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "437",
+        "name":  "Tan - Light",
+        "rgb":  [
+                    218,
+                    162,
+                    111
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3782",
+        "name":  "Mocha Brown - Light",
+        "rgb":  [
+                    182,
+                    157,
+                    128
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "White",
+        "name":  "White",
+        "rgb":  [
+                    252,
+                    252,
+                    255
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "94",
+        "name":  "Variegated - Khaki Green",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E135",
+        "name":  "Metallic - Golden Dawn",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E317",
+        "name":  "Metallic - Titanium",
+        "rgb":  [
+                    109,
+                    100,
+                    105
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4070",
+        "name":  "Variations - Autumn Leaves",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4215",
+        "name":  "Variations - Northern Lights",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C915",
+        "name":  "Étoile - Bougainvillaea",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "817",
+        "name":  "Coral Red - Very Dark",
+        "rgb":  [
+                    187,
+                    22,
+                    48
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3716",
+        "name":  "Dusty Rose - Very Light",
+        "rgb":  [
+                    252,
+                    175,
+                    185
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "600",
+        "name":  "Cranberry - Very Dark",
+        "rgb":  [
+                    191,
+                    28,
+                    72
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "24",
+        "name":  "White Lavender",
+        "rgb":  [
+                    224,
+                    215,
+                    238
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "155",
+        "name":  "Forget-me-not Blue",
+        "rgb":  [
+                    151,
+                    116,
+                    182
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "827",
+        "name":  "Blue - Very Light",
+        "rgb":  [
+                    164,
+                    193,
+                    222
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "803",
+        "name":  "Blue - Deep",
+        "rgb":  [
+                    32,
+                    39,
+                    84
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3765",
+        "name":  "Peacock Blue - Very Dark",
+        "rgb":  [
+                    23,
+                    94,
+                    120
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "966",
+        "name":  "Baby Green - Medium",
+        "rgb":  [
+                    148,
+                    210,
+                    138
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "320",
+        "name":  "Pistachio Green - Medium",
+        "rgb":  [
+                    96,
+                    140,
+                    89
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "905",
+        "name":  "Parrot Green - Dark",
+        "rgb":  [
+                    70,
+                    121,
+                    36
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3051",
+        "name":  "Green Gray - Dark",
+        "rgb":  [
+                    76,
+                    76,
+                    30
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3828",
+        "name":  "Hazelnut Brown",
+        "rgb":  [
+                    170,
+                    124,
+                    67
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "780",
+        "name":  "Topaz - Ultra Very Dark",
+        "rgb":  [
+                    148,
+                    80,
+                    38
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "743",
+        "name":  "Yellow - Medium",
+        "rgb":  [
+                    253,
+                    215,
+                    105
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3770",
+        "name":  "Tawny - Very Light",
+        "rgb":  [
+                    254,
+                    241,
+                    216
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3858",
+        "name":  "Rosewood - Medium",
+        "rgb":  [
+                    128,
+                    58,
+                    50
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "436",
+        "name":  "Tan",
+        "rgb":  [
+                    199,
+                    133,
+                    89
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3032",
+        "name":  "Mocha Brown - Medium",
+        "rgb":  [
+                    157,
+                    136,
+                    104
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "762",
+        "name":  "Pearl Gray - Very Light",
+        "rgb":  [
+                    209,
+                    208,
+                    210
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "90",
+        "name":  "Variegated - Yellow",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E130",
+        "name":  "Metallic - Gemstones",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E677",
+        "name":  "Metallic - White Gold",
+        "rgb":  [
+                    242,
+                    220,
+                    159
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4075",
+        "name":  "Variations - Wheat Fields",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4220",
+        "name":  "Variations - Lavender Fields",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C415",
+        "name":  "Étoile - Metallic Chrome",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "304",
+        "name":  "Red - Medium",
+        "rgb":  [
+                    161,
+                    12,
+                    57
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "962",
+        "name":  "Dusty Rose - Medium",
+        "rgb":  [
+                    235,
+                    113,
+                    131
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3806",
+        "name":  "Cyclamen Pink - Light",
+        "rgb":  [
+                    241,
+                    90,
+                    145
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "25",
+        "name":  "Lavender - Ultra Light",
+        "rgb":  [
+                    218,
+                    210,
+                    233
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3746",
+        "name":  "Blue Violet - Dark",
+        "rgb":  [
+                    132,
+                    74,
+                    181
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "813",
+        "name":  "Blue - Light",
+        "rgb":  [
+                    127,
+                    160,
+                    198
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "336",
+        "name":  "Blue",
+        "rgb":  [
+                    12,
+                    39,
+                    94
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3811",
+        "name":  "Turquoise - Very Light",
+        "rgb":  [
+                    168,
+                    226,
+                    229
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "564",
+        "name":  "Jade - Very Light",
+        "rgb":  [
+                    149,
+                    228,
+                    175
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "367",
+        "name":  "Pistachio Green - Dark",
+        "rgb":  [
+                    68,
+                    107,
+                    69
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "904",
+        "name":  "Parrot Green - Very Dark",
+        "rgb":  [
+                    56,
+                    99,
+                    36
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "524",
+        "name":  "Fern Green - Very Light",
+        "rgb":  [
+                    174,
+                    167,
+                    142
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "420",
+        "name":  "Hazelnut Brown - Dark",
+        "rgb":  [
+                    133,
+                    90,
+                    48
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3823",
+        "name":  "Yellow - Ultra Pale",
+        "rgb":  [
+                    254,
+                    245,
+                    205
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "742",
+        "name":  "Tangerine - Light",
+        "rgb":  [
+                    253,
+                    174,
+                    60
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "945",
+        "name":  "Tawny",
+        "rgb":  [
+                    246,
+                    193,
+                    154
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3857",
+        "name":  "Rosewood - Dark",
+        "rgb":  [
+                    106,
+                    47,
+                    38
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "435",
+        "name":  "Brown - Very Light",
+        "rgb":  [
+                    169,
+                    101,
+                    56
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3790",
+        "name":  "Beige Gray - Ultra Dark",
+        "rgb":  [
+                    109,
+                    90,
+                    75
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "415",
+        "name":  "Pearl Gray",
+        "rgb":  [
+                    184,
+                    185,
+                    189
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "51",
+        "name":  "Variegated - Burnt Orange",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E3685",
+        "name":  "Metallic - Rosewood",
+        "rgb":  [
+                    121,
+                    38,
+                    59
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E3821",
+        "name":  "Metallic - Light Gold",
+        "rgb":  [
+                    234,
+                    189,
+                    0
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4077",
+        "name":  "Variations - Morning Sunshine",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4230",
+        "name":  "Variations - Crystal Water",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C433",
+        "name":  "Étoile - Chocolate",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3833",
+        "name":  "Raspberry - Light",
+        "rgb":  [
+                    234,
+                    139,
+                    150
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "961",
+        "name":  "Dusty Rose - Dark",
+        "rgb":  [
+                    222,
+                    88,
+                    108
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3805",
+        "name":  "Cyclamen Pink",
+        "rgb":  [
+                    223,
+                    60,
+                    115
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "26",
+        "name":  "Lavender - Pale",
+        "rgb":  [
+                    207,
+                    200,
+                    222
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "333",
+        "name":  "Blue Violet - Very Dark",
+        "rgb":  [
+                    110,
+                    46,
+                    155
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "826",
+        "name":  "Blue - Medium",
+        "rgb":  [
+                    80,
+                    117,
+                    167
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "823",
+        "name":  "Blue - Dark",
+        "rgb":  [
+                    0,
+                    11,
+                    68
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "598",
+        "name":  "Turquoise - Light",
+        "rgb":  [
+                    151,
+                    216,
+                    211
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "563",
+        "name":  "Jade - Light",
+        "rgb":  [
+                    110,
+                    211,
+                    154
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "319",
+        "name":  "Pistachio Green - Very Dark",
+        "rgb":  [
+                    58,
+                    85,
+                    59
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "472",
+        "name":  "Avocado Green - Ultra Light",
+        "rgb":  [
+                    209,
+                    222,
+                    117
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "522",
+        "name":  "Fern Green",
+        "rgb":  [
+                    128,
+                    139,
+                    110
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "869",
+        "name":  "Hazelnut Brown - Very Dark",
+        "rgb":  [
+                    120,
+                    76,
+                    40
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3855",
+        "name":  "Autumn Gold - Light",
+        "rgb":  [
+                    253,
+                    223,
+                    160
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "741",
+        "name":  "Tangerine - Medium",
+        "rgb":  [
+                    252,
+                    139,
+                    16
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "402",
+        "name":  "Mahogany - Very Light",
+        "rgb":  [
+                    239,
+                    158,
+                    116
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "20",
+        "name":  "Shrimp",
+        "rgb":  [
+                    247,
+                    175,
+                    147
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "434",
+        "name":  "Brown - Light",
+        "rgb":  [
+                    143,
+                    83,
+                    50
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3781",
+        "name":  "Mocha Brown - Dark",
+        "rgb":  [
+                    89,
+                    63,
+                    43
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "318",
+        "name":  "Steel Gray - Light",
+        "rgb":  [
+                    153,
+                    155,
+                    157
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "106",
+        "name":  "Variegated - Coral",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E815",
+        "name":  "Metallic - Dark Red Ruby",
+        "rgb":  [
+                    128,
+                    11,
+                    52
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E3852",
+        "name":  "Metallic - Dark Gold",
+        "rgb":  [
+                    204,
+                    165,
+                    0
+                ],
+        "color_card_column":  23
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4080",
+        "name":  "Variations - Daffodil Fields",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4235",
+        "name":  "Variations - Arctic Sea",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C840",
+        "name":  "Étoile - Country Mouse",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3832",
+        "name":  "Raspberry - Medium",
+        "rgb":  [
+                    227,
+                    99,
+                    112
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "309",
+        "name":  "Rose - Dark",
+        "rgb":  [
+                    186,
+                    32,
+                    68
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3804",
+        "name":  "Cyclamen Pink - Dark",
+        "rgb":  [
+                    206,
+                    43,
+                    99
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "211",
+        "name":  "Lavender - Light",
+        "rgb":  [
+                    229,
+                    189,
+                    237
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "30",
+        "name":  "Blueberry - Medium Light",
+        "rgb":  [
+                    109,
+                    84,
+                    211
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "825",
+        "name":  "Blue - Dark",
+        "rgb":  [
+                    52,
+                    88,
+                    143
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "939",
+        "name":  "Blue - Very Dark",
+        "rgb":  [
+                    9,
+                    9,
+                    47
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "597",
+        "name":  "Turquoise",
+        "rgb":  [
+                    82,
+                    173,
+                    171
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "562",
+        "name":  "Jade - Medium",
+        "rgb":  [
+                    59,
+                    140,
+                    90
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "890",
+        "name":  "Pistachio Green - Ultra Dark",
+        "rgb":  [
+                    50,
+                    66,
+                    51
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "471",
+        "name":  "Avocado Green - Very Light",
+        "rgb":  [
+                    158,
+                    179,
+                    87
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "520",
+        "name":  "Fern Green - Dark",
+        "rgb":  [
+                    56,
+                    69,
+                    38
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "613",
+        "name":  "Drab Brown - Very Light",
+        "rgb":  [
+                    185,
+                    159,
+                    114
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "19",
+        "name":  "Autumn Gold - Medium Light",
+        "rgb":  [
+                    247,
+                    201,
+                    95
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "740",
+        "name":  "Tangerine**PREVIOUSLY 971**",
+        "rgb":  [
+                    253,
+                    111,
+                    26
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3776",
+        "name":  "Mahogany - Light",
+        "rgb":  [
+                    201,
+                    100,
+                    68
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "21",
+        "name":  "Alizarian - Light",
+        "rgb":  [
+                    215,
+                    153,
+                    130
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "433",
+        "name":  "Brown - Medium",
+        "rgb":  [
+                    115,
+                    66,
+                    30
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "05",
+        "name":  "Driftwood - Light",
+        "rgb":  [
+                    227,
+                    204,
+                    190
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "414",
+        "name":  "Steel Gray - Dark",
+        "rgb":  [
+                    118,
+                    110,
+                    114
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "111",
+        "name":  "Variegated - Mustard",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E321",
+        "name":  "Metallic - Red Ruby",
+        "rgb":  [
+                    189,
+                    17,
+                    54
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4090",
+        "name":  "Variations - Golden Oasis",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4240",
+        "name":  "Variations - Mid Summer Night",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  25
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C938",
+        "name":  "Étoile - Clove",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3831",
+        "name":  "Raspberry - Dark",
+        "rgb":  [
+                    193,
+                    43,
+                    82
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "819",
+        "name":  "Baby Pink - Light",
+        "rgb":  [
+                    252,
+                    235,
+                    222
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3609",
+        "name":  "Plum - Ultra Light",
+        "rgb":  [
+                    246,
+                    176,
+                    223
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "210",
+        "name":  "Lavender - Medium",
+        "rgb":  [
+                    212,
+                    159,
+                    225
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "31",
+        "name":  "Blueberry",
+        "rgb":  [
+                    88,
+                    52,
+                    163
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "824",
+        "name":  "Blue - Very Dark",
+        "rgb":  [
+                    40,
+                    71,
+                    121
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3753",
+        "name":  "Antique Blue - Ultra Very Light",
+        "rgb":  [
+                    217,
+                    230,
+                    236
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3810",
+        "name":  "Turquoise - Dark",
+        "rgb":  [
+                    45,
+                    141,
+                    152
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "505",
+        "name":  "Grass Green - Dark",
+        "rgb":  [
+                    51,
+                    131,
+                    98
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "164",
+        "name":  "Green - Light",
+        "rgb":  [
+                    186,
+                    228,
+                    182
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "470",
+        "name":  "Avocado Green - Light",
+        "rgb":  [
+                    114,
+                    129,
+                    62
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "734",
+        "name":  "Olive Green - Light",
+        "rgb":  [
+                    187,
+                    156,
+                    84
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "612",
+        "name":  "Drab Brown - Light",
+        "rgb":  [
+                    166,
+                    136,
+                    94
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3854",
+        "name":  "Autumn Gold - Medium",
+        "rgb":  [
+                    251,
+                    172,
+                    86
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "970",
+        "name":  "Pumpkin - Light",
+        "rgb":  [
+                    251,
+                    103,
+                    33
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "301",
+        "name":  "Mahogany - Medium",
+        "rgb":  [
+                    170,
+                    82,
+                    55
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "22",
+        "name":  "Alizarian",
+        "rgb":  [
+                    188,
+                    96,
+                    78
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "801",
+        "name":  "Coffee Brown - Dark",
+        "rgb":  [
+                    96,
+                    57,
+                    29
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "06",
+        "name":  "Driftwood - Medium Light",
+        "rgb":  [
+                    220,
+                    198,
+                    184
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "01",
+        "name":  "White Tin",
+        "rgb":  [
+                    239,
+                    238,
+                    240
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "105",
+        "name":  "Variegated - Tan/Brown",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E301",
+        "name":  "Metallic - Copper",
+        "rgb":  [
+                    170,
+                    82,
+                    55
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4100",
+        "name":  "Variations - Summer Breeze",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C436",
+        "name":  "Étoile - Metallic Teddy",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "777",
+        "name":  "Red - Deep",
+        "rgb":  [
+                    155,
+                    0,
+                    66
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3326",
+        "name":  "Rose - Light**PREVIOUSLY 776**",
+        "rgb":  [
+                    249,
+                    151,
+                    156
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3608",
+        "name":  "Plum - Very Light",
+        "rgb":  [
+                    236,
+                    129,
+                    190
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "209",
+        "name":  "Lavender - Dark",
+        "rgb":  [
+                    186,
+                    114,
+                    198
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "32",
+        "name":  "Blueberry - Dark",
+        "rgb":  [
+                    77,
+                    46,
+                    138
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "996",
+        "name":  "Electric Blue - Medium",
+        "rgb":  [
+                    73,
+                    168,
+                    235
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3752",
+        "name":  "Antique Blue - Very Light",
+        "rgb":  [
+                    186,
+                    201,
+                    204
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3809",
+        "name":  "Turquoise - Very Dark",
+        "rgb":  [
+                    19,
+                    106,
+                    117
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3817",
+        "name":  "Celadon Green - Light",
+        "rgb":  [
+                    129,
+                    198,
+                    164
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "989",
+        "name":  "Forest Green",
+        "rgb":  [
+                    113,
+                    167,
+                    78
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "469",
+        "name":  "Avocado Green",
+        "rgb":  [
+                    91,
+                    101,
+                    51
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "733",
+        "name":  "Olive Green - Medium",
+        "rgb":  [
+                    167,
+                    138,
+                    68
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "611",
+        "name":  "Drab Brown",
+        "rgb":  [
+                    124,
+                    95,
+                    70
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3853",
+        "name":  "Autumn Gold - Dark",
+        "rgb":  [
+                    239,
+                    129,
+                    37
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "947",
+        "name":  "Burnt Orange",
+        "rgb":  [
+                    252,
+                    79,
+                    22
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "400",
+        "name":  "Mahogany - Dark",
+        "rgb":  [
+                    129,
+                    55,
+                    24
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3774",
+        "name":  "Desert Sand - Very Light",
+        "rgb":  [
+                    243,
+                    207,
+                    180
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "898",
+        "name":  "Coffee Brown - Very Dark",
+        "rgb":  [
+                    83,
+                    47,
+                    27
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "07",
+        "name":  "Driftwood",
+        "rgb":  [
+                    204,
+                    184,
+                    170
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "02",
+        "name":  "Tin",
+        "rgb":  [
+                    197,
+                    196,
+                    201
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "69",
+        "name":  "Variegated - Terra Cotta",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E436",
+        "name":  "Metallic - Golden Oak",
+        "rgb":  [
+                    199,
+                    133,
+                    89
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4110",
+        "name":  "Variations - Sunrise",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C444",
+        "name":  "Étoile - Bright Yellow",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3801",
+        "name":  "Melon - Very Dark",
+        "rgb":  [
+                    228,
+                    53,
+                    61
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "899",
+        "name":  "Rose - Medium",
+        "rgb":  [
+                    234,
+                    107,
+                    120
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3607",
+        "name":  "Plum - Light",
+        "rgb":  [
+                    217,
+                    76,
+                    157
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "208",
+        "name":  "Lavender - Very Dark",
+        "rgb":  [
+                    148,
+                    66,
+                    167
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "157",
+        "name":  "Blue - Light",
+        "rgb":  [
+                    181,
+                    184,
+                    234
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3843",
+        "name":  "Electric Blue",
+        "rgb":  [
+                    40,
+                    163,
+                    222
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "932",
+        "name":  "Antique Blue - Light",
+        "rgb":  [
+                    147,
+                    160,
+                    175
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3808",
+        "name":  "Turquoise - Ultra Very Dark",
+        "rgb":  [
+                    3,
+                    83,
+                    92
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3816",
+        "name":  "Celadon Green",
+        "rgb":  [
+                    96,
+                    147,
+                    122
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "988",
+        "name":  "Forest Green - Medium",
+        "rgb":  [
+                    102,
+                    146,
+                    74
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "937",
+        "name":  "Avocado Green - Medium",
+        "rgb":  [
+                    67,
+                    79,
+                    44
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "732",
+        "name":  "Olive Green**PREVIOUSLY 731**",
+        "rgb":  [
+                    114,
+                    92,
+                    12
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "610",
+        "name":  "Drab Brown - Dark",
+        "rgb":  [
+                    107,
+                    80,
+                    57
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3827",
+        "name":  "Golden Brown - Pale",
+        "rgb":  [
+                    234,
+                    166,
+                    100
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "946",
+        "name":  "Burnt Orange - Medium",
+        "rgb":  [
+                    237,
+                    65,
+                    21
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "300",
+        "name":  "Mahogany - Very Dark",
+        "rgb":  [
+                    108,
+                    49,
+                    22
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "950",
+        "name":  "Desert Sand - Light",
+        "rgb":  [
+                    229,
+                    172,
+                    141
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "938",
+        "name":  "Coffee Brown - Ultra Dark",
+        "rgb":  [
+                    69,
+                    39,
+                    26
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "08",
+        "name":  "Driftwood - Dark",
+        "rgb":  [
+                    157,
+                    125,
+                    113
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "03",
+        "name":  "Tin - Medium",
+        "rgb":  [
+                    176,
+                    176,
+                    181
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Variegated",
+        "code":  "53",
+        "name":  "Variegated - Steel Grey",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  21
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E898",
+        "name":  "Metallic - Dark Oak",
+        "rgb":  [
+                    83,
+                    47,
+                    27
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4120",
+        "name":  "Variations - Tropical Sunset",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C725",
+        "name":  "Étoile - Yellow",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "666",
+        "name":  "Red - Bright",
+        "rgb":  [
+                    206,
+                    27,
+                    51
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "335",
+        "name":  "Rose",
+        "rgb":  [
+                    214,
+                    61,
+                    87
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "718",
+        "name":  "Plum",
+        "rgb":  [
+                    203,
+                    32,
+                    137
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3837",
+        "name":  "Lavender - Ultra Dark",
+        "rgb":  [
+                    138,
+                    42,
+                    143
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "794",
+        "name":  "Cornflower Blue - Light",
+        "rgb":  [
+                    160,
+                    178,
+                    215
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "995",
+        "name":  "Electric Blue - Dark",
+        "rgb":  [
+                    0,
+                    97,
+                    176
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "931",
+        "name":  "Antique Blue - Medium",
+        "rgb":  [
+                    102,
+                    118,
+                    132
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "928",
+        "name":  "Gray Green - Very Light",
+        "rgb":  [
+                    192,
+                    198,
+                    192
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "163",
+        "name":  "Green",
+        "rgb":  [
+                    85,
+                    122,
+                    96
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "987",
+        "name":  "Forest Green - Dark",
+        "rgb":  [
+                    67,
+                    104,
+                    56
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "936",
+        "name":  "Avocado Green - Very Dark",
+        "rgb":  [
+                    63,
+                    66,
+                    39
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "730",
+        "name":  "Olive Green - Very Dark",
+        "rgb":  [
+                    99,
+                    82,
+                    11
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3047",
+        "name":  "Yellow Beige - Light",
+        "rgb":  [
+                    234,
+                    216,
+                    171
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "977",
+        "name":  "Golden Brown - Light",
+        "rgb":  [
+                    236,
+                    143,
+                    67
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "900",
+        "name":  "Burnt Orange - Dark",
+        "rgb":  [
+                    198,
+                    49,
+                    23
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "225",
+        "name":  "Shell Pink - Ultra Very Light",
+        "rgb":  [
+                    248,
+                    217,
+                    205
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3064",
+        "name":  "Desert Sand",
+        "rgb":  [
+                    186,
+                    112,
+                    86
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3371",
+        "name":  "Black Brown",
+        "rgb":  [
+                    54,
+                    34,
+                    14
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3866",
+        "name":  "Mocha Brown - Ultra Very Light",
+        "rgb":  [
+                    240,
+                    230,
+                    215
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "04",
+        "name":  "Tin - Dark",
+        "rgb":  [
+                    156,
+                    155,
+                    157
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E310",
+        "name":  "Metallic - Ebony",
+        "rgb":  [
+                    0,
+                    0,
+                    0
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4124",
+        "name":  "Variations - Bonfire",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C738",
+        "name":  "Étoile - Sahara",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "321",
+        "name":  "Red",
+        "rgb":  [
+                    189,
+                    17,
+                    54
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "326",
+        "name":  "Rose - Very Dark",
+        "rgb":  [
+                    172,
+                    28,
+                    55
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "917",
+        "name":  "Plum - Medium",
+        "rgb":  [
+                    172,
+                    16,
+                    113
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "327",
+        "name":  "Violet",
+        "rgb":  [
+                    94,
+                    15,
+                    119
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "793",
+        "name":  "Cornflower Blue - Medium",
+        "rgb":  [
+                    124,
+                    130,
+                    181
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3846",
+        "name":  "Bright Turquoise - Light",
+        "rgb":  [
+                    94,
+                    204,
+                    236
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "930",
+        "name":  "Antique Blue - Dark",
+        "rgb":  [
+                    73,
+                    92,
+                    107
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "927",
+        "name":  "Gray Green - Light",
+        "rgb":  [
+                    159,
+                    168,
+                    165
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3815",
+        "name":  "Celadon Green - Dark",
+        "rgb":  [
+                    67,
+                    114,
+                    89
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "986",
+        "name":  "Forest Green - Very Dark",
+        "rgb":  [
+                    46,
+                    82,
+                    48
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "935",
+        "name":  "Avocado Green - Dark",
+        "rgb":  [
+                    56,
+                    58,
+                    42
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3013",
+        "name":  "Khaki Green - Light",
+        "rgb":  [
+                    175,
+                    169,
+                    123
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3046",
+        "name":  "Yellow Beige - Medium",
+        "rgb":  [
+                    206,
+                    176,
+                    116
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "976",
+        "name":  "Golden Brown - Medium",
+        "rgb":  [
+                    207,
+                    117,
+                    50
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "967",
+        "name":  "Peach - Light",
+        "rgb":  [
+                    255,
+                    194,
+                    172
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "224",
+        "name":  "Shell Pink - Very Light",
+        "rgb":  [
+                    226,
+                    165,
+                    152
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "407",
+        "name":  "Desert Sand - Dark**PREVIOUSLY 3773**",
+        "rgb":  [
+                    183,
+                    113,
+                    89
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "543",
+        "name":  "Beige Brown - Ultra Very Light",
+        "rgb":  [
+                    234,
+                    208,
+                    181
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "842",
+        "name":  "Beige Brown - Very Light",
+        "rgb":  [
+                    203,
+                    176,
+                    148
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "535",
+        "name":  "Ash Gray - Very Light",
+        "rgb":  [
+                    75,
+                    75,
+                    73
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E980",
+        "name":  "Neon - Neon Yellow",
+        "rgb":  [
+                    240,
+                    255,
+                    0
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4126",
+        "name":  "Variations - Desert Canyon",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C972",
+        "name":  "Étoile - Curry",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "498",
+        "name":  "Red - Dark",
+        "rgb":  [
+                    151,
+                    11,
+                    44
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "151",
+        "name":  "Pink",
+        "rgb":  [
+                    255,
+                    203,
+                    215
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "915",
+        "name":  "Plum - Dark",
+        "rgb":  [
+                    149,
+                    8,
+                    90
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "153",
+        "name":  "Lilac",
+        "rgb":  [
+                    234,
+                    197,
+                    235
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3807",
+        "name":  "Cornflower Blue",
+        "rgb":  [
+                    75,
+                    89,
+                    158
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3845",
+        "name":  "Bright Turquoise - Medium",
+        "rgb":  [
+                    43,
+                    173,
+                    209
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3750",
+        "name":  "Antique Blue - Very Dark",
+        "rgb":  [
+                    29,
+                    69,
+                    82
+                ],
+        "color_card_column":  7
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "926",
+        "name":  "Gray Green - Medium",
+        "rgb":  [
+                    97,
+                    118,
+                    116
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "561",
+        "name":  "Jade - Very Dark",
+        "rgb":  [
+                    40,
+                    94,
+                    72
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "772",
+        "name":  "Yellow Green - Very Light",
+        "rgb":  [
+                    215,
+                    239,
+                    167
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "934",
+        "name":  "Avocado Green - BLACK",
+        "rgb":  [
+                    50,
+                    51,
+                    36
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3012",
+        "name":  "Khaki Green - Medium",
+        "rgb":  [
+                    139,
+                    123,
+                    78
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3045",
+        "name":  "Yellow Beige - Dark",
+        "rgb":  [
+                    175,
+                    129,
+                    82
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3826",
+        "name":  "Golden Brown",
+        "rgb":  [
+                    177,
+                    102,
+                    51
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3824",
+        "name":  "Apricot - Light",
+        "rgb":  [
+                    252,
+                    174,
+                    153
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "152",
+        "name":  "Tawny - Dark",
+        "rgb":  [
+                    225,
+                    161,
+                    161
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3772",
+        "name":  "Desert Sand - Very Dark",
+        "rgb":  [
+                    153,
+                    87,
+                    68
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3864",
+        "name":  "Mocha Beige - Light",
+        "rgb":  [
+                    201,
+                    170,
+                    146
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "841",
+        "name":  "Beige Brown - Light",
+        "rgb":  [
+                    163,
+                    125,
+                    100
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "168",
+        "name":  "Silver Gray",
+        "rgb":  [
+                    177,
+                    174,
+                    183
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E990",
+        "name":  "Neon - Neon Green",
+        "rgb":  [
+                    6,
+                    236,
+                    33
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "ColorVariations",
+        "code":  "4128",
+        "name":  "Variations - Gold Coast",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  24
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C471",
+        "name":  "Étoile - Tarragon",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "816",
+        "name":  "Garnet",
+        "rgb":  [
+                    146,
+                    18,
+                    56
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3354",
+        "name":  "Dusty Rose - Light",
+        "rgb":  [
+                    239,
+                    165,
+                    172
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "33",
+        "name":  "Fuchsia",
+        "rgb":  [
+                    217,
+                    83,
+                    159
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "554",
+        "name":  "Violet - Light",
+        "rgb":  [
+                    220,
+                    156,
+                    222
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "792",
+        "name":  "Cornflower Blue - Dark",
+        "rgb":  [
+                    69,
+                    75,
+                    139
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3844",
+        "name":  "Bright Turquoise - Dark",
+        "rgb":  [
+                    31,
+                    127,
+                    160
+                ],
+        "color_card_column":  6
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3768",
+        "name":  "Gray Green - Dark",
+        "rgb":  [
+                    76,
+                    96,
+                    95
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3813",
+        "name":  "Blue Green - Light**PREVIOUSLY 504**",
+        "rgb":  [
+                    134,
+                    195,
+                    171
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3348",
+        "name":  "Yellow Green - Light",
+        "rgb":  [
+                    190,
+                    223,
+                    116
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3364",
+        "name":  "Pine Green",
+        "rgb":  [
+                    142,
+                    155,
+                    109
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3011",
+        "name":  "Khaki Green - Dark",
+        "rgb":  [
+                    101,
+                    89,
+                    53
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "167",
+        "name":  "Khaki Brown",
+        "rgb":  [
+                    133,
+                    93,
+                    49
+                ],
+        "color_card_column":  13
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "975",
+        "name":  "Golden Brown - Dark",
+        "rgb":  [
+                    129,
+                    60,
+                    17
+                ],
+        "color_card_column":  14
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3341",
+        "name":  "Apricot",
+        "rgb":  [
+                    253,
+                    142,
+                    120
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "223",
+        "name":  "Shell Pink - Light",
+        "rgb":  [
+                    187,
+                    104,
+                    100
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "632",
+        "name":  "Desert Sand - Ultra Very Dark",
+        "rgb":  [
+                    127,
+                    66,
+                    50
+                ],
+        "color_card_column":  17
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3863",
+        "name":  "Mocha Beige - Medium",
+        "rgb":  [
+                    148,
+                    114,
+                    93
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "840",
+        "name":  "Beige Brown - Medium",
+        "rgb":  [
+                    122,
+                    89,
+                    57
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "169",
+        "name":  "Pewter Gray",
+        "rgb":  [
+                    130,
+                    125,
+                    125
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "LightEffects",
+        "code":  "E940",
+        "name":  "Glow-In-The-Dark",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  22
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C699",
+        "name":  "Étoile - Metallic Candied Fruit",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "815",
+        "name":  "Garnet - Medium",
+        "rgb":  [
+                    128,
+                    11,
+                    52
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3733",
+        "name":  "Dusty Rose",
+        "rgb":  [
+                    234,
+                    126,
+                    134
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "34",
+        "name":  "Fuchsia - Dark",
+        "rgb":  [
+                    174,
+                    66,
+                    128
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "553",
+        "name":  "Violet",
+        "rgb":  [
+                    164,
+                    73,
+                    172
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "158",
+        "name":  "Blue - Dark",
+        "rgb":  [
+                    57,
+                    48,
+                    104
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "924",
+        "name":  "Gray Green - Very Dark",
+        "rgb":  [
+                    56,
+                    74,
+                    74
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "503",
+        "name":  "Blue Green - Medium",
+        "rgb":  [
+                    137,
+                    184,
+                    159
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3347",
+        "name":  "Yellow Green - Medium",
+        "rgb":  [
+                    109,
+                    150,
+                    70
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3363",
+        "name":  "Pine Green - Medium",
+        "rgb":  [
+                    97,
+                    116,
+                    81
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "372",
+        "name":  "Mustard - Light",
+        "rgb":  [
+                    173,
+                    149,
+                    100
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3340",
+        "name":  "Apricot - Medium",
+        "rgb":  [
+                    253,
+                    107,
+                    79
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3722",
+        "name":  "Shell Pink - Medium",
+        "rgb":  [
+                    160,
+                    75,
+                    76
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3862",
+        "name":  "Mocha Beige - Dark",
+        "rgb":  [
+                    110,
+                    73,
+                    42
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "839",
+        "name":  "Beige Brown - Dark",
+        "rgb":  [
+                    90,
+                    60,
+                    45
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "317",
+        "name":  "Pewter Gray",
+        "rgb":  [
+                    109,
+                    100,
+                    105
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C890",
+        "name":  "Étoile - Black Forest",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "814",
+        "name":  "Garnet - Dark",
+        "rgb":  [
+                    113,
+                    16,
+                    51
+                ],
+        "color_card_column":  1
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3731",
+        "name":  "Dusty Rose - Very Dark",
+        "rgb":  [
+                    195,
+                    76,
+                    92
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "35",
+        "name":  "Fuchsia - Very Dark",
+        "rgb":  [
+                    115,
+                    43,
+                    85
+                ],
+        "color_card_column":  3
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "552",
+        "name":  "Violet - Medium",
+        "rgb":  [
+                    144,
+                    47,
+                    153
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "791",
+        "name":  "Cornflower Blue - Very Dark",
+        "rgb":  [
+                    45,
+                    32,
+                    104
+                ],
+        "color_card_column":  5
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3849",
+        "name":  "Teal Green - Light",
+        "rgb":  [
+                    53,
+                    177,
+                    147
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "502",
+        "name":  "Blue Green",
+        "rgb":  [
+                    87,
+                    130,
+                    110
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3346",
+        "name":  "Hunter Green",
+        "rgb":  [
+                    86,
+                    116,
+                    59
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3362",
+        "name":  "Pine Green - Dark",
+        "rgb":  [
+                    73,
+                    82,
+                    60
+                ],
+        "color_card_column":  11
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "371",
+        "name":  "Mustard",
+        "rgb":  [
+                    159,
+                    131,
+                    82
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "608",
+        "name":  "Orange - Bright",
+        "rgb":  [
+                    253,
+                    72,
+                    12
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3721",
+        "name":  "Shell Pink - Dark",
+        "rgb":  [
+                    147,
+                    59,
+                    61
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3031",
+        "name":  "Mocha Brown - Very Dark",
+        "rgb":  [
+                    66,
+                    48,
+                    20
+                ],
+        "color_card_column":  18
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "838",
+        "name":  "Beige Brown - Very Dark",
+        "rgb":  [
+                    74,
+                    48,
+                    33
+                ],
+        "color_card_column":  19
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "413",
+        "name":  "Pewter Gray - Dark",
+        "rgb":  [
+                    74,
+                    71,
+                    73
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C907",
+        "name":  "Étoile - Granny Smith",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3350",
+        "name":  "Dusty Rose - Ultra Dark",
+        "rgb":  [
+                    170,
+                    57,
+                    73
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "550",
+        "name":  "Violet - Very Dark",
+        "rgb":  [
+                    88,
+                    14,
+                    92
+                ],
+        "color_card_column":  4
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3848",
+        "name":  "Teal Green - Medium",
+        "rgb":  [
+                    32,
+                    126,
+                    114
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "501",
+        "name":  "Blue Green - Dark",
+        "rgb":  [
+                    47,
+                    84,
+                    70
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3345",
+        "name":  "Hunter Green - Dark",
+        "rgb":  [
+                    64,
+                    85,
+                    46
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "370",
+        "name":  "Mustard - Medium",
+        "rgb":  [
+                    145,
+                    114,
+                    69
+                ],
+        "color_card_column":  12
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "606",
+        "name":  "Orange-red - Bright",
+        "rgb":  [
+                    247,
+                    15,
+                    0
+                ],
+        "color_card_column":  15
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "221",
+        "name":  "Shell Pink - Very Dark",
+        "rgb":  [
+                    121,
+                    38,
+                    49
+                ],
+        "color_card_column":  16
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3799",
+        "name":  "Pewter Gray - Very Dark",
+        "rgb":  [
+                    57,
+                    57,
+                    61
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C519",
+        "name":  "Étoile - Bluish Spray",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "150",
+        "name":  "Red - Bright",
+        "rgb":  [
+                    207,
+                    0,
+                    83
+                ],
+        "color_card_column":  2
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "3847",
+        "name":  "Teal Green - Dark",
+        "rgb":  [
+                    24,
+                    99,
+                    88
+                ],
+        "color_card_column":  8
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "500",
+        "name":  "Blue Green - Very Dark",
+        "rgb":  [
+                    29,
+                    54,
+                    42
+                ],
+        "color_card_column":  9
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "895",
+        "name":  "Hunter Green - Very Dark",
+        "rgb":  [
+                    52,
+                    75,
+                    46
+                ],
+        "color_card_column":  10
+    },
+    {
+        "line":  "StrandedCotton",
+        "code":  "310",
+        "name":  "Black",
+        "rgb":  [
+                    0,
+                    0,
+                    0
+                ],
+        "color_card_column":  20
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C798",
+        "name":  "Étoile - Cobalt Blue",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C820",
+        "name":  "Étoile - Royal Blue",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C823",
+        "name":  "Étoile - Blueberry",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C995",
+        "name":  "Étoile - Plunge Pool",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C550",
+        "name":  "Étoile - Passionflower",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C554",
+        "name":  "Étoile - Pastel Purple",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C600",
+        "name":  "Étoile - Radish",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C603",
+        "name":  "Étoile - Macaroon Pink",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C740",
+        "name":  "Étoile - Orange Papaya",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    },
+    {
+        "line":  "Etoile",
+        "code":  "C900",
+        "name":  "Étoile - Blood Orange",
+        "rgb":  [
+                    255,
+                    255,
+                    255
+                ],
+        "color_card_column":  27
+    }
+]

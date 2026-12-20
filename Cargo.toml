@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/consuo-core",
+    "crates/consuo-io",
+    "crates/consuo-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1"
+bitvec = { version = "1", features = ["serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+directories = "6"
+image = "0.25"
+palette = "0.7"
+quick-xml = "0.37"
+rusqlite = { version = "0.34", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+zip = "2"
+ag-psd = "0.3"
+krilla = "0.2"
+rfd = "0.15"
+gpui = "0.2"

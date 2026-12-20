@@ -1,0 +1,12 @@
+[package]
+name = "consuo-app"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+consuo-core = { path = "../consuo-core" }
+consuo-io = { path = "../consuo-io" }
+gpui.workspace = true
+rfd.workspace = true
+uuid.workspace = true

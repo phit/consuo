@@ -1,0 +1,464 @@
+use std::collections::{HashSet, VecDeque};
+
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+use crate::progress::StitchProgress;
+use crate::thread::{ThreadCatalog, ThreadId};
+
+pub type PaletteIndex = u16;
+
+/// Curated set of high-legibility symbols for cross-stitch charts.
+/// Avoids visually ambiguous pairs (e.g. O/0, l/1/I).
+pub const CHART_SYMBOLS: &[char] = &[
+    '●', '▲', '■', '◆', '★', '✚', '✖', '✦', '◉', '▼', '◀', '▶', '◇', '○', '△', '□',
+    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R',
+    'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '2', '3', '4', '5', '6', '7', '8', '9',
+    'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'k', 'm', 'n', 'p', 'q', 'r', 's', 't',
+    'u', 'v', 'w', 'x', 'y', 'z', '@', '#', '$', '%', '&', '?', '=', '+', '-', '/',
+    '\\', '^', '~', '§', '£', '¥', '€', '©', '®', '±', '÷', '∞', '≠', '≤', '≥', '∑',
+    'π', 'Ω', 'Δ', 'Φ', 'Ψ', 'λ', 'μ', 'σ', '♠', '♣', '♥', '♦', '♪', '♫', '☀', '☁',
+    '☂', '☃', '✿', '❀', '❁', '❂', '❄', '❅', '❖', '❍', '❏', '❐', '❑', '❒', '▲', '▽',
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum StitchCell {
+    Empty,
+    Full(PaletteIndex),
+}
+
+impl StitchCell {
+    pub fn is_empty(self) -> bool {
+        matches!(self, StitchCell::Empty)
+    }
+
+    pub fn palette_index(self) -> Option<PaletteIndex> {
+        match self {
+            StitchCell::Empty => None,
+            StitchCell::Full(idx) => Some(idx),
+        }
+    }
+}
+
+/// Grid coordinates in half-cell units (2 units = 1 stitch cell).
+/// Even coordinates lie on cell corners; odd coordinates lie on edge midpoints or cell centers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct HalfGridPoint {
+    pub x: u32,
+    pub y: u32,
+}
+
+impl HalfGridPoint {
+    pub fn new(x: u32, y: u32) -> Self {
+        Self { x, y }
+    }
+
+    pub fn from_cell_corner(cx: u32, cy: u32) -> Self {
+        Self {
+            x: cx * 2,
+            y: cy * 2,
+        }
+    }
+
+    /// Euclidean length in stitch-cell units.
+    pub fn distance_in_cells(self, other: Self) -> f32 {
+        let dx = (self.x as f32 - other.x as f32) * 0.5;
+        let dy = (self.y as f32 - other.y as f32) * 0.5;
+        (dx * dx + dy * dy).sqrt()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Backstitch {
+    pub id: Uuid,
+    pub start: HalfGridPoint,
+    pub end: HalfGridPoint,
+    pub palette_index: PaletteIndex,
+    pub strands: u8,
+}
+
+impl Backstitch {
+    pub fn new(start: HalfGridPoint, end: HalfGridPoint, palette_index: PaletteIndex, strands: u8) -> Self {
+        // Canonicalize direction so duplicate-segment detection is order-independent.
+        let (start, end) = if start <= end { (start, end) } else { (end, start) };
+        Self {
+            id: Uuid::new_v4(),
+            start,
+            end,
+            palette_index,
+            strands: strands.max(1),
+        }
+    }
+
+    pub fn length_in_cells(&self) -> f32 {
+        self.start.distance_in_cells(self.end)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PaletteEntry {
+    pub thread_id: ThreadId,
+    pub name: String,
+    pub rgb: [u8; 3],
+    pub symbol: char,
+    pub full_strands: u8,
+    pub backstitch_strands: u8,
+}
+
+impl PaletteEntry {
+    pub fn from_thread_id(thread_id: ThreadId, symbol: char) -> Self {
+        let catalog = ThreadCatalog::global();
+        if let Some(color) = catalog.get(&thread_id) {
+            Self {
+                thread_id,
+                name: color.name.clone(),
+                rgb: color.rgb,
+                symbol,
+                full_strands: 2,
+                backstitch_strands: 1,
+            }
+        } else {
+            Self {
+                name: thread_id.code.clone(),
+                thread_id,
+                rgb: [128, 128, 128],
+                symbol,
+                full_strands: 2,
+                backstitch_strands: 1,
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FabricSpec {
+    pub count: u8,
+    pub over_threads: u8,
+    pub color_rgb: [u8; 3],
+    pub margin_inches: f32,
+}
+
+impl Default for FabricSpec {
+    fn default() -> Self {
+        Self {
+            count: 14,
+            over_threads: 1,
+            color_rgb: [248, 245, 238], // Warm off-white Aida
+            margin_inches: 3.0,
+        }
+    }
+}
+
+impl FabricSpec {
+    /// Stitches per inch (e.g., 14ct over 1 = 14.0, 28ct over 2 = 14.0).
+    pub fn stitches_per_inch(&self) -> f32 {
+        (self.count as f32) / (self.over_threads.max(1) as f32)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PatternLayer {
+    pub id: Uuid,
+    pub name: String,
+    pub visible: bool,
+    pub locked: bool,
+    pub opacity: f32,
+    pub cells: Vec<StitchCell>,
+    pub backstitches: Vec<Backstitch>,
+}
+
+impl PatternLayer {
+    pub fn new(name: impl Into<String>, width: u32, height: u32) -> Self {
+        Self {
+            id: Uuid::new_v4(),
+            name: name.into(),
+            visible: true,
+            locked: false,
+            opacity: 1.0,
+            cells: vec![StitchCell::Empty; (width * height) as usize],
+            backstitches: Vec::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SymmetryMode {
+    #[default]
+    None,
+    Horizontal,
+    Vertical,
+    Quad,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Project {
+    pub format_version: u32,
+    pub id: Uuid,
+    pub title: String,
+    pub author: String,
+    pub notes: String,
+    pub width: u32,
+    pub height: u32,
+    pub fabric: FabricSpec,
+    pub palette: Vec<PaletteEntry>,
+    pub layers: Vec<PatternLayer>,
+    pub active_layer: usize,
+    pub progress: StitchProgress,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+impl Project {
+    pub const CURRENT_FORMAT_VERSION: u32 = 1;
+
+    pub fn new(title: impl Into<String>, width: u32, height: u32) -> Self {
+        let now = Utc::now();
+        let width = width.max(1);
+        let height = height.max(1);
+        let base_layer = PatternLayer::new("Layer 1", width, height);
+        Self {
+            format_version: Self::CURRENT_FORMAT_VERSION,
+            id: Uuid::new_v4(),
+            title: title.into(),
+            author: String::new(),
+            notes: String::new(),
+            width,
+            height,
+            fabric: FabricSpec::default(),
+            palette: Vec::new(),
+            layers: vec![base_layer],
+            active_layer: 0,
+            progress: StitchProgress::new(width, height),
+            created_at: now,
+            updated_at: now,
+        }
+    }
+
+    #[inline]
+    pub fn in_bounds(&self, x: u32, y: u32) -> bool {
+        x < self.width && y < self.height
+    }
+
+    #[inline]
+    pub fn cell_index(&self, x: u32, y: u32) -> usize {
+        (y * self.width + x) as usize
+    }
+
+    /// Ensures a ThreadId is in the project palette, returning its PaletteIndex.
+    pub fn ensure_palette_thread(&mut self, thread_id: ThreadId) -> PaletteIndex {
+        if let Some(idx) = self.palette.iter().position(|e| e.thread_id == thread_id) {
+            return idx as PaletteIndex;
+        }
+        let symbol = self.next_available_symbol();
+        let entry = PaletteEntry::from_thread_id(thread_id, symbol);
+        let idx = self.palette.len() as PaletteIndex;
+        self.palette.push(entry);
+        self.updated_at = Utc::now();
+        idx
+    }
+
+    pub fn next_available_symbol(&self) -> char {
+        let used: HashSet<char> = self.palette.iter().map(|e| e.symbol).collect();
+        for &ch in CHART_SYMBOLS {
+            if !used.contains(&ch) {
+                return ch;
+            }
+        }
+        '•'
+    }
+
+    /// Composites the top-most visible non-empty stitch at `(x, y)`.
+    /// Layers are ordered bottom-to-top (`layers.last()` is top-most).
+    pub fn composite_cell(&self, x: u32, y: u32) -> StitchCell {
+        if !self.in_bounds(x, y) {
+            return StitchCell::Empty;
+        }
+        let idx = self.cell_index(x, y);
+        for layer in self.layers.iter().rev() {
+            if !layer.visible {
+                continue;
+            }
+            if let Some(&cell) = layer.cells.get(idx) {
+                if !cell.is_empty() {
+                    return cell;
+                }
+            }
+        }
+        StitchCell::Empty
+    }
+
+    /// Returns a flattened grid of composited cells (row-major).
+    pub fn composite_grid(&self) -> Vec<StitchCell> {
+        let total = (self.width * self.height) as usize;
+        let mut out = vec![StitchCell::Empty; total];
+        for layer in &self.layers {
+            if !layer.visible {
+                continue;
+            }
+            for (dst, &src) in out.iter_mut().zip(layer.cells.iter()) {
+                if !src.is_empty() {
+                    *dst = src;
+                }
+            }
+        }
+        out
+    }
+
+    /// Returns all visible backstitches across visible layers.
+    pub fn visible_backstitches(&self) -> Vec<&Backstitch> {
+        let mut out = Vec::new();
+        for layer in &self.layers {
+            if layer.visible {
+                out.extend(layer.backstitches.iter());
+            }
+        }
+        out
+    }
+
+    pub fn add_layer(&mut self, name: impl Into<String>) -> usize {
+        let layer = PatternLayer::new(name, self.width, self.height);
+        self.layers.push(layer);
+        self.active_layer = self.layers.len() - 1;
+        self.updated_at = Utc::now();
+        self.active_layer
+    }
+
+    pub fn symmetry_points(&self, x: u32, y: u32, mode: SymmetryMode) -> Vec<(u32, u32)> {
+        if !self.in_bounds(x, y) {
+            return Vec::new();
+        }
+        let mx = self.width - 1 - x;
+        let my = self.height - 1 - y;
+        let mut pts = vec![(x, y)];
+        match mode {
+            SymmetryMode::None => {}
+            SymmetryMode::Horizontal => {
+                if mx != x {
+                    pts.push((mx, y));
+                }
+            }
+            SymmetryMode::Vertical => {
+                if my != y {
+                    pts.push((x, my));
+                }
+            }
+            SymmetryMode::Quad => {
+                for p in [(mx, y), (x, my), (mx, my)] {
+                    if !pts.contains(&p) {
+                        pts.push(p);
+                    }
+                }
+            }
+        }
+        pts
+    }
+
+    /// Computes contiguous flood-fill coordinates on `layer_idx` starting at `(start_x, start_y)`.
+    pub fn flood_fill_coords(&self, layer_idx: usize, start_x: u32, start_y: u32) -> Vec<(u32, u32)> {
+        let Some(layer) = self.layers.get(layer_idx) else {
+            return Vec::new();
+        };
+        if !self.in_bounds(start_x, start_y) {
+            return Vec::new();
+        }
+        let target = layer.cells[self.cell_index(start_x, start_y)];
+        let mut visited = vec![false; (self.width * self.height) as usize];
+        let mut queue = VecDeque::new();
+        let mut result = Vec::new();
+
+        let start_idx = self.cell_index(start_x, start_y);
+        visited[start_idx] = true;
+        queue.push_back((start_x, start_y));
+
+        while let Some((cx, cy)) = queue.pop_front() {
+            result.push((cx, cy));
+            let neighbors = [
+                cx.checked_sub(1).map(|nx| (nx, cy)),
+                (cx + 1 < self.width).then_some((cx + 1, cy)),
+                cy.checked_sub(1).map(|ny| (cx, ny)),
+                (cy + 1 < self.height).then_some((cx, cy + 1)),
+            ];
+            for (nx, ny) in neighbors.into_iter().flatten() {
+                let nidx = self.cell_index(nx, ny);
+                if !visited[nidx] && layer.cells[nidx] == target {
+                    visited[nidx] = true;
+                    queue.push_back((nx, ny));
+                }
+            }
+        }
+        result
+    }
+}
+
+/// Bresenham integer line rasterizer between two grid cells.
+pub fn bresenham_line(x0: i32, y0: i32, x1: i32, y1: i32) -> Vec<(i32, i32)> {
+    let mut points = Vec::new();
+    let dx = (x1 - x0).abs();
+    let sx = if x0 < x1 { 1 } else { -1 };
+    let dy = -(y1 - y0).abs();
+    let sy = if y0 < y1 { 1 } else { -1 };
+    let mut err = dx + dy;
+    let mut x = x0;
+    let mut y = y0;
+
+    loop {
+        points.push((x, y));
+        if x == x1 && y == y1 {
+            break;
+        }
+        let e2 = 2 * err;
+        if e2 >= dy {
+            err += dy;
+            x += sx;
+        }
+        if e2 <= dx {
+            err += dx;
+            y += sy;
+        }
+    }
+    points
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn layer_compositing_respects_order_and_visibility() {
+        let mut project = Project::new("Test", 4, 4);
+        let c1 = project.ensure_palette_thread(ThreadId::dmc("310"));
+        let c2 = project.ensure_palette_thread(ThreadId::dmc("666"));
+        project.layers[0].cells[0] = StitchCell::Full(c1);
+        project.add_layer("Top");
+        project.layers[1].cells[0] = StitchCell::Full(c2);
+
+        assert_eq!(project.composite_cell(0, 0), StitchCell::Full(c2));
+        project.layers[1].visible = false;
+        assert_eq!(project.composite_cell(0, 0), StitchCell::Full(c1));
+    }
+
+    #[test]
+    fn flood_fill_finds_connected_region() {
+        let mut project = Project::new("Fill", 4, 4);
+        let c1 = project.ensure_palette_thread(ThreadId::dmc("310"));
+        // Draw a vertical divider at x = 2
+        for y in 0..4 {
+            let idx = project.cell_index(2, y);
+            project.layers[0].cells[idx] = StitchCell::Full(c1);
+        }
+        let left = project.flood_fill_coords(0, 0, 0);
+        assert_eq!(left.len(), 8); // 2 columns x 4 rows
+    }
+
+    #[test]
+    fn backstitch_canonicalizes_and_measures_length() {
+        let b = Backstitch::new(
+            HalfGridPoint::from_cell_corner(3, 0),
+            HalfGridPoint::from_cell_corner(0, 4),
+            0,
+            1,
+        );
+        assert!((b.length_in_cells() - 5.0).abs() < 1e-4);
+    }
+}
