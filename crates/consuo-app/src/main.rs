@@ -339,7 +339,7 @@ impl Render for ConsuoApp {
                     if let Some(prev_y) = this.state.last_splitter_y {
                         let dy = prev_y - y;
                         this.state.layers_panel_height =
-                            (this.state.layers_panel_height + dy).clamp(140.0, 460.0);
+                            (this.state.layers_panel_height + dy).clamp(96.0, 420.0);
                         this.state.last_splitter_y = Some(y);
                         changed = true;
                     }

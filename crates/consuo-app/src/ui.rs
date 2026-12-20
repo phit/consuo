@@ -1136,7 +1136,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 if let Some(prev_y) = this.state.last_splitter_y {
                     let dy = prev_y - y; // dragging up increases bottom layers height
                     this.state.layers_panel_height =
-                        (this.state.layers_panel_height + dy).clamp(140.0, 460.0);
+                        (this.state.layers_panel_height + dy).clamp(96.0, 420.0);
                     this.state.last_splitter_y = Some(y);
                     cx.notify();
                 }
@@ -1278,9 +1278,9 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 ),
         )
         .child(div().flex_shrink_0().child(layer_opacity_slider))
-        .child(layers_box)
-        .child(div().flex_shrink_0().child(section_title("REFERENCE UNDERLAY")))
-        .child(div().flex_shrink_0().child(ref_section));
+        .child(layers_box);
+
+    let has_ref = st.project.reference_image.is_some();
 
     div()
         .w(px(304.0))
@@ -1295,6 +1295,21 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         .child(top_region)
         .child(splitter)
         .child(bottom_region)
+        .when(has_ref, |el| {
+            el.child(
+                div()
+                    .flex_shrink_0()
+                    .pt_2()
+                    .mt_2()
+                    .border_t_1()
+                    .border_color(border_subtle())
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(section_title("REFERENCE UNDERLAY"))
+                    .child(ref_section),
+            )
+        })
 }
 
 #[derive(Clone, Copy)]

@@ -238,7 +238,7 @@ impl ConsuoState {
             moving_ref_image: false,
             dragging_ref_pos: false,
             last_ref_drag_pos: None,
-            layers_panel_height: 220.0,
+            layers_panel_height: 165.0,
             dragging_dock_splitter: false,
             last_splitter_y: None,
             dirty: false,
