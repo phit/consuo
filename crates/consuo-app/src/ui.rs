@@ -297,6 +297,17 @@ pub fn render_top_menu_dropdown(
                     }),
                 ))
                 .child(dropdown_item(
+                    "menu-imp-psd",
+                    Icon::Square3Stack3d,
+                    "Import Photoshop (.psd)...",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.state.import_psd_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(dropdown_item(
                     "menu-imp-oxs",
                     Icon::ArrowUpTray,
                     "Import OXS Chart...",
@@ -304,6 +315,29 @@ pub fn render_top_menu_dropdown(
                     cx.listener(|this, _, _, cx| {
                         this.state.open_menu = None;
                         this.state.import_oxs_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(div().h(px(1.0)).w_full().bg(border_subtle()).my_1())
+                .child(dropdown_item(
+                    "menu-exp-pdf-color",
+                    Icon::ArrowDownTray,
+                    "Export PDF Chart (Color)...",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.state.export_pdf_dialog(true);
+                        cx.notify();
+                    }),
+                ))
+                .child(dropdown_item(
+                    "menu-exp-pdf-bw",
+                    Icon::ArrowDownTray,
+                    "Export PDF Chart (B&W)...",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.state.export_pdf_dialog(false);
                         cx.notify();
                     }),
                 ))

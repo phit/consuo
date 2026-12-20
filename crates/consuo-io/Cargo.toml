@@ -16,6 +16,8 @@ serde_json.workspace = true
 thiserror.workspace = true
 uuid.workspace = true
 zip.workspace = true
+ag-psd.workspace = true
+krilla.workspace = true
 
 [dev-dependencies]
 tempfile = "3"

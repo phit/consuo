@@ -2,8 +2,9 @@ use std::path::Path;
 
 use consuo_core::{Backstitch, DmcLine, HalfGridPoint, Project, Stash, StitchCell, ThreadId};
 use consuo_io::{
-    ImageImportOptions, StashStore, export_oxs_string, import_dmc_html_into_stash,
-    import_oxs_str, import_rgba_image, load_project, save_project,
+    ImageImportOptions, PdfExportOptions, PsdImportOptions, StashStore, export_oxs_string,
+    export_pdf_bytes, import_dmc_html_into_stash, import_oxs_str, import_psd_bytes,
+    import_rgba_image, load_project, save_project,
 };
 use image::{Rgba, RgbaImage};
 use tempfile::tempdir;
@@ -116,4 +117,97 @@ fn oxs_xml_round_trip() {
     assert_eq!(imported.composite_cell(2, 3), StitchCell::Full(0));
     assert!(imported.progress.is_completed(2, 3));
     assert_eq!(imported.visible_backstitches().len(), 1);
+}
+
+#[test]
+fn psd_layered_import_preserves_layers_and_maps_dmc() {
+    use ag_psd::psd::{Layer, LayerAdditionalInfo, Psd, WriteOptions};
+    use ag_psd::{PixelData, write_psd};
+
+    let mut bg_data = vec![0u8; 4 * 4 * 4];
+    // Pixel (0, 0) = pure black
+    bg_data[0] = 0;
+    bg_data[1] = 0;
+    bg_data[2] = 0;
+    bg_data[3] = 255;
+
+    let mut top_data = vec![0u8; 4 * 4 * 4];
+    // Pixel (1, 1) = pure red
+    let off = (4 + 1) * 4;
+    top_data[off] = 220;
+    top_data[off + 1] = 20;
+    top_data[off + 2] = 30;
+    top_data[off + 3] = 255;
+
+    let psd = Psd {
+        width: 4.0,
+        height: 4.0,
+        children: Some(vec![
+            Layer {
+                additional_info: LayerAdditionalInfo {
+                    name: Some("Base".to_string()),
+                    ..Default::default()
+                },
+                left: Some(0.0),
+                top: Some(0.0),
+                right: Some(4.0),
+                bottom: Some(4.0),
+                canvas: Some(PixelData {
+                    width: 4,
+                    height: 4,
+                    data: bg_data,
+                }),
+                ..Default::default()
+            },
+            Layer {
+                additional_info: LayerAdditionalInfo {
+                    name: Some("Highlights".to_string()),
+                    ..Default::default()
+                },
+                left: Some(0.0),
+                top: Some(0.0),
+                right: Some(4.0),
+                bottom: Some(4.0),
+                canvas: Some(PixelData {
+                    width: 4,
+                    height: 4,
+                    data: top_data,
+                }),
+                ..Default::default()
+            },
+        ]),
+        ..Default::default()
+    };
+
+    let bytes = write_psd(&psd, &WriteOptions::default());
+    let project = import_psd_bytes(&bytes, &PsdImportOptions::default(), None).unwrap();
+
+    assert_eq!(project.width, 4);
+    assert_eq!(project.height, 4);
+    assert_eq!(project.layers.len(), 2);
+    assert_eq!(project.layers[0].name, "Base");
+    assert_eq!(project.layers[1].name, "Highlights");
+    assert!(!project.composite_cell(0, 0).is_empty());
+    assert!(!project.composite_cell(1, 1).is_empty());
+}
+
+#[test]
+fn pdf_chart_export_produces_valid_multipage_pdf() {
+    let mut project = Project::new("PDF Sampler", 60, 40);
+    let c1 = project.ensure_palette_thread(ThreadId::dmc("310"));
+    let c2 = project.ensure_palette_thread(ThreadId::dmc("666"));
+    for x in 0..60 {
+        let idx = project.cell_index(x, 10);
+        project.layers[0].cells[idx] = StitchCell::Full(if x % 2 == 0 { c1 } else { c2 });
+    }
+    project.layers[0].backstitches.push(Backstitch::new(
+        HalfGridPoint::from_cell_corner(0, 10),
+        HalfGridPoint::from_cell_corner(10, 10),
+        c1,
+        1,
+    ));
+
+    let pdf_bytes = export_pdf_bytes(&project, &PdfExportOptions::default()).unwrap();
+    assert!(pdf_bytes.starts_with(b"%PDF-"));
+    assert!(pdf_bytes.len() > 2000);
 }

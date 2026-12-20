@@ -8,8 +8,9 @@ use consuo_core::{
     decode_base64,
 };
 use consuo_io::{
-    ImageImportOptions, StashStore, export_oxs, import_image_file, import_oxs, load_project,
-    load_reference_image, save_project,
+    ImageImportOptions, PdfExportOptions, PsdImportOptions, StashStore, export_oxs, export_pdf,
+    import_image_file, import_oxs, import_psd_file, load_project, load_reference_image,
+    save_project,
 };
 use gpui::RenderImage;
 
@@ -754,6 +755,67 @@ impl ConsuoState {
             match export_oxs(&self.project, &path) {
                 Ok(()) => self.status_message = format!("Exported OXS to {}", path.display()),
                 Err(err) => self.status_message = format!("OXS export failed: {err}"),
+            }
+        }
+    }
+
+    pub fn import_psd_dialog(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .add_filter("Adobe Photoshop", &["psd"])
+            .pick_file();
+        if let Some(path) = picked {
+            let title = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("Imported PSD")
+                .to_string();
+            let opts = PsdImportOptions {
+                title,
+                owned_only: self.stash_owned_only && self.stash.owned_count() > 0,
+                ..Default::default()
+            };
+            match import_psd_file(&path, &opts, Some(&self.stash)) {
+                Ok(project) => {
+                    let layers = project.layers.len();
+                    let colors = project.palette.len();
+                    let w = project.width;
+                    let h = project.height;
+                    self.project = project;
+                    self.project_path = None;
+                    self.history.clear();
+                    self.ref_render_image = None;
+                    self.moving_ref_image = false;
+                    self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                    self.sync_selected_layers_to_active();
+                    self.dirty = true;
+                    self.pan_x = 24.0;
+                    self.pan_y = 24.0;
+                    self.status_message = format!(
+                        "Imported {w}×{h} PSD ({layers} layers, {colors} DMC colors)"
+                    );
+                }
+                Err(err) => self.status_message = format!("PSD import failed: {err}"),
+            }
+        }
+    }
+
+    pub fn export_pdf_dialog(&mut self, color_blocks: bool) {
+        let suffix = if color_blocks { "color" } else { "bw" };
+        let target = rfd::FileDialog::new()
+            .set_file_name(format!(
+                "{}_{suffix}.pdf",
+                self.project.title.replace(' ', "_")
+            ))
+            .add_filter("Printable PDF Chart", &["pdf"])
+            .save_file();
+        if let Some(path) = target {
+            let opts = PdfExportOptions {
+                color_blocks,
+                ..Default::default()
+            };
+            match export_pdf(&self.project, &path, &opts) {
+                Ok(()) => self.status_message = format!("Exported PDF chart to {}", path.display()),
+                Err(err) => self.status_message = format!("PDF export failed: {err}"),
             }
         }
     }
