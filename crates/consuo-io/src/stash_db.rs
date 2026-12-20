@@ -53,7 +53,48 @@ impl StashStore {
                 bobbin_label TEXT NOT NULL DEFAULT '',
                 location TEXT NOT NULL DEFAULT '',
                 notes TEXT NOT NULL DEFAULT ''
+            );
+            CREATE TABLE IF NOT EXISTS recent_projects (
+                path TEXT PRIMARY KEY,
+                title TEXT NOT NULL DEFAULT '',
+                last_opened_unix INTEGER NOT NULL
             );",
+        )?;
+        Ok(())
+    }
+
+    pub fn load_recent_projects(&self) -> Result<Vec<(PathBuf, String)>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT path, title FROM recent_projects ORDER BY last_opened_unix DESC LIMIT 5",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            let p: String = row.get(0)?;
+            let t: String = row.get(1)?;
+            Ok((PathBuf::from(p), t))
+        })?;
+        let mut out = Vec::new();
+        for r in rows {
+            out.push(r?);
+        }
+        Ok(out)
+    }
+
+    pub fn record_recent_project(&self, path: &Path, title: &str) -> Result<()> {
+        let now = chrono::Utc::now().timestamp();
+        let path_str = path.to_string_lossy().to_string();
+        self.conn.execute(
+            "INSERT INTO recent_projects (path, title, last_opened_unix)
+             VALUES (?1, ?2, ?3)
+             ON CONFLICT(path) DO UPDATE SET
+                title = excluded.title,
+                last_opened_unix = excluded.last_opened_unix",
+            params![path_str, title, now],
+        )?;
+        self.conn.execute(
+            "DELETE FROM recent_projects WHERE path NOT IN (
+                SELECT path FROM recent_projects ORDER BY last_opened_unix DESC LIMIT 5
+            )",
+            [],
         )?;
         Ok(())
     }

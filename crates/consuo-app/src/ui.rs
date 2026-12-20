@@ -256,7 +256,34 @@ pub fn render_top_menu_dropdown(
                         this.state.save_project_dialog();
                         cx.notify();
                     }),
-                ))
+                ));
+
+            if !app.state.recent_projects.is_empty() {
+                panel = panel
+                    .child(div().h(px(1.0)).w_full().bg(border_subtle()).my_1())
+                    .child(div().px_2().child(section_title("OPEN RECENT")));
+                for (i, (path, _title)) in app.state.recent_projects.iter().take(5).enumerate() {
+                    let path_clone = path.clone();
+                    let label = path
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("Untitled")
+                        .to_string();
+                    panel = panel.child(dropdown_item(
+                        format!("menu-recent-{i}"),
+                        Icon::FolderOpen,
+                        label,
+                        false,
+                        cx.listener(move |this, _, _, cx| {
+                            this.state.open_menu = None;
+                            this.state.open_project_path(path_clone.clone());
+                            cx.notify();
+                        }),
+                    ));
+                }
+            }
+
+            panel = panel
                 .child(div().h(px(1.0)).w_full().bg(border_subtle()).my_1())
                 .child(dropdown_item(
                     "menu-imp-png",

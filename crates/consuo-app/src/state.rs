@@ -142,9 +142,10 @@ pub struct ConsuoState {
     pub dragging_dock_splitter: bool,
     pub last_splitter_y: Option<f32>,
 
-    // Unsaved changes guard
+    // Unsaved changes guard & recent files (max 5)
     pub dirty: bool,
     pub show_close_prompt: bool,
+    pub recent_projects: Vec<(PathBuf, String)>,
 
     // Search / lookup inputs
     pub active_text_field: Option<TextFieldTarget>,
@@ -182,20 +183,23 @@ impl ConsuoState {
             project.ensure_palette_thread(ThreadId::dmc(code));
         }
 
-        let (stash_store, stash, status_message) = match StashStore::open_default() {
+        let (stash_store, stash, recent_projects, status_message) = match StashStore::open_default()
+        {
             Ok(store) => {
                 let loaded = store.load_stash().unwrap_or_default();
+                let recents = store.load_recent_projects().unwrap_or_default();
                 let count = loaded.owned_count();
                 let msg = if count > 0 {
                     format!("Loaded {count} owned threads from stash")
                 } else {
                     "Ready".to_string()
                 };
-                (Some(store), loaded, msg)
+                (Some(store), loaded, recents, msg)
             }
             Err(err) => (
                 None,
                 Stash::new(),
+                Vec::new(),
                 format!("Stash DB unavailable (in-memory only): {err}"),
             ),
         };
@@ -243,6 +247,7 @@ impl ConsuoState {
             last_splitter_y: None,
             dirty: false,
             show_close_prompt: false,
+            recent_projects,
             active_text_field: None,
             hex_lookup_query: String::new(),
             stash_search_query: String::new(),
@@ -629,25 +634,39 @@ impl ConsuoState {
         }
     }
 
+    pub fn record_recent(&mut self, path: &std::path::Path) {
+        if let Some(store) = &self.stash_store {
+            let _ = store.record_recent_project(path, &self.project.title);
+            if let Ok(recents) = store.load_recent_projects() {
+                self.recent_projects = recents;
+            }
+        }
+    }
+
+    pub fn open_project_path(&mut self, path: PathBuf) {
+        match load_project(&path) {
+            Ok(project) => {
+                self.project = project;
+                self.project_path = Some(path.clone());
+                self.history.clear();
+                self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                self.sync_selected_layers_to_active();
+                self.moving_ref_image = false;
+                self.dirty = false;
+                self.rebuild_reference_render_image();
+                self.record_recent(&path);
+                self.status_message = format!("Opened {}", path.display());
+            }
+            Err(err) => self.status_message = format!("Open failed: {err}"),
+        }
+    }
+
     pub fn open_project_dialog(&mut self) {
         let picked = rfd::FileDialog::new()
             .add_filter("Consuo Project (SVG / JSON)", &["svg", "consuo"])
             .pick_file();
         if let Some(path) = picked {
-            match load_project(&path) {
-                Ok(project) => {
-                    self.project = project;
-                    self.project_path = Some(path.clone());
-                    self.history.clear();
-                    self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
-                    self.sync_selected_layers_to_active();
-                    self.moving_ref_image = false;
-                    self.dirty = false;
-                    self.rebuild_reference_render_image();
-                    self.status_message = format!("Opened {}", path.display());
-                }
-                Err(err) => self.status_message = format!("Open failed: {err}"),
-            }
+            self.open_project_path(path);
         }
     }
 
@@ -663,6 +682,7 @@ impl ConsuoState {
                 Ok(()) => {
                     self.project_path = Some(path.clone());
                     self.dirty = false;
+                    self.record_recent(&path);
                     self.status_message = format!("Saved {}", path.display());
                 }
                 Err(err) => self.status_message = format!("Save failed: {err}"),
