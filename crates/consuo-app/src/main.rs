@@ -1,4 +1,5 @@
 mod canvas;
+mod icons;
 mod state;
 mod theme;
 mod ui;
@@ -11,6 +12,7 @@ use gpui::{
 };
 
 use crate::canvas::render_stitch_canvas;
+use crate::icons::ConsuoAssets;
 use crate::state::{AppMode, ConsuoState, DesignTool, TextFieldTarget};
 use crate::theme::{bg_app, text_primary};
 use crate::ui::{
@@ -216,7 +218,7 @@ impl Render for ConsuoApp {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    Application::new().with_assets(ConsuoAssets).run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(1400.0), px(880.0)), cx);
         cx.open_window(
             WindowOptions {

@@ -9,6 +9,7 @@ use gpui::{
 };
 
 use crate::ConsuoApp;
+use crate::icons::{Icon, render_icon};
 use crate::state::{AppMode, DesignTool, StashSort, TextFieldTarget};
 use crate::theme::{
     accent, accent_soft, bg_app, bg_elevated, bg_hover, bg_panel, border_subtle, rgb_bytes_to_hsla,
@@ -43,16 +44,30 @@ pub fn render_top_bar(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl Into
                         .mr_2()
                         .child("CONSUO"),
                 )
-                .child(mode_tab("Design Studio", AppMode::Design, st.mode, cx))
-                .child(mode_tab("Stitch Mode", AppMode::Stitch, st.mode, cx))
                 .child(mode_tab(
-                    format!("Thread Stash ({owned_count})"),
+                    Icon::PaintBrush,
+                    "Design",
+                    AppMode::Design,
+                    st.mode,
+                    cx,
+                ))
+                .child(mode_tab(
+                    Icon::CheckCircle,
+                    "Stitch",
+                    AppMode::Stitch,
+                    st.mode,
+                    cx,
+                ))
+                .child(mode_tab(
+                    Icon::Swatch,
+                    format!("Stash ({owned_count})"),
                     AppMode::Stash,
                     st.mode,
                     cx,
                 ))
                 .child(mode_tab(
-                    "Shopping List",
+                    Icon::ShoppingBag,
+                    "Shop",
                     AppMode::ShoppingList,
                     st.mode,
                     cx,
@@ -62,14 +77,14 @@ pub fn render_top_bar(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl Into
             div()
                 .flex()
                 .items_center()
-                .gap_2()
+                .gap_1()
                 .child(
                     div()
                         .text_xs()
                         .text_color(text_muted())
                         .mr_2()
                         .child(format!(
-                            "{}×{} ({}ct • {:.1}×{:.1} cm)",
+                            "{}×{} • {}ct • {:.1}×{:.1} cm",
                             st.project.width,
                             st.project.height,
                             st.project.fabric.count,
@@ -77,27 +92,54 @@ pub fn render_top_bar(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl Into
                             est.fabric.finished_height_cm
                         )),
                 )
-                .child(action_btn("Open", cx.listener(|this, _, _, cx| {
-                    this.state.open_project_dialog();
-                    cx.notify();
-                })))
-                .child(action_btn("Save", cx.listener(|this, _, _, cx| {
-                    this.state.save_project_dialog();
-                    cx.notify();
-                })))
-                .child(action_btn("Import PNG", cx.listener(|this, _, _, cx| {
-                    this.state.import_png_dialog();
-                    cx.notify();
-                })))
-                .child(action_btn("Import OXS", cx.listener(|this, _, _, cx| {
-                    this.state.import_oxs_dialog();
-                    cx.notify();
-                })))
-                .child(action_btn("Export OXS", cx.listener(|this, _, _, cx| {
-                    this.state.export_oxs_dialog();
-                    cx.notify();
-                })))
-                .child(action_btn(
+                .child(icon_label_btn(
+                    "top-open",
+                    Icon::FolderOpen,
+                    "Open",
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_project_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(icon_label_btn(
+                    "top-save",
+                    Icon::ArrowDownTray,
+                    "Save",
+                    cx.listener(|this, _, _, cx| {
+                        this.state.save_project_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(icon_label_btn(
+                    "top-png",
+                    Icon::Photo,
+                    "PNG",
+                    cx.listener(|this, _, _, cx| {
+                        this.state.import_png_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(icon_label_btn(
+                    "top-imp-oxs",
+                    Icon::ArrowUpTray,
+                    "OXS",
+                    cx.listener(|this, _, _, cx| {
+                        this.state.import_oxs_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(icon_label_btn(
+                    "top-exp-oxs",
+                    Icon::ArrowDownTray,
+                    "OXS",
+                    cx.listener(|this, _, _, cx| {
+                        this.state.export_oxs_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(icon_label_btn(
+                    "top-render-mode",
+                    Icon::Squares2x2,
                     st.render_mode.label(),
                     cx.listener(|this, _, _, cx| {
                         this.state.render_mode = this.state.render_mode.next();
@@ -108,6 +150,7 @@ pub fn render_top_bar(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl Into
 }
 
 fn mode_tab(
+    ic: Icon,
     label: impl Into<SharedString>,
     target: AppMode,
     current: AppMode,
@@ -115,15 +158,19 @@ fn mode_tab(
 ) -> impl IntoElement {
     let active = current == target;
     let label: SharedString = label.into();
+    let fg = if active { accent() } else { text_primary() };
     div()
         .id(SharedString::from(format!("mode-tab-{target:?}")))
-        .px_3()
+        .px_2()
         .py_1()
         .rounded_md()
         .text_xs()
         .cursor_pointer()
+        .flex()
+        .items_center()
+        .gap_1()
         .bg(if active { accent_soft() } else { bg_panel() })
-        .text_color(if active { accent() } else { text_primary() })
+        .text_color(fg)
         .hover(|s| s.bg(bg_hover()))
         .on_click(cx.listener(move |this, _, _, cx| {
             this.state.mode = target;
@@ -132,16 +179,17 @@ fn mode_tab(
             }
             cx.notify();
         }))
+        .child(render_icon(ic, 14.0, fg))
         .child(label)
 }
 
 fn action_btn(
+    id: impl Into<SharedString>,
     label: impl Into<SharedString>,
     on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
 ) -> impl IntoElement {
-    let label: SharedString = label.into();
     div()
-        .id(SharedString::from(format!("btn-{label}")))
+        .id(id.into())
         .px_2()
         .py_1()
         .rounded_sm()
@@ -153,7 +201,65 @@ fn action_btn(
         .cursor_pointer()
         .hover(|s| s.bg(bg_hover()))
         .on_click(on_click)
-        .child(label)
+        .child(label.into())
+}
+
+fn icon_label_btn(
+    id: impl Into<SharedString>,
+    ic: Icon,
+    label: impl Into<SharedString>,
+    on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
+) -> impl IntoElement {
+    div()
+        .id(id.into())
+        .px_2()
+        .py_1()
+        .rounded_sm()
+        .bg(bg_elevated())
+        .border_1()
+        .border_color(border_subtle())
+        .text_xs()
+        .text_color(text_primary())
+        .cursor_pointer()
+        .flex()
+        .items_center()
+        .gap_1()
+        .hover(|s| s.bg(bg_hover()))
+        .on_click(on_click)
+        .child(render_icon(ic, 13.0, text_muted()))
+        .child(label.into())
+}
+
+fn icon_btn(
+    id: impl Into<SharedString>,
+    ic: Icon,
+    color: gpui::Rgba,
+    on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
+) -> impl IntoElement {
+    div()
+        .id(id.into())
+        .p_1()
+        .rounded_sm()
+        .bg(bg_elevated())
+        .border_1()
+        .border_color(border_subtle())
+        .cursor_pointer()
+        .flex()
+        .items_center()
+        .justify_center()
+        .hover(|s| s.bg(bg_hover()))
+        .on_click(on_click)
+        .child(render_icon(ic, 13.0, color))
+}
+
+fn tool_icon(tool: DesignTool) -> Icon {
+    match tool {
+        DesignTool::Pencil => Icon::Pencil,
+        DesignTool::Eraser => Icon::Backspace,
+        DesignTool::Fill => Icon::Sparkles,
+        DesignTool::Eyedropper => Icon::EyeDropper,
+        DesignTool::Backstitch => Icon::Minus,
+    }
 }
 
 pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {
@@ -161,7 +267,7 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
     let is_stitch = st.mode == AppMode::Stitch;
 
     let mut rail = div()
-        .w(px(148.0))
+        .w(px(154.0))
         .h_full()
         .bg(bg_panel())
         .border_r_1()
@@ -208,7 +314,9 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
                     .text_color(text_muted())
                     .child("Pattern is locked. Click or drag stitches to mark them complete."),
             )
-            .child(toggle_pill(
+            .child(toggle_pill_icon(
+                "stitch-isolate",
+                Icon::Funnel,
                 "Isolate Color (H)",
                 st.highlight_active_color,
                 cx.listener(|this, _, _, cx| {
@@ -226,6 +334,7 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
             DesignTool::Backstitch,
         ] {
             let active = st.tool == tool;
+            let fg = if active { accent() } else { text_primary() };
             rail = rail.child(
                 div()
                     .id(SharedString::from(format!("tool-{tool:?}")))
@@ -234,20 +343,28 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
                     .rounded_sm()
                     .text_xs()
                     .cursor_pointer()
+                    .flex()
+                    .items_center()
+                    .gap_2()
                     .bg(if active { accent_soft() } else { bg_elevated() })
-                    .text_color(if active { accent() } else { text_primary() })
+                    .border_1()
+                    .border_color(if active { accent() } else { border_subtle() })
+                    .text_color(fg)
                     .hover(|s| s.bg(bg_hover()))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.state.tool = tool;
                         cx.notify();
                     }))
+                    .child(render_icon(tool_icon(tool), 14.0, fg))
                     .child(tool.label()),
             );
         }
 
         rail = rail
-            .child(section_title("SYMMETRY"))
-            .child(toggle_pill(
+            .child(section_title("OPTIONS"))
+            .child(toggle_pill_icon(
+                "sym-toggle",
+                Icon::ArrowsRightLeft,
                 match st.symmetry {
                     SymmetryMode::None => "Symmetry: Off",
                     SymmetryMode::Horizontal => "Symmetry: Horiz",
@@ -265,7 +382,9 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
                     cx.notify();
                 }),
             ))
-            .child(toggle_pill(
+            .child(toggle_pill_icon(
+                "design-isolate",
+                Icon::Funnel,
                 "Isolate Color (H)",
                 st.highlight_active_color,
                 cx.listener(|this, _, _, cx| {
@@ -278,14 +397,24 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
                 div()
                     .flex()
                     .gap_1()
-                    .child(action_btn("Undo", cx.listener(|this, _, _, cx| {
-                        this.state.history.undo(&mut this.state.project);
-                        cx.notify();
-                    })))
-                    .child(action_btn("Redo", cx.listener(|this, _, _, cx| {
-                        this.state.history.redo(&mut this.state.project);
-                        cx.notify();
-                    }))),
+                    .child(icon_label_btn(
+                        "btn-undo",
+                        Icon::ArrowUturnLeft,
+                        "Undo",
+                        cx.listener(|this, _, _, cx| {
+                            this.state.history.undo(&mut this.state.project);
+                            cx.notify();
+                        }),
+                    ))
+                    .child(icon_label_btn(
+                        "btn-redo",
+                        Icon::ArrowUturnRight,
+                        "Redo",
+                        cx.listener(|this, _, _, cx| {
+                            this.state.history.redo(&mut this.state.project);
+                            cx.notify();
+                        }),
+                    )),
             );
     }
 
@@ -297,7 +426,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
     let est = ProjectEstimate::compute(&st.project);
     let hex_focused = st.active_text_field == Some(TextFieldTarget::HexLookup);
 
-    // Compute live DMC matches from hex_lookup_query
+    // Live DMC / Hex lookup
     let catalog = ThreadCatalog::global();
     let matcher = ColorMatcher::new(catalog);
     let lookup_matches: Vec<(consuo_core::ThreadId, String, [u8; 3], Option<f32>)> =
@@ -393,7 +522,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         );
     }
 
-    // Layers section (Photoshop-style stack: reorder, duplicate, delete, merge, lock, opacity)
+    // Layers section with Heroicons
     let active_layer_idx = st.project.active_layer;
     let layer_count = st.project.layers.len();
     let mut layers_box = div().flex().flex_col().gap_1();
@@ -421,7 +550,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                     div()
                         .flex()
                         .items_center()
-                        .gap_1()
+                        .gap_2()
                         .child(
                             div()
                                 .text_xs()
@@ -443,44 +572,60 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                         .child(
                             div()
                                 .id(SharedString::from(format!("layer-lock-{idx}")))
-                                .px_1()
-                                .text_xs()
-                                .text_color(if layer.locked {
-                                    status_low()
-                                } else {
-                                    text_muted()
-                                })
+                                .p_1()
+                                .rounded_sm()
+                                .hover(|s| s.bg(bg_hover()))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     if let Some(l) = this.state.project.layers.get_mut(idx) {
                                         l.locked = !l.locked;
                                     }
                                     cx.notify();
                                 }))
-                                .child(if layer.locked { "Lock" } else { "Open" }),
+                                .child(render_icon(
+                                    if layer.locked {
+                                        Icon::LockClosed
+                                    } else {
+                                        Icon::LockOpen
+                                    },
+                                    13.0,
+                                    if layer.locked {
+                                        status_low()
+                                    } else {
+                                        text_muted()
+                                    },
+                                )),
                         )
                         .child(
                             div()
                                 .id(SharedString::from(format!("layer-vis-{idx}")))
-                                .px_1()
-                                .text_xs()
-                                .text_color(if layer.visible {
-                                    status_owned()
-                                } else {
-                                    text_muted()
-                                })
+                                .p_1()
+                                .rounded_sm()
+                                .hover(|s| s.bg(bg_hover()))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     if let Some(l) = this.state.project.layers.get_mut(idx) {
                                         l.visible = !l.visible;
                                     }
                                     cx.notify();
                                 }))
-                                .child(if layer.visible { "Show" } else { "Hide" }),
+                                .child(render_icon(
+                                    if layer.visible {
+                                        Icon::Eye
+                                    } else {
+                                        Icon::EyeSlash
+                                    },
+                                    13.0,
+                                    if layer.visible {
+                                        status_owned()
+                                    } else {
+                                        text_muted()
+                                    },
+                                )),
                         ),
                 ),
         );
     }
 
-    // Reference Image Underlay / Tracing Overlay section
+    // Reference Image Underlay / Overlay section
     let ref_section = if let Some(ref_img) = &st.project.reference_image {
         let op_pct = (ref_img.opacity * 100.0).round() as u32;
         let sc_pct = (ref_img.scale * 100.0).round() as u32;
@@ -492,7 +637,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
             .border_color(border_subtle())
             .flex()
             .flex_col()
-            .gap_1()
+            .gap_2()
             .child(
                 div()
                     .flex()
@@ -500,17 +645,34 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                     .justify_between()
                     .child(
                         div()
-                            .text_xs()
-                            .text_color(text_primary())
-                            .child(ref_img.name.clone()),
+                            .flex()
+                            .items_center()
+                            .gap_1()
+                            .child(render_icon(Icon::Photo, 13.0, accent()))
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .text_color(text_primary())
+                                    .child(ref_img.name.clone()),
+                            ),
                     )
                     .child(
                         div()
                             .flex()
                             .items_center()
                             .gap_1()
-                            .child(action_btn(
-                                if ref_img.visible { "Show" } else { "Hide" },
+                            .child(icon_btn(
+                                "ref-vis",
+                                if ref_img.visible {
+                                    Icon::Eye
+                                } else {
+                                    Icon::EyeSlash
+                                },
+                                if ref_img.visible {
+                                    status_owned()
+                                } else {
+                                    text_muted()
+                                },
                                 cx.listener(|this, _, _, cx| {
                                     if let Some(r) = &mut this.state.project.reference_image {
                                         r.visible = !r.visible;
@@ -519,6 +681,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 }),
                             ))
                             .child(action_btn(
+                                "ref-order",
                                 if ref_img.above_stitches { "Over" } else { "Under" },
                                 cx.listener(|this, _, _, cx| {
                                     if let Some(r) = &mut this.state.project.reference_image {
@@ -527,11 +690,16 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                     cx.notify();
                                 }),
                             ))
-                            .child(action_btn("×", cx.listener(|this, _, _, cx| {
-                                this.state.project.reference_image = None;
-                                this.state.ref_render_image = None;
-                                cx.notify();
-                            }))),
+                            .child(icon_btn(
+                                "ref-clear",
+                                Icon::XMark,
+                                status_missing(),
+                                cx.listener(|this, _, _, cx| {
+                                    this.state.project.reference_image = None;
+                                    this.state.ref_render_image = None;
+                                    cx.notify();
+                                }),
+                            )),
                     ),
             )
             .child(
@@ -545,14 +713,14 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                             .items_center()
                             .gap_1()
                             .child(div().text_xs().text_color(text_muted()).child(format!("Op {op_pct}%")))
-                            .child(action_btn("Op-", cx.listener(|this, _, _, cx| {
+                            .child(icon_btn("ref-op-dec", Icon::Minus, text_primary(), cx.listener(|this, _, _, cx| {
                                 if let Some(r) = &mut this.state.project.reference_image {
                                     r.opacity = (r.opacity - 0.1).clamp(0.05, 1.0);
                                 }
                                 this.state.rebuild_reference_render_image();
                                 cx.notify();
                             })))
-                            .child(action_btn("Op+", cx.listener(|this, _, _, cx| {
+                            .child(icon_btn("ref-op-inc", Icon::Plus, text_primary(), cx.listener(|this, _, _, cx| {
                                 if let Some(r) = &mut this.state.project.reference_image {
                                     r.opacity = (r.opacity + 0.1).clamp(0.05, 1.0);
                                 }
@@ -566,13 +734,13 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                             .items_center()
                             .gap_1()
                             .child(div().text_xs().text_color(text_muted()).child(format!("{sc_pct}%")))
-                            .child(action_btn("Sz-", cx.listener(|this, _, _, cx| {
+                            .child(icon_btn("ref-sc-dec", Icon::Minus, text_primary(), cx.listener(|this, _, _, cx| {
                                 if let Some(r) = &mut this.state.project.reference_image {
                                     r.scale = (r.scale - 0.1).clamp(0.2, 3.0);
                                 }
                                 cx.notify();
                             })))
-                            .child(action_btn("Sz+", cx.listener(|this, _, _, cx| {
+                            .child(icon_btn("ref-sc-inc", Icon::Plus, text_primary(), cx.listener(|this, _, _, cx| {
                                 if let Some(r) = &mut this.state.project.reference_image {
                                     r.scale = (r.scale + 0.1).clamp(0.2, 3.0);
                                 }
@@ -584,7 +752,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         div()
             .text_xs()
             .text_color(text_muted())
-            .child("No reference image loaded (click + Ref Image to trace over a photo/sketch).")
+            .child("No reference image loaded. Click Ref to place a sketch/photo behind the grid.")
     };
 
     let mut lookup_results = div().flex().flex_col().gap_1();
@@ -624,7 +792,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
     }
 
     div()
-        .w(px(290.0))
+        .w(px(296.0))
         .h_full()
         .bg(bg_panel())
         .border_l_1()
@@ -633,7 +801,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         .flex()
         .flex_col()
         .gap_3()
-        .child(section_title("DMC / HEX MATCHER (CLICK TO ADD)"))
+        .child(section_title("DMC / HEX MATCHER"))
         .child(
             div()
                 .id("hex-lookup-input")
@@ -643,6 +811,9 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 .bg(bg_app())
                 .border_1()
                 .border_color(if hex_focused { accent() } else { border_subtle() })
+                .flex()
+                .items_center()
+                .gap_2()
                 .text_xs()
                 .text_color(if st.hex_lookup_query.is_empty() {
                     text_muted()
@@ -654,6 +825,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                     this.state.active_text_field = Some(TextFieldTarget::HexLookup);
                     cx.notify();
                 }))
+                .child(render_icon(Icon::MagnifyingGlass, 13.0, text_muted()))
                 .child(if st.hex_lookup_query.is_empty() {
                     "Type #RRGGBB, DMC code, or name...".to_string()
                 } else {
@@ -671,18 +843,25 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 .flex()
                 .items_center()
                 .justify_between()
-                .child(section_title(format!("LAYERS ({layer_count})")))
                 .child(
                     div()
                         .flex()
                         .items_center()
                         .gap_1()
-                        .child(action_btn("+ Layer", cx.listener(|this, _, _, cx| {
+                        .child(render_icon(Icon::Square3Stack3d, 13.0, text_muted()))
+                        .child(section_title(format!("LAYERS ({layer_count})"))),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(icon_label_btn("btn-add-layer", Icon::Plus, "Layer", cx.listener(|this, _, _, cx| {
                             let n = this.state.project.layers.len() + 1;
                             this.state.project.add_layer(format!("Layer {n}"));
                             cx.notify();
                         })))
-                        .child(action_btn("+ Ref Image", cx.listener(|this, _, _, cx| {
+                        .child(icon_label_btn("btn-add-ref", Icon::Photo, "Ref", cx.listener(|this, _, _, cx| {
                             this.state.load_reference_image_dialog();
                             cx.notify();
                         }))),
@@ -692,46 +871,58 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
             div()
                 .flex()
                 .items_center()
-                .gap_1()
-                .child(action_btn("↑", cx.listener(|this, _, _, cx| {
-                    let idx = this.state.project.active_layer;
-                    this.state.project.move_layer_up(idx);
-                    cx.notify();
-                })))
-                .child(action_btn("↓", cx.listener(|this, _, _, cx| {
-                    let idx = this.state.project.active_layer;
-                    this.state.project.move_layer_down(idx);
-                    cx.notify();
-                })))
-                .child(action_btn("Dup", cx.listener(|this, _, _, cx| {
-                    let idx = this.state.project.active_layer;
-                    this.state.project.duplicate_layer(idx);
-                    cx.notify();
-                })))
-                .child(action_btn("Merge", cx.listener(|this, _, _, cx| {
-                    let idx = this.state.project.active_layer;
-                    this.state.project.merge_layer_down(idx);
-                    cx.notify();
-                })))
-                .child(action_btn("L-", cx.listener(|this, _, _, cx| {
-                    let idx = this.state.project.active_layer;
-                    if let Some(l) = this.state.project.layers.get_mut(idx) {
-                        l.opacity = (l.opacity - 0.25).clamp(0.25, 1.0);
-                    }
-                    cx.notify();
-                })))
-                .child(action_btn("L+", cx.listener(|this, _, _, cx| {
-                    let idx = this.state.project.active_layer;
-                    if let Some(l) = this.state.project.layers.get_mut(idx) {
-                        l.opacity = (l.opacity + 0.25).clamp(0.25, 1.0);
-                    }
-                    cx.notify();
-                })))
-                .child(action_btn("Del", cx.listener(|this, _, _, cx| {
-                    let idx = this.state.project.active_layer;
-                    this.state.project.delete_layer(idx);
-                    cx.notify();
-                }))),
+                .justify_between()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(icon_btn("layer-up", Icon::ArrowUp, text_primary(), cx.listener(|this, _, _, cx| {
+                            let idx = this.state.project.active_layer;
+                            this.state.project.move_layer_up(idx);
+                            cx.notify();
+                        })))
+                        .child(icon_btn("layer-down", Icon::ArrowDown, text_primary(), cx.listener(|this, _, _, cx| {
+                            let idx = this.state.project.active_layer;
+                            this.state.project.move_layer_down(idx);
+                            cx.notify();
+                        })))
+                        .child(icon_btn("layer-dup", Icon::DocumentDuplicate, text_primary(), cx.listener(|this, _, _, cx| {
+                            let idx = this.state.project.active_layer;
+                            this.state.project.duplicate_layer(idx);
+                            cx.notify();
+                        })))
+                        .child(action_btn("layer-merge", "Merge", cx.listener(|this, _, _, cx| {
+                            let idx = this.state.project.active_layer;
+                            this.state.project.merge_layer_down(idx);
+                            cx.notify();
+                        }))),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(icon_btn("layer-op-dec", Icon::Minus, text_primary(), cx.listener(|this, _, _, cx| {
+                            let idx = this.state.project.active_layer;
+                            if let Some(l) = this.state.project.layers.get_mut(idx) {
+                                l.opacity = (l.opacity - 0.25).clamp(0.25, 1.0);
+                            }
+                            cx.notify();
+                        })))
+                        .child(icon_btn("layer-op-inc", Icon::Plus, text_primary(), cx.listener(|this, _, _, cx| {
+                            let idx = this.state.project.active_layer;
+                            if let Some(l) = this.state.project.layers.get_mut(idx) {
+                                l.opacity = (l.opacity + 0.25).clamp(0.25, 1.0);
+                            }
+                            cx.notify();
+                        })))
+                        .child(icon_btn("layer-del", Icon::Trash, status_missing(), cx.listener(|this, _, _, cx| {
+                            let idx = this.state.project.active_layer;
+                            this.state.project.delete_layer(idx);
+                            cx.notify();
+                        }))),
+                ),
         )
         .child(layers_box)
         .child(section_title("REFERENCE UNDERLAY"))
@@ -822,25 +1013,41 @@ pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 })
                                 .child(format!("{skeins} skeins")),
                         )
-                        .child(action_btn("-", cx.listener(move |this, _, _, cx| {
-                            this.state.adjust_stash(&tid_minus, -1);
-                            cx.notify();
-                        })))
-                        .child(action_btn("+", cx.listener(move |this, _, _, cx| {
-                            this.state.adjust_stash(&tid_plus, 1);
-                            cx.notify();
-                        })))
-                        .child(action_btn("+ Palette", cx.listener(move |this, _, _, cx| {
-                            let idx = this.state.project.ensure_palette_thread(tid_use.clone());
-                            this.state.active_palette_idx = Some(idx);
-                            this.state.status_message = format!("Added {tid_use} to project");
-                            cx.notify();
-                        }))),
+                        .child(icon_btn(
+                            format!("stash-dec-{i}"),
+                            Icon::Minus,
+                            text_primary(),
+                            cx.listener(move |this, _, _, cx| {
+                                this.state.adjust_stash(&tid_minus, -1);
+                                cx.notify();
+                            }),
+                        ))
+                        .child(icon_btn(
+                            format!("stash-inc-{i}"),
+                            Icon::Plus,
+                            text_primary(),
+                            cx.listener(move |this, _, _, cx| {
+                                this.state.adjust_stash(&tid_plus, 1);
+                                cx.notify();
+                            }),
+                        ))
+                        .child(icon_label_btn(
+                            format!("stash-add-{i}"),
+                            Icon::Plus,
+                            "Palette",
+                            cx.listener(move |this, _, _, cx| {
+                                let idx = this.state.project.ensure_palette_thread(tid_use.clone());
+                                this.state.active_palette_idx = Some(idx);
+                                this.state.status_message = format!("Added {tid_use} to project");
+                                cx.notify();
+                            }),
+                        )),
                 ),
         );
     }
 
     let mut line_pills = div().flex().items_center().gap_1().child(toggle_pill(
+        "line-all",
         "All Lines",
         st.stash_line_filter.is_none(),
         cx.listener(|this, _, _, cx| {
@@ -850,6 +1057,7 @@ pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
     ));
     for line in DmcLine::ALL {
         line_pills = line_pills.child(toggle_pill(
+            format!("line-{line:?}"),
             line.short_label(),
             st.stash_line_filter == Some(line),
             cx.listener(move |this, _, _, cx| {
@@ -891,6 +1099,9 @@ pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 } else {
                                     border_subtle()
                                 })
+                                .flex()
+                                .items_center()
+                                .gap_2()
                                 .text_xs()
                                 .text_color(if st.stash_search_query.is_empty() {
                                     text_muted()
@@ -902,6 +1113,7 @@ pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                     this.state.active_text_field = Some(TextFieldTarget::StashSearch);
                                     cx.notify();
                                 }))
+                                .child(render_icon(Icon::MagnifyingGlass, 13.0, text_muted()))
                                 .child(if st.stash_search_query.is_empty() {
                                     "Search DMC code or name...".to_string()
                                 } else {
@@ -912,7 +1124,9 @@ pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                     )
                                 }),
                         )
-                        .child(toggle_pill(
+                        .child(toggle_pill_icon(
+                            "stash-owned-only",
+                            Icon::Funnel,
                             "Owned Only",
                             st.stash_owned_only,
                             cx.listener(|this, _, _, cx| {
@@ -921,6 +1135,7 @@ pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                             }),
                         ))
                         .child(action_btn(
+                            "stash-sort",
                             match st.stash_sort {
                                 StashSort::ColorCard => "Sort: Color Card",
                                 StashSort::DmcCode => "Sort: DMC Code",
@@ -934,7 +1149,9 @@ pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                             }),
                         )),
                 )
-                .child(action_btn(
+                .child(icon_label_btn(
+                    "stash-import-html",
+                    Icon::ArrowUpTray,
                     "Import DMC.html",
                     cx.listener(|this, _, _, cx| {
                         this.state.import_dmc_html_dialog();
@@ -1022,7 +1239,9 @@ pub fn render_shopping_list_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -
                             )))
                             .child(div().text_xs().text_color(badge_col).child(badge_text))
                             .when(item.to_buy_skeins > 0, |el| {
-                                el.child(action_btn(
+                                el.child(icon_label_btn(
+                                    format!("shop-buy-{i}"),
+                                    Icon::Check,
                                     "Mark Bought",
                                     cx.listener(move |this, _, _, cx| {
                                         this.state.adjust_stash(&tid_buy, buy_qty);
@@ -1045,10 +1264,17 @@ pub fn render_shopping_list_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -
         .gap_3()
         .child(
             div()
-                .text_base()
-                .font_weight(gpui::FontWeight::BOLD)
-                .text_color(text_primary())
-                .child(format!("Shopping List — {}", st.project.title)),
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(render_icon(Icon::ShoppingBag, 18.0, accent()))
+                .child(
+                    div()
+                        .text_base()
+                        .font_weight(gpui::FontWeight::BOLD)
+                        .text_color(text_primary())
+                        .child(format!("Shopping List — {}", st.project.title)),
+                ),
         )
         .child(rows)
 }
@@ -1083,13 +1309,13 @@ fn section_title(text: impl Into<SharedString>) -> impl IntoElement {
 }
 
 fn toggle_pill(
+    id: impl Into<SharedString>,
     label: impl Into<SharedString>,
     active: bool,
     on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
 ) -> impl IntoElement {
-    let label: SharedString = label.into();
     div()
-        .id(SharedString::from(format!("toggle-{label}")))
+        .id(id.into())
         .px_2()
         .py_1()
         .rounded_sm()
@@ -1101,5 +1327,33 @@ fn toggle_pill(
         .text_color(if active { accent() } else { text_primary() })
         .hover(|s| s.bg(bg_hover()))
         .on_click(on_click)
-        .child(label)
+        .child(label.into())
+}
+
+fn toggle_pill_icon(
+    id: impl Into<SharedString>,
+    ic: Icon,
+    label: impl Into<SharedString>,
+    active: bool,
+    on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
+) -> impl IntoElement {
+    let fg = if active { accent() } else { text_primary() };
+    div()
+        .id(id.into())
+        .px_2()
+        .py_1()
+        .rounded_sm()
+        .text_xs()
+        .cursor_pointer()
+        .flex()
+        .items_center()
+        .gap_2()
+        .bg(if active { accent_soft() } else { bg_elevated() })
+        .border_1()
+        .border_color(if active { accent() } else { border_subtle() })
+        .text_color(fg)
+        .hover(|s| s.bg(bg_hover()))
+        .on_click(on_click)
+        .child(render_icon(ic, 13.0, fg))
+        .child(label.into())
 }
