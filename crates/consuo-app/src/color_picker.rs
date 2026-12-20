@@ -7,7 +7,7 @@ use gpui::{
 
 use crate::ConsuoApp;
 use crate::icons::{Icon, render_icon};
-use crate::state::hsv_to_rgb;
+use crate::state::{PickerTarget, hsv_to_rgb};
 use crate::theme::{
     accent, accent_soft, bg_elevated, bg_hover, border_subtle, rgb_bytes_to_hsla, status_missing,
     status_owned, text_muted, text_primary,
@@ -225,12 +225,12 @@ pub fn render_color_picker(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl
         );
     }
 
+    let is_aida_mode = st.picker_target == PickerTarget::AidaColor;
+
     div()
         .flex()
         .flex_col()
         .gap_2()
-        .child(sv_square)
-        .child(hue_bar)
         .child(
             div()
                 .flex()
@@ -240,24 +240,74 @@ pub fn render_color_picker(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl
                     div()
                         .flex()
                         .items_center()
-                        .gap_2()
+                        .gap_1()
                         .child(
                             div()
-                                .w(px(16.0))
-                                .h(px(16.0))
+                                .id("picker-mode-dmc")
+                                .px_2()
+                                .py_1()
                                 .rounded_sm()
-                                .bg(rgb_bytes_to_hsla(picked_rgb))
+                                .text_xs()
+                                .cursor_pointer()
+                                .bg(if !is_aida_mode { accent_soft() } else { bg_elevated() })
                                 .border_1()
-                                .border_color(border_subtle()),
+                                .border_color(if !is_aida_mode { accent() } else { border_subtle() })
+                                .text_color(if !is_aida_mode { accent() } else { text_muted() })
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.state.picker_target = PickerTarget::DmcMatch;
+                                    cx.notify();
+                                }))
+                                .child("DMC Thread"),
                         )
                         .child(
                             div()
+                                .id("picker-mode-aida")
+                                .px_2()
+                                .py_1()
+                                .rounded_sm()
                                 .text_xs()
-                                .text_color(text_primary())
-                                .child(picked_hex),
+                                .cursor_pointer()
+                                .bg(if is_aida_mode { accent_soft() } else { bg_elevated() })
+                                .border_1()
+                                .border_color(if is_aida_mode { accent() } else { border_subtle() })
+                                .text_color(if is_aida_mode { accent() } else { text_muted() })
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.state.picker_target = PickerTarget::AidaColor;
+                                    cx.notify();
+                                }))
+                                .child("Aida Fabric"),
                         ),
                 )
-                .child(
+                .child(if is_aida_mode {
+                    div()
+                        .id("picker-aida-default")
+                        .px_2()
+                        .py_1()
+                        .rounded_sm()
+                        .text_xs()
+                        .cursor_pointer()
+                        .bg(if st.use_default_aida {
+                            accent_soft()
+                        } else {
+                            bg_elevated()
+                        })
+                        .border_1()
+                        .border_color(if st.use_default_aida {
+                            accent()
+                        } else {
+                            border_subtle()
+                        })
+                        .text_color(if st.use_default_aida {
+                            accent()
+                        } else {
+                            text_muted()
+                        })
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.state.toggle_default_aida();
+                            cx.notify();
+                        }))
+                        .child("Default Aida")
+                } else {
                     div()
                         .id("picker-owned-toggle")
                         .px_2()
@@ -285,19 +335,67 @@ pub fn render_color_picker(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl
                             this.state.picker_owned_only = !this.state.picker_owned_only;
                             cx.notify();
                         }))
-                        .child("Owned Only"),
-                ),
-        )
-        .child(
-            div()
-                .text_xs()
-                .text_color(text_muted())
-                .child(match active_pal_label {
-                    Some(lbl) => format!("Click to add • ⇄ replaces {lbl}"),
-                    None => "Click any match to add to palette".to_string(),
+                        .child("Owned Only")
                 }),
         )
-        .child(match_rows)
+        .child(sv_square)
+        .child(hue_bar)
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            div()
+                                .w(px(16.0))
+                                .h(px(16.0))
+                                .rounded_sm()
+                                .bg(rgb_bytes_to_hsla(if is_aida_mode {
+                                    st.project.fabric.color_rgb
+                                } else {
+                                    picked_rgb
+                                }))
+                                .border_1()
+                                .border_color(border_subtle()),
+                        )
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(text_primary())
+                                .child(if is_aida_mode {
+                                    format!(
+                                        "Aida {}",
+                                        rgb_to_hex(st.project.fabric.color_rgb)
+                                    )
+                                } else {
+                                    picked_hex
+                                }),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(text_muted())
+                        .child(if is_aida_mode {
+                            "Drag above to tint fabric".to_string()
+                        } else {
+                            match active_pal_label {
+                                Some(lbl) => format!("⇄ replaces {lbl}"),
+                                None => "Click to add".to_string(),
+                            }
+                        }),
+                ),
+        )
+        .child(if is_aida_mode {
+            div()
+        } else {
+            match_rows
+        })
 }
 
 fn paint_sv_square(bounds: Bounds<Pixels>, hue: f32, sat: f32, val: f32, window: &mut Window) {

@@ -11,7 +11,9 @@ use gpui::{
 use crate::ConsuoApp;
 use crate::color_picker::render_color_picker;
 use crate::icons::{Icon, render_icon};
-use crate::state::{AppMode, DesignTool, StashSort, TextFieldTarget};
+use crate::state::{
+    AppMode, CanvasRenderMode, DesignTool, PickerTarget, StashSort, TextFieldTarget, TopMenu,
+};
 use crate::theme::{
     accent, accent_soft, bg_app, bg_elevated, bg_hover, bg_panel, border_subtle, rgb_bytes_to_hsla,
     status_low, status_missing, status_owned, text_muted, text_primary,
@@ -81,73 +83,292 @@ pub fn render_top_bar(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl Into
                 .gap_1()
                 .child(
                     div()
-                        .text_xs()
-                        .text_color(text_muted())
+                        .id("top-canvas-settings-btn")
+                        .px_2()
+                        .py_1()
                         .mr_2()
-                        .child(format!(
-                            "{}×{} • {}ct • {:.1}×{:.1} cm",
-                            st.project.width,
-                            st.project.height,
-                            st.project.fabric.count,
-                            est.fabric.finished_width_cm,
-                            est.fabric.finished_height_cm
-                        )),
+                        .rounded_sm()
+                        .cursor_pointer()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .bg(if st.canvas_settings_open {
+                            accent_soft()
+                        } else {
+                            bg_elevated()
+                        })
+                        .border_1()
+                        .border_color(if st.canvas_settings_open {
+                            accent()
+                        } else {
+                            border_subtle()
+                        })
+                        .hover(|s| s.bg(bg_hover()))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.state.canvas_settings_open = !this.state.canvas_settings_open;
+                            cx.notify();
+                        }))
+                        .child(
+                            div()
+                                .w(px(12.0))
+                                .h(px(12.0))
+                                .rounded_sm()
+                                .bg(rgb_bytes_to_hsla(st.project.fabric.color_rgb))
+                                .border_1()
+                                .border_color(rgb(0x000000)),
+                        )
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(if st.canvas_settings_open {
+                                    accent()
+                                } else {
+                                    text_primary()
+                                })
+                                .child(format!(
+                                    "{}×{} • {}ct • {:.1}×{:.1} cm",
+                                    st.project.width,
+                                    st.project.height,
+                                    st.project.fabric.count,
+                                    est.fabric.finished_width_cm,
+                                    est.fabric.finished_height_cm
+                                )),
+                        ),
                 )
-                .child(icon_label_btn(
-                    "top-open",
+                .child(menu_trigger_btn(
+                    "top-menu-file",
                     Icon::FolderOpen,
-                    "Open",
+                    "File ▾",
+                    st.open_menu == Some(TopMenu::File),
                     cx.listener(|this, _, _, cx| {
-                        this.state.open_project_dialog();
+                        this.state.open_menu = if this.state.open_menu == Some(TopMenu::File) {
+                            None
+                        } else {
+                            Some(TopMenu::File)
+                        };
                         cx.notify();
                     }),
                 ))
-                .child(icon_label_btn(
-                    "top-save",
-                    Icon::ArrowDownTray,
-                    "Save",
-                    cx.listener(|this, _, _, cx| {
-                        this.state.save_project_dialog();
-                        cx.notify();
-                    }),
-                ))
-                .child(icon_label_btn(
-                    "top-png",
-                    Icon::Photo,
-                    "PNG",
-                    cx.listener(|this, _, _, cx| {
-                        this.state.import_png_dialog();
-                        cx.notify();
-                    }),
-                ))
-                .child(icon_label_btn(
-                    "top-imp-oxs",
-                    Icon::ArrowUpTray,
-                    "OXS",
-                    cx.listener(|this, _, _, cx| {
-                        this.state.import_oxs_dialog();
-                        cx.notify();
-                    }),
-                ))
-                .child(icon_label_btn(
-                    "top-exp-oxs",
-                    Icon::ArrowDownTray,
-                    "OXS",
-                    cx.listener(|this, _, _, cx| {
-                        this.state.export_oxs_dialog();
-                        cx.notify();
-                    }),
-                ))
-                .child(icon_label_btn(
-                    "top-render-mode",
+                .child(menu_trigger_btn(
+                    "top-menu-view",
                     Icon::Squares2x2,
-                    st.render_mode.label(),
+                    format!("View: {} ▾", st.render_mode.label()),
+                    st.open_menu == Some(TopMenu::View),
                     cx.listener(|this, _, _, cx| {
-                        this.state.render_mode = this.state.render_mode.next();
+                        this.state.open_menu = if this.state.open_menu == Some(TopMenu::View) {
+                            None
+                        } else {
+                            Some(TopMenu::View)
+                        };
                         cx.notify();
                     }),
                 )),
         )
+}
+
+fn menu_trigger_btn(
+    id: impl Into<SharedString>,
+    ic: Icon,
+    label: impl Into<SharedString>,
+    open: bool,
+    on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
+) -> impl IntoElement {
+    let fg = if open { accent() } else { text_primary() };
+    div()
+        .id(id.into())
+        .px_2()
+        .py_1()
+        .rounded_sm()
+        .bg(if open { accent_soft() } else { bg_elevated() })
+        .border_1()
+        .border_color(if open { accent() } else { border_subtle() })
+        .text_xs()
+        .text_color(fg)
+        .cursor_pointer()
+        .flex()
+        .items_center()
+        .gap_1()
+        .hover(|s| s.bg(bg_hover()))
+        .on_click(on_click)
+        .child(render_icon(ic, 13.0, if open { accent() } else { text_muted() }))
+        .child(label.into())
+}
+
+pub fn render_top_menu_dropdown(
+    app: &ConsuoApp,
+    menu: TopMenu,
+    cx: &mut Context<ConsuoApp>,
+) -> impl IntoElement + use<> {
+    let current_render = app.state.render_mode;
+    let right_offset = match menu {
+        TopMenu::File => px(142.0),
+        TopMenu::View => px(12.0),
+    };
+
+    let mut panel = div()
+        .absolute()
+        .top(px(48.0))
+        .right(right_offset)
+        .w(px(210.0))
+        .p_1()
+        .rounded_md()
+        .bg(bg_panel())
+        .border_1()
+        .border_color(border_subtle())
+        .shadow_lg()
+        .flex()
+        .flex_col()
+        .gap_1();
+
+    match menu {
+        TopMenu::File => {
+            panel = panel
+                .child(dropdown_item(
+                    "menu-new",
+                    Icon::Plus,
+                    "New Pattern (40×40)",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.state.new_project();
+                        cx.notify();
+                    }),
+                ))
+                .child(dropdown_item(
+                    "menu-open",
+                    Icon::FolderOpen,
+                    "Open Project...",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.state.open_project_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(dropdown_item(
+                    "menu-save",
+                    Icon::ArrowDownTray,
+                    "Save Project (.consuo.svg)",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.state.save_project_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(div().h(px(1.0)).w_full().bg(border_subtle()).my_1())
+                .child(dropdown_item(
+                    "menu-imp-png",
+                    Icon::Photo,
+                    "Import PNG Pixel Art...",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.state.import_png_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(dropdown_item(
+                    "menu-imp-oxs",
+                    Icon::ArrowUpTray,
+                    "Import OXS Chart...",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.state.import_oxs_dialog();
+                        cx.notify();
+                    }),
+                ))
+                .child(dropdown_item(
+                    "menu-exp-oxs",
+                    Icon::ArrowDownTray,
+                    "Export OXS Chart...",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.state.export_oxs_dialog();
+                        cx.notify();
+                    }),
+                ));
+        }
+        TopMenu::View => {
+            for mode in [
+                CanvasRenderMode::PixelArt,
+                CanvasRenderMode::RealisticStitch,
+                CanvasRenderMode::SymbolsColor,
+                CanvasRenderMode::SymbolsBw,
+            ] {
+                panel = panel.child(dropdown_item(
+                    format!("menu-view-{mode:?}"),
+                    Icon::Squares2x2,
+                    mode.label(),
+                    current_render == mode,
+                    cx.listener(move |this, _, _, cx| {
+                        this.state.render_mode = mode;
+                        this.state.open_menu = None;
+                        cx.notify();
+                    }),
+                ));
+            }
+            panel = panel
+                .child(div().h(px(1.0)).w_full().bg(border_subtle()).my_1())
+                .child(dropdown_item(
+                    "menu-canvas-settings",
+                    Icon::Swatch,
+                    "Canvas & Fabric Settings",
+                    app.state.canvas_settings_open,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.canvas_settings_open = !this.state.canvas_settings_open;
+                        this.state.open_menu = None;
+                        cx.notify();
+                    }),
+                ))
+                .child(dropdown_item(
+                    "menu-reset-view",
+                    Icon::ArrowsRightLeft,
+                    "Reset Zoom & Position",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.reset_view();
+                        this.state.open_menu = None;
+                        cx.notify();
+                    }),
+                ));
+        }
+    }
+
+    panel
+}
+
+fn dropdown_item(
+    id: impl Into<SharedString>,
+    ic: Icon,
+    label: impl Into<SharedString>,
+    checked: bool,
+    on_click: impl Fn(&gpui::ClickEvent, &mut gpui::Window, &mut gpui::App) + 'static,
+) -> impl IntoElement {
+    let fg = if checked { accent() } else { text_primary() };
+    div()
+        .id(id.into())
+        .px_2()
+        .py_1()
+        .rounded_sm()
+        .cursor_pointer()
+        .flex()
+        .items_center()
+        .justify_between()
+        .bg(if checked { accent_soft() } else { bg_panel() })
+        .hover(|s| s.bg(bg_hover()))
+        .on_click(on_click)
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(render_icon(ic, 13.0, if checked { accent() } else { text_muted() }))
+                .child(div().text_xs().text_color(fg).child(label.into())),
+        )
+        .when(checked, |el| el.child(render_icon(Icon::Check, 12.0, accent())))
 }
 
 fn mode_tab(
@@ -1332,6 +1553,175 @@ pub fn render_shopping_list_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -
         .child(rows)
 }
 
+pub fn render_canvas_settings_bar(
+    app: &ConsuoApp,
+    cx: &mut Context<ConsuoApp>,
+) -> impl IntoElement + use<> {
+    let st = &app.state;
+    let w = st.project.width;
+    let h = st.project.height;
+    let count = st.project.fabric.count;
+    let over = st.project.fabric.over_threads;
+    let aida_rgb = st.project.fabric.color_rgb;
+    let aida_hex = consuo_core::rgb_to_hex(aida_rgb);
+
+    div()
+        .w_full()
+        .px_3()
+        .py_2()
+        .bg(bg_elevated())
+        .border_b_1()
+        .border_color(border_subtle())
+        .flex()
+        .items_center()
+        .justify_between()
+        .gap_3()
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(div().text_xs().text_color(text_muted()).child("W:"))
+                        .child(action_btn("w-m10", "-10", cx.listener(move |this, _, _, cx| {
+                            this.state.resize_canvas(w.saturating_sub(10), h);
+                            cx.notify();
+                        })))
+                        .child(action_btn("w-m1", "-1", cx.listener(move |this, _, _, cx| {
+                            this.state.resize_canvas(w.saturating_sub(1), h);
+                            cx.notify();
+                        })))
+                        .child(div().px_1().text_xs().text_color(text_primary()).child(format!("{w}")))
+                        .child(action_btn("w-p1", "+1", cx.listener(move |this, _, _, cx| {
+                            this.state.resize_canvas(w + 1, h);
+                            cx.notify();
+                        })))
+                        .child(action_btn("w-p10", "+10", cx.listener(move |this, _, _, cx| {
+                            this.state.resize_canvas(w + 10, h);
+                            cx.notify();
+                        }))),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(div().text_xs().text_color(text_muted()).child("H:"))
+                        .child(action_btn("h-m10", "-10", cx.listener(move |this, _, _, cx| {
+                            this.state.resize_canvas(w, h.saturating_sub(10));
+                            cx.notify();
+                        })))
+                        .child(action_btn("h-m1", "-1", cx.listener(move |this, _, _, cx| {
+                            this.state.resize_canvas(w, h.saturating_sub(1));
+                            cx.notify();
+                        })))
+                        .child(div().px_1().text_xs().text_color(text_primary()).child(format!("{h}")))
+                        .child(action_btn("h-p1", "+1", cx.listener(move |this, _, _, cx| {
+                            this.state.resize_canvas(w, h + 1);
+                            cx.notify();
+                        })))
+                        .child(action_btn("h-p10", "+10", cx.listener(move |this, _, _, cx| {
+                            this.state.resize_canvas(w, h + 10);
+                            cx.notify();
+                        }))),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(action_btn("pre-40", "40²", cx.listener(|this, _, _, cx| {
+                            this.state.resize_canvas(40, 40);
+                            cx.notify();
+                        })))
+                        .child(action_btn("pre-64", "64²", cx.listener(|this, _, _, cx| {
+                            this.state.resize_canvas(64, 64);
+                            cx.notify();
+                        })))
+                        .child(action_btn("pre-100", "100²", cx.listener(|this, _, _, cx| {
+                            this.state.resize_canvas(100, 100);
+                            cx.notify();
+                        })))
+                        .child(action_btn("pre-150", "150²", cx.listener(|this, _, _, cx| {
+                            this.state.resize_canvas(150, 150);
+                            cx.notify();
+                        }))),
+                ),
+        )
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(div().text_xs().text_color(text_muted()).child("Fabric:"))
+                        .child(toggle_pill("ct-14", "14ct", count == 14 && over == 1, cx.listener(|this, _, _, cx| {
+                            this.state.set_fabric_count(14, 1);
+                            cx.notify();
+                        })))
+                        .child(toggle_pill("ct-16", "16ct", count == 16 && over == 1, cx.listener(|this, _, _, cx| {
+                            this.state.set_fabric_count(16, 1);
+                            cx.notify();
+                        })))
+                        .child(toggle_pill("ct-18", "18ct", count == 18 && over == 1, cx.listener(|this, _, _, cx| {
+                            this.state.set_fabric_count(18, 1);
+                            cx.notify();
+                        })))
+                        .child(toggle_pill("ct-28", "28ct/2", count == 28 && over == 2, cx.listener(|this, _, _, cx| {
+                            this.state.set_fabric_count(28, 2);
+                            cx.notify();
+                        })))
+                        .child(toggle_pill("ct-32", "32ct/2", count == 32 && over == 2, cx.listener(|this, _, _, cx| {
+                            this.state.set_fabric_count(32, 2);
+                            cx.notify();
+                        }))),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(
+                            div()
+                                .w(px(14.0))
+                                .h(px(14.0))
+                                .rounded_sm()
+                                .bg(rgb_bytes_to_hsla(aida_rgb))
+                                .border_1()
+                                .border_color(rgb(0x000000)),
+                        )
+                        .child(div().text_xs().text_color(text_muted()).child(aida_hex))
+                        .child(toggle_pill(
+                            "aida-default-toggle",
+                            "Default Aida",
+                            st.use_default_aida,
+                            cx.listener(|this, _, _, cx| {
+                                this.state.toggle_default_aida();
+                                cx.notify();
+                            }),
+                        ))
+                        .child(toggle_pill(
+                            "aida-pick-rgb",
+                            "Pick Aida RGB",
+                            st.picker_target == PickerTarget::AidaColor && st.picker_open,
+                            cx.listener(|this, _, _, cx| {
+                                this.state.picker_open = true;
+                                this.state.picker_target = PickerTarget::AidaColor;
+                                cx.notify();
+                            }),
+                        )),
+                ),
+        )
+}
+
 pub fn render_status_bar(app: &ConsuoApp) -> impl IntoElement {
     let st = &app.state;
     div()
@@ -1348,7 +1738,7 @@ pub fn render_status_bar(app: &ConsuoApp) -> impl IntoElement {
         .text_color(text_muted())
         .child(st.status_message.clone())
         .child(format!(
-            "Zoom: {:.0}px/cell • Scroll to zoom • Right-drag to pan",
+            "Zoom: {:.0}px/cell • Scroll to zoom • Hold Space + drag (or Right-drag) to pan",
             st.zoom
         ))
 }

@@ -2,8 +2,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use consuo_core::{
-    Backstitch, CellDelta, CommandHistory, DmcLine, EditCommand, HalfGridPoint, PaletteIndex,
-    Project, Stash, StitchCell, SymmetryMode, ThreadId, bresenham_line, decode_base64,
+    Backstitch, CellDelta, CommandHistory, DmcLine, EditCommand, FabricSpec, HalfGridPoint,
+    PaletteIndex, Project, Stash, StitchCell, SymmetryMode, ThreadId, bresenham_line,
+    decode_base64,
 };
 use consuo_io::{
     ImageImportOptions, StashStore, export_oxs, import_image_file, import_oxs, load_project,
@@ -74,6 +75,18 @@ pub enum StashSort {
     DmcCode,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PickerTarget {
+    DmcMatch,
+    AidaColor,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TopMenu {
+    File,
+    View,
+}
+
 pub struct ConsuoState {
     pub mode: AppMode,
     pub project: Project,
@@ -104,9 +117,16 @@ pub struct ConsuoState {
     pub last_painted_cell: Option<(u32, u32)>,
     pub stitch_mark_value: bool,
     pub is_panning: bool,
+    pub space_held: bool,
     pub last_pan_pos: Option<(f32, f32)>,
     pub backstitch_start: Option<HalfGridPoint>,
     pub backstitch_hover: Option<HalfGridPoint>,
+
+    // Canvas & Fabric settings bar + top-bar dropdown menus
+    pub canvas_settings_open: bool,
+    pub open_menu: Option<TopMenu>,
+    pub use_default_aida: bool,
+    pub custom_aida_rgb: [u8; 3],
 
     // Search / lookup inputs
     pub active_text_field: Option<TextFieldTarget>,
@@ -116,8 +136,9 @@ pub struct ConsuoState {
     pub stash_owned_only: bool,
     pub stash_sort: StashSort,
 
-    // Classic RGB/HSV color picker -> closest DMC
+    // Classic RGB/HSV color picker -> closest DMC or Aida fabric color
     pub picker_open: bool,
+    pub picker_target: PickerTarget,
     pub picker_hue: f32,
     pub picker_sat: f32,
     pub picker_val: f32,
@@ -183,9 +204,14 @@ impl ConsuoState {
             last_painted_cell: None,
             stitch_mark_value: true,
             is_panning: false,
+            space_held: false,
             last_pan_pos: None,
             backstitch_start: None,
             backstitch_hover: None,
+            canvas_settings_open: false,
+            open_menu: None,
+            use_default_aida: true,
+            custom_aida_rgb: FabricSpec::default().color_rgb,
             active_text_field: None,
             hex_lookup_query: String::new(),
             stash_search_query: String::new(),
@@ -193,6 +219,7 @@ impl ConsuoState {
             stash_owned_only: false,
             stash_sort: StashSort::ColorCard,
             picker_open: true,
+            picker_target: PickerTarget::DmcMatch,
             picker_hue: 12.0,
             picker_sat: 0.72,
             picker_val: 0.86,
@@ -405,6 +432,63 @@ impl ConsuoState {
             self.active_palette_idx = Some(new_idx);
             self.status_message = format!("Replaced {old_label} with {new_thread_id}");
         }
+    }
+
+    pub fn resize_canvas(&mut self, new_w: u32, new_h: u32) {
+        self.project.resize_canvas(new_w, new_h);
+        self.history.clear();
+        self.status_message = format!(
+            "Canvas resized to {}×{}",
+            self.project.width, self.project.height
+        );
+    }
+
+    pub fn set_fabric_count(&mut self, count: u8, over_threads: u8) {
+        self.project.fabric.count = count;
+        self.project.fabric.over_threads = over_threads;
+        self.status_message = format!("Fabric set to {count}ct (over {over_threads})");
+    }
+
+    pub fn toggle_default_aida(&mut self) {
+        self.use_default_aida = !self.use_default_aida;
+        if self.use_default_aida {
+            self.project.fabric.color_rgb = FabricSpec::default().color_rgb;
+            self.status_message = "Aida color reset to default (#F8F5EE)".to_string();
+        } else {
+            self.project.fabric.color_rgb = self.custom_aida_rgb;
+            self.status_message = "Using custom Aida color".to_string();
+        }
+    }
+
+    pub fn apply_picker_to_aida(&mut self) {
+        let rgb_col = hsv_to_rgb(self.picker_hue, self.picker_sat, self.picker_val);
+        self.custom_aida_rgb = rgb_col;
+        self.use_default_aida = false;
+        self.project.fabric.color_rgb = rgb_col;
+    }
+
+    pub fn new_project(&mut self) {
+        let mut project = Project::new("Untitled Pattern", 40, 40);
+        for code in ["310", "Blanc", "666", "700", "796", "973", "3853", "550"] {
+            project.ensure_palette_thread(ThreadId::dmc(code));
+        }
+        self.project = project;
+        self.project_path = None;
+        self.history.clear();
+        self.ref_render_image = None;
+        self.active_palette_idx = Some(0);
+        self.use_default_aida = true;
+        self.pan_x = 32.0;
+        self.pan_y = 32.0;
+        self.zoom = 16.0;
+        self.status_message = "Created new 40×40 pattern".to_string();
+    }
+
+    pub fn reset_view(&mut self) {
+        self.zoom = 16.0;
+        self.pan_x = 32.0;
+        self.pan_y = 32.0;
+        self.status_message = "View reset".to_string();
     }
 
     pub fn rebuild_reference_render_image(&mut self) {

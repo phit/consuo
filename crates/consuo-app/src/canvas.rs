@@ -9,9 +9,10 @@ use crate::ConsuoApp;
 use crate::state::{AppMode, CanvasRenderMode, DesignTool};
 use crate::theme::{contrasting_symbol_color, rgb_bytes_alpha_to_hsla, rgb_bytes_to_hsla};
 
-pub fn render_stitch_canvas(_app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {
+pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {
     let entity = cx.entity().clone();
     let entity_paint = entity.clone();
+    let space_panning = app.state.space_held || app.state.is_panning;
 
     div()
         .id("stitch-canvas-container")
@@ -20,10 +21,23 @@ pub fn render_stitch_canvas(_app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
         .bg(rgb(0x111216))
         .overflow_hidden()
         .relative()
+        .cursor(if space_panning {
+            gpui::CursorStyle::OpenHand
+        } else {
+            gpui::CursorStyle::Arrow
+        })
         .on_mouse_down(
             MouseButton::Left,
             cx.listener(|this, event: &MouseDownEvent, _window, cx| {
                 this.state.active_text_field = None;
+                this.state.open_menu = None;
+                if this.state.space_held {
+                    this.state.is_panning = true;
+                    this.state.last_pan_pos =
+                        Some((f32::from(event.position.x), f32::from(event.position.y)));
+                    cx.notify();
+                    return;
+                }
                 let Some(origin) = this.last_canvas_origin else {
                     return;
                 };

@@ -484,6 +484,61 @@ impl Project {
         None
     }
 
+    /// Resizes the pattern canvas non-destructively, preserving existing stitches
+    /// and progress within the overlapping top-left `(0..min_w, 0..min_h)` region.
+    pub fn resize_canvas(&mut self, new_width: u32, new_height: u32) {
+        let new_width = new_width.clamp(4, 500);
+        let new_height = new_height.clamp(4, 500);
+        if new_width == self.width && new_height == self.height {
+            return;
+        }
+        let copy_w = self.width.min(new_width);
+        let copy_h = self.height.min(new_height);
+
+        for layer in &mut self.layers {
+            let mut next_cells = vec![StitchCell::Empty; (new_width * new_height) as usize];
+            for y in 0..copy_h {
+                for x in 0..copy_w {
+                    let old_idx = (y * self.width + x) as usize;
+                    let new_idx = (y * new_width + x) as usize;
+                    next_cells[new_idx] = layer.cells[old_idx];
+                }
+            }
+            layer.cells = next_cells;
+            let max_hx = new_width * 2;
+            let max_hy = new_height * 2;
+            layer.backstitches.retain(|bs| {
+                bs.start.x <= max_hx
+                    && bs.start.y <= max_hy
+                    && bs.end.x <= max_hx
+                    && bs.end.y <= max_hy
+            });
+        }
+
+        let mut next_progress = StitchProgress::new(new_width, new_height);
+        for y in 0..copy_h {
+            for x in 0..copy_w {
+                if self.progress.is_completed(x, y) {
+                    next_progress.set_completed(x, y, true);
+                }
+            }
+        }
+        next_progress.completed_backstitches = self.progress.completed_backstitches.clone();
+        next_progress.parked_threads = self
+            .progress
+            .parked_threads
+            .iter()
+            .filter(|pt| pt.x < new_width && pt.y < new_height)
+            .cloned()
+            .collect();
+        next_progress.sessions = self.progress.sessions.clone();
+
+        self.width = new_width;
+        self.height = new_height;
+        self.progress = next_progress;
+        self.updated_at = Utc::now();
+    }
+
     pub fn add_layer(&mut self, name: impl Into<String>) -> usize {
         let layer = PatternLayer::new(name, self.width, self.height);
         self.layers.push(layer);
@@ -748,5 +803,24 @@ mod tests {
         assert_eq!(project.palette.len(), 1);
         assert_eq!(project.layers[0].cells[0], StitchCell::Full(0));
         assert_eq!(project.layers[0].cells[1], StitchCell::Full(0));
+    }
+
+    #[test]
+    fn resize_canvas_preserves_stitches_and_progress() {
+        let mut project = Project::new("Resize", 6, 6);
+        let c0 = project.ensure_palette_thread(ThreadId::dmc("310"));
+        let idx = project.cell_index(2, 3);
+        project.layers[0].cells[idx] = StitchCell::Full(c0);
+        project.progress.set_completed(2, 3, true);
+
+        project.resize_canvas(12, 10);
+        assert_eq!(project.width, 12);
+        assert_eq!(project.height, 10);
+        assert_eq!(project.composite_cell(2, 3), StitchCell::Full(c0));
+        assert!(project.progress.is_completed(2, 3));
+
+        project.resize_canvas(4, 4);
+        assert_eq!(project.composite_cell(2, 3), StitchCell::Full(c0));
+        assert!(project.progress.is_completed(2, 3));
     }
 }

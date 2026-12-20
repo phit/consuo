@@ -8,17 +8,18 @@ mod ui;
 use consuo_core::HalfGridPoint;
 use gpui::{
     App, AppContext, Application, Bounds, Context, FocusHandle, Focusable, InteractiveElement,
-    IntoElement, KeyDownEvent, ParentElement, Pixels, Point, Render, Styled, Window, WindowBounds,
-    WindowOptions, div, px, size,
+    IntoElement, KeyDownEvent, KeyUpEvent, ParentElement, Pixels, Point, Render, Styled, Window,
+    WindowBounds, WindowOptions, div, px, size,
 };
 
 use crate::canvas::render_stitch_canvas;
 use crate::icons::ConsuoAssets;
-use crate::state::{AppMode, ConsuoState, DesignTool, TextFieldTarget};
+use crate::state::{AppMode, ConsuoState, DesignTool, PickerTarget, TextFieldTarget};
 use crate::theme::{bg_app, text_primary};
 use crate::ui::{
-    render_left_tool_rail, render_right_dock, render_shopping_list_view, render_stash_view,
-    render_status_bar, render_top_bar,
+    render_canvas_settings_bar, render_left_tool_rail, render_right_dock,
+    render_shopping_list_view, render_stash_view, render_status_bar, render_top_bar,
+    render_top_menu_dropdown,
 };
 
 pub struct ConsuoApp {
@@ -48,6 +49,9 @@ impl ConsuoApp {
             let v = (1.0 - f32::from(pos.y - b.origin.y) / h).clamp(0.0, 1.0);
             self.state.picker_sat = s;
             self.state.picker_val = v;
+            if self.state.picker_target == PickerTarget::AidaColor {
+                self.state.apply_picker_to_aida();
+            }
         }
     }
 
@@ -56,6 +60,9 @@ impl ConsuoApp {
             let w = f32::from(b.size.width).max(1.0);
             let hue = (f32::from(pos.x - b.origin.x) / w).clamp(0.0, 1.0) * 360.0;
             self.state.picker_hue = hue;
+            if self.state.picker_target == PickerTarget::AidaColor {
+                self.state.apply_picker_to_aida();
+            }
         }
     }
 
@@ -181,6 +188,13 @@ impl ConsuoApp {
         }
 
         match key {
+            "space" => {
+                if !self.state.space_held {
+                    self.state.space_held = true;
+                    cx.notify();
+                }
+                return;
+            }
             "b" => self.state.tool = DesignTool::Pencil,
             "e" => self.state.tool = DesignTool::Eraser,
             "g" => self.state.tool = DesignTool::Fill,
@@ -192,6 +206,15 @@ impl ConsuoApp {
             _ => return,
         }
         cx.notify();
+    }
+
+    fn handle_key_up(&mut self, event: &KeyUpEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        if event.keystroke.key.as_str() == "space" {
+            self.state.space_held = false;
+            self.state.is_panning = false;
+            self.state.last_pan_pos = None;
+            cx.notify();
+        }
     }
 }
 
@@ -227,17 +250,31 @@ impl Render for ConsuoApp {
                 .child(render_shopping_list_view(self, cx)),
         };
 
+        let settings_bar = if self.state.canvas_settings_open {
+            Some(render_canvas_settings_bar(self, cx))
+        } else {
+            None
+        };
+        let dropdown_overlay = self
+            .state
+            .open_menu
+            .map(|menu| render_top_menu_dropdown(self, menu, cx));
+
         div()
             .track_focus(&self.focus_handle)
             .on_key_down(cx.listener(Self::handle_key_down))
+            .on_key_up(cx.listener(Self::handle_key_up))
+            .relative()
             .size_full()
             .bg(bg_app())
             .text_color(text_primary())
             .flex()
             .flex_col()
             .child(render_top_bar(self, cx))
+            .children(settings_bar)
             .child(body)
             .child(render_status_bar(self))
+            .children(dropdown_overlay)
     }
 }
 
