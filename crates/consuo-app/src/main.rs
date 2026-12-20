@@ -1,3 +1,230 @@
+mod canvas;
+mod state;
+mod theme;
+mod ui;
+
+use consuo_core::HalfGridPoint;
+use gpui::{
+    App, AppContext, Application, Bounds, Context, FocusHandle, Focusable, InteractiveElement,
+    IntoElement, KeyDownEvent, ParentElement, Pixels, Point, Render, Styled, Window, WindowBounds,
+    WindowOptions, div, px, size,
+};
+
+use crate::canvas::render_stitch_canvas;
+use crate::state::{AppMode, ConsuoState, DesignTool, TextFieldTarget};
+use crate::theme::{bg_app, text_primary};
+use crate::ui::{
+    render_left_tool_rail, render_right_dock, render_shopping_list_view, render_stash_view,
+    render_status_bar, render_top_bar,
+};
+
+pub struct ConsuoApp {
+    pub state: ConsuoState,
+    pub focus_handle: FocusHandle,
+    pub last_canvas_origin: Option<Point<Pixels>>,
+}
+
+impl ConsuoApp {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        Self {
+            state: ConsuoState::new(),
+            focus_handle: cx.focus_handle(),
+            last_canvas_origin: None,
+        }
+    }
+
+    pub fn screen_to_cell(&self, local_x: f32, local_y: f32) -> Option<(u32, u32)> {
+        let gx = ((local_x - self.state.pan_x) / self.state.zoom).floor();
+        let gy = ((local_y - self.state.pan_y) / self.state.zoom).floor();
+        if gx >= 0.0 && gy >= 0.0 {
+            let cx = gx as u32;
+            let cy = gy as u32;
+            if self.state.project.in_bounds(cx, cy) {
+                return Some((cx, cy));
+            }
+        }
+        None
+    }
+
+    pub fn screen_to_half_grid(&self, local_x: f32, local_y: f32) -> Option<HalfGridPoint> {
+        let hx = (((local_x - self.state.pan_x) / self.state.zoom) * 2.0).round();
+        let hy = (((local_y - self.state.pan_y) / self.state.zoom) * 2.0).round();
+        if hx >= 0.0
+            && hy >= 0.0
+            && (hx as u32) <= self.state.project.width * 2
+            && (hy as u32) <= self.state.project.height * 2
+        {
+            Some(HalfGridPoint::new(hx as u32, hy as u32))
+        } else {
+            None
+        }
+    }
+
+    pub fn handle_canvas_left_down(&mut self, local_x: f32, local_y: f32) {
+        match self.state.mode {
+            AppMode::Design => {
+                if self.state.tool == DesignTool::Backstitch {
+                    if let Some(pt) = self.screen_to_half_grid(local_x, local_y) {
+                        self.state.backstitch_start = Some(pt);
+                        self.state.backstitch_hover = Some(pt);
+                    }
+                    return;
+                }
+                if let Some((cx, cy)) = self.screen_to_cell(local_x, local_y) {
+                    self.state.begin_stroke();
+                    self.state.paint_cell_with_active_tool(cx, cy);
+                }
+            }
+            AppMode::Stitch => {
+                if let Some((cx, cy)) = self.screen_to_cell(local_x, local_y) {
+                    self.state.begin_stroke();
+                    let next = self.state.project.progress.toggle_completed(cx, cy);
+                    self.state.stitch_mark_value = next;
+                }
+            }
+            AppMode::Stash | AppMode::ShoppingList => {}
+        }
+    }
+
+    pub fn handle_canvas_drag(&mut self, local_x: f32, local_y: f32) {
+        let Some((cx, cy)) = self.screen_to_cell(local_x, local_y) else {
+            return;
+        };
+        match self.state.mode {
+            AppMode::Design => {
+                self.state.paint_cell_with_active_tool(cx, cy);
+            }
+            AppMode::Stitch => {
+                self.state
+                    .project
+                    .progress
+                    .set_completed(cx, cy, self.state.stitch_mark_value);
+            }
+            AppMode::Stash | AppMode::ShoppingList => {}
+        }
+    }
+
+    fn handle_key_down(&mut self, event: &KeyDownEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        let key = event.keystroke.key.as_str();
+        let ctrl = event.keystroke.modifiers.control || event.keystroke.modifiers.platform;
+
+        // If a text search/hex field is focused, route printable keys there.
+        if let Some(target) = self.state.active_text_field {
+            let buf = match target {
+                TextFieldTarget::HexLookup => &mut self.state.hex_lookup_query,
+                TextFieldTarget::StashSearch => &mut self.state.stash_search_query,
+            };
+            if key == "escape" || key == "enter" {
+                self.state.active_text_field = None;
+                cx.notify();
+                return;
+            } else if key == "backspace" {
+                buf.pop();
+                cx.notify();
+                return;
+            } else if let Some(ch) = &event.keystroke.key_char {
+                if !ctrl {
+                    buf.push_str(ch);
+                    cx.notify();
+                    return;
+                }
+            }
+        }
+
+        if ctrl {
+            match key {
+                "z" => {
+                    self.state.history.undo(&mut self.state.project);
+                    cx.notify();
+                }
+                "y" => {
+                    self.state.history.redo(&mut self.state.project);
+                    cx.notify();
+                }
+                "s" => {
+                    self.state.save_project_dialog();
+                    cx.notify();
+                }
+                "o" => {
+                    self.state.open_project_dialog();
+                    cx.notify();
+                }
+                _ => {}
+            }
+            return;
+        }
+
+        match key {
+            "b" => self.state.tool = DesignTool::Pencil,
+            "e" => self.state.tool = DesignTool::Eraser,
+            "g" => self.state.tool = DesignTool::Fill,
+            "i" => self.state.tool = DesignTool::Eyedropper,
+            "k" => self.state.tool = DesignTool::Backstitch,
+            "h" => self.state.highlight_active_color = !self.state.highlight_active_color,
+            "=" | "+" => self.state.zoom = (self.state.zoom * 1.15).clamp(4.0, 56.0),
+            "-" => self.state.zoom = (self.state.zoom / 1.15).clamp(4.0, 56.0),
+            _ => return,
+        }
+        cx.notify();
+    }
+}
+
+impl Focusable for ConsuoApp {
+    fn focus_handle(&self, _cx: &App) -> FocusHandle {
+        self.focus_handle.clone()
+    }
+}
+
+impl Render for ConsuoApp {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let body = match self.state.mode {
+            AppMode::Design | AppMode::Stitch => div()
+                .flex_1()
+                .w_full()
+                .flex()
+                .flex_row()
+                .overflow_hidden()
+                .child(render_left_tool_rail(self, cx))
+                .child(render_stitch_canvas(self, cx))
+                .child(render_right_dock(self, cx)),
+            AppMode::Stash => div()
+                .flex_1()
+                .w_full()
+                .flex()
+                .overflow_hidden()
+                .child(render_stash_view(self, cx)),
+            AppMode::ShoppingList => div()
+                .flex_1()
+                .w_full()
+                .flex()
+                .overflow_hidden()
+                .child(render_shopping_list_view(self, cx)),
+        };
+
+        div()
+            .track_focus(&self.focus_handle)
+            .on_key_down(cx.listener(Self::handle_key_down))
+            .size_full()
+            .bg(bg_app())
+            .text_color(text_primary())
+            .flex()
+            .flex_col()
+            .child(render_top_bar(self, cx))
+            .child(body)
+            .child(render_status_bar(self))
+    }
+}
+
 fn main() {
-    println!("Consuo initializing...");
+    Application::new().run(|cx: &mut App| {
+        let bounds = Bounds::centered(None, size(px(1400.0), px(880.0)), cx);
+        cx.open_window(
+            WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                ..Default::default()
+            },
+            |_window, cx| cx.new(ConsuoApp::new),
+        )
+        .expect("failed to open Consuo window");
+    });
 }

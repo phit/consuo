@@ -9,7 +9,7 @@ pub use estimator::{ColorEstimate, FabricDimensions, ProjectEstimate};
 pub use history::{CellDelta, CommandHistory, EditCommand};
 pub use pattern::{
     Backstitch, FabricSpec, HalfGridPoint, PaletteEntry, PaletteIndex, PatternLayer, Project,
-    StitchCell, SymmetryMode,
+    StitchCell, SymmetryMode, bresenham_line,
 };
 pub use progress::{ParkCorner, ParkedThread, StitchProgress, StitchSession};
 pub use stash::{ShoppingItem, ShoppingList, Stash, StashEntry, StockStatus};

@@ -1,0 +1,455 @@
+use std::path::PathBuf;
+
+use consuo_core::{
+    Backstitch, CellDelta, CommandHistory, DmcLine, EditCommand, HalfGridPoint, PaletteIndex,
+    Project, Stash, StitchCell, SymmetryMode, ThreadId, bresenham_line,
+};
+use consuo_io::{
+    ImageImportOptions, StashStore, export_oxs, import_dmc_html_into_stash, import_image_file,
+    import_oxs, load_project, save_project,
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AppMode {
+    Design,
+    Stitch,
+    Stash,
+    ShoppingList,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DesignTool {
+    Pencil,
+    Eraser,
+    Fill,
+    Eyedropper,
+    Backstitch,
+}
+
+impl DesignTool {
+    pub fn label(self) -> &'static str {
+        match self {
+            DesignTool::Pencil => "Pencil (B)",
+            DesignTool::Eraser => "Eraser (E)",
+            DesignTool::Fill => "Fill (G)",
+            DesignTool::Eyedropper => "Picker (I)",
+            DesignTool::Backstitch => "Backstitch (K)",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CanvasRenderMode {
+    PixelArt,
+    RealisticStitch,
+    SymbolsColor,
+    SymbolsBw,
+}
+
+impl CanvasRenderMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            CanvasRenderMode::PixelArt => "Pixel Art",
+            CanvasRenderMode::RealisticStitch => "X-Stitch",
+            CanvasRenderMode::SymbolsColor => "Color+Sym",
+            CanvasRenderMode::SymbolsBw => "B&W Chart",
+        }
+    }
+
+    pub fn next(self) -> Self {
+        match self {
+            CanvasRenderMode::PixelArt => CanvasRenderMode::RealisticStitch,
+            CanvasRenderMode::RealisticStitch => CanvasRenderMode::SymbolsColor,
+            CanvasRenderMode::SymbolsColor => CanvasRenderMode::SymbolsBw,
+            CanvasRenderMode::SymbolsBw => CanvasRenderMode::PixelArt,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StashSort {
+    ColorCard,
+    DmcCode,
+}
+
+pub struct ConsuoState {
+    pub mode: AppMode,
+    pub project: Project,
+    pub project_path: Option<PathBuf>,
+    pub history: CommandHistory,
+    pub stash: Stash,
+    pub stash_store: Option<StashStore>,
+
+    // Design tools & view
+    pub tool: DesignTool,
+    pub render_mode: CanvasRenderMode,
+    pub symmetry: SymmetryMode,
+    pub active_palette_idx: Option<PaletteIndex>,
+    pub highlight_active_color: bool,
+
+    // Canvas camera
+    pub zoom: f32,
+    pub pan_x: f32,
+    pub pan_y: f32,
+
+    // Active pointer interaction
+    pub next_stroke_id: u64,
+    pub current_stroke_id: Option<u64>,
+    pub last_painted_cell: Option<(u32, u32)>,
+    pub stitch_mark_value: bool,
+    pub is_panning: bool,
+    pub last_pan_pos: Option<(f32, f32)>,
+    pub backstitch_start: Option<HalfGridPoint>,
+    pub backstitch_hover: Option<HalfGridPoint>,
+
+    // Search / lookup inputs
+    pub active_text_field: Option<TextFieldTarget>,
+    pub hex_lookup_query: String,
+    pub stash_search_query: String,
+    pub stash_line_filter: Option<DmcLine>,
+    pub stash_owned_only: bool,
+    pub stash_sort: StashSort,
+
+    pub status_message: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TextFieldTarget {
+    HexLookup,
+    StashSearch,
+}
+
+impl ConsuoState {
+    pub fn new() -> Self {
+        let mut project = Project::new("Untitled Pattern", 40, 40);
+        // Seed a starter palette with classic DMC colors so drawing works immediately.
+        let starter_codes = ["310", "Blanc", "666", "700", "796", "973", "3853", "550"];
+        for code in starter_codes {
+            project.ensure_palette_thread(ThreadId::dmc(code));
+        }
+
+        let (stash_store, stash, status_message) = match StashStore::open_default() {
+            Ok(store) => {
+                let loaded = store.load_stash().unwrap_or_default();
+                let count = loaded.owned_count();
+                let msg = if count > 0 {
+                    format!("Loaded {count} owned threads from stash")
+                } else {
+                    "Ready — open Thread Stash to import DMC.html".to_string()
+                };
+                (Some(store), loaded, msg)
+            }
+            Err(err) => (
+                None,
+                Stash::new(),
+                format!("Stash DB unavailable (in-memory only): {err}"),
+            ),
+        };
+
+        Self {
+            mode: AppMode::Design,
+            project,
+            project_path: None,
+            history: CommandHistory::new(250),
+            stash,
+            stash_store,
+            tool: DesignTool::Pencil,
+            render_mode: CanvasRenderMode::PixelArt,
+            symmetry: SymmetryMode::None,
+            active_palette_idx: Some(0),
+            highlight_active_color: false,
+            zoom: 16.0,
+            pan_x: 32.0,
+            pan_y: 32.0,
+            next_stroke_id: 1,
+            current_stroke_id: None,
+            last_painted_cell: None,
+            stitch_mark_value: true,
+            is_panning: false,
+            last_pan_pos: None,
+            backstitch_start: None,
+            backstitch_hover: None,
+            active_text_field: None,
+            hex_lookup_query: String::new(),
+            stash_search_query: String::new(),
+            stash_line_filter: None,
+            stash_owned_only: false,
+            stash_sort: StashSort::ColorCard,
+            status_message,
+        }
+    }
+
+    pub fn begin_stroke(&mut self) -> u64 {
+        let id = self.next_stroke_id;
+        self.next_stroke_id += 1;
+        self.current_stroke_id = Some(id);
+        self.last_painted_cell = None;
+        id
+    }
+
+    pub fn end_stroke(&mut self) {
+        self.current_stroke_id = None;
+        self.last_painted_cell = None;
+        self.is_panning = false;
+        self.last_pan_pos = None;
+    }
+
+    pub fn paint_cell_with_active_tool(&mut self, cx: u32, cy: u32) {
+        if !self.project.in_bounds(cx, cy) {
+            return;
+        }
+        let layer_idx = self.project.active_layer;
+        if self
+            .project
+            .layers
+            .get(layer_idx)
+            .map_or(true, |l| l.locked || !l.visible)
+        {
+            self.status_message = "Active layer is locked or hidden".to_string();
+            return;
+        }
+
+        match self.tool {
+            DesignTool::Pencil | DesignTool::Eraser => {
+                let target_cell = if self.tool == DesignTool::Eraser {
+                    StitchCell::Empty
+                } else if let Some(pal) = self.active_palette_idx {
+                    StitchCell::Full(pal)
+                } else {
+                    return;
+                };
+
+                let stroke_id = self.current_stroke_id.unwrap_or_else(|| self.begin_stroke());
+                let points: Vec<(i32, i32)> = if let Some((lx, ly)) = self.last_painted_cell {
+                    bresenham_line(lx as i32, ly as i32, cx as i32, cy as i32)
+                } else {
+                    vec![(cx as i32, cy as i32)]
+                };
+                self.last_painted_cell = Some((cx, cy));
+
+                let mut deltas = Vec::new();
+                for (px, py) in points {
+                    if px < 0 || py < 0 {
+                        continue;
+                    }
+                    for (sx, sy) in self.project.symmetry_points(px as u32, py as u32, self.symmetry) {
+                        let idx = self.project.cell_index(sx, sy);
+                        let before = self.project.layers[layer_idx].cells[idx];
+                        if before != target_cell {
+                            deltas.push(CellDelta {
+                                x: sx,
+                                y: sy,
+                                before,
+                                after: target_cell,
+                            });
+                        }
+                    }
+                }
+                if !deltas.is_empty() {
+                    self.history.execute(
+                        &mut self.project,
+                        EditCommand::PaintCells {
+                            layer_index: layer_idx,
+                            deltas,
+                            stroke_id: Some(stroke_id),
+                        },
+                    );
+                }
+            }
+            DesignTool::Fill => {
+                let Some(pal) = self.active_palette_idx else {
+                    return;
+                };
+                let target_cell = StitchCell::Full(pal);
+                let coords = self.project.flood_fill_coords(layer_idx, cx, cy);
+                let mut deltas = Vec::with_capacity(coords.len());
+                for (fx, fy) in coords {
+                    let idx = self.project.cell_index(fx, fy);
+                    let before = self.project.layers[layer_idx].cells[idx];
+                    if before != target_cell {
+                        deltas.push(CellDelta {
+                            x: fx,
+                            y: fy,
+                            before,
+                            after: target_cell,
+                        });
+                    }
+                }
+                if !deltas.is_empty() {
+                    self.history.execute(
+                        &mut self.project,
+                        EditCommand::PaintCells {
+                            layer_index: layer_idx,
+                            deltas,
+                            stroke_id: None,
+                        },
+                    );
+                }
+            }
+            DesignTool::Eyedropper => {
+                if let StitchCell::Full(pal) = self.project.composite_cell(cx, cy) {
+                    self.active_palette_idx = Some(pal);
+                    if let Some(entry) = self.project.palette.get(pal as usize) {
+                        self.status_message = format!("Picked {} — {}", entry.thread_id, entry.name);
+                    }
+                }
+            }
+            DesignTool::Backstitch => {}
+        }
+    }
+
+    pub fn commit_backstitch(&mut self, start: HalfGridPoint, end: HalfGridPoint) {
+        if start == end {
+            return;
+        }
+        let Some(pal) = self.active_palette_idx else {
+            return;
+        };
+        let layer_idx = self.project.active_layer;
+        let strands = self
+            .project
+            .palette
+            .get(pal as usize)
+            .map_or(1, |p| p.backstitch_strands);
+        let bs = Backstitch::new(start, end, pal, strands);
+        self.history.execute(
+            &mut self.project,
+            EditCommand::AddBackstitch {
+                layer_index: layer_idx,
+                backstitch: bs,
+            },
+        );
+    }
+
+    pub fn adjust_stash(&mut self, id: &ThreadId, delta: i32) {
+        self.stash.adjust_skeins(id, delta);
+        if let (Some(store), Some(entry)) = (&self.stash_store, self.stash.get(id)) {
+            let _ = store.upsert_entry(entry);
+        }
+    }
+
+    pub fn import_dmc_html_dialog(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .add_filter("DMC HTML Export", &["html", "htm"])
+            .pick_file();
+        if let Some(path) = picked {
+            match import_dmc_html_into_stash(&path, &mut self.stash) {
+                Ok(report) => {
+                    if let Some(store) = &mut self.stash_store {
+                        let _ = store.save_stash(&self.stash);
+                    }
+                    self.status_message = format!(
+                        "Imported {} owned threads (out of {} parsed) from {}",
+                        report.owned_threads_imported,
+                        report.total_threads_parsed,
+                        path.file_name().and_then(|s| s.to_str()).unwrap_or("DMC.html")
+                    );
+                }
+                Err(err) => {
+                    self.status_message = format!("DMC.html import failed: {err}");
+                }
+            }
+        }
+    }
+
+    pub fn open_project_dialog(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .add_filter("Consuo Project", &["consuo"])
+            .pick_file();
+        if let Some(path) = picked {
+            match load_project(&path) {
+                Ok(project) => {
+                    self.project = project;
+                    self.project_path = Some(path.clone());
+                    self.history.clear();
+                    self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                    self.status_message = format!("Opened {}", path.display());
+                }
+                Err(err) => self.status_message = format!("Open failed: {err}"),
+            }
+        }
+    }
+
+    pub fn save_project_dialog(&mut self) {
+        let target = self.project_path.clone().or_else(|| {
+            rfd::FileDialog::new()
+                .set_file_name(format!("{}.consuo", self.project.title.replace(' ', "_")))
+                .add_filter("Consuo Project", &["consuo"])
+                .save_file()
+        });
+        if let Some(path) = target {
+            match save_project(&self.project, &path) {
+                Ok(()) => {
+                    self.project_path = Some(path.clone());
+                    self.status_message = format!("Saved {}", path.display());
+                }
+                Err(err) => self.status_message = format!("Save failed: {err}"),
+            }
+        }
+    }
+
+    pub fn import_png_dialog(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .add_filter("Pixel Art / Image", &["png", "bmp", "webp", "jpg", "jpeg"])
+            .pick_file();
+        if let Some(path) = picked {
+            let title = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("Imported Image")
+                .to_string();
+            let opts = ImageImportOptions {
+                title,
+                owned_only: self.stash_owned_only && self.stash.owned_count() > 0,
+                ..Default::default()
+            };
+            match import_image_file(&path, &opts, Some(&self.stash)) {
+                Ok(project) => {
+                    let colors = project.palette.len();
+                    let w = project.width;
+                    let h = project.height;
+                    self.project = project;
+                    self.project_path = None;
+                    self.history.clear();
+                    self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                    self.pan_x = 24.0;
+                    self.pan_y = 24.0;
+                    self.status_message =
+                        format!("Imported {w}×{h} image mapped to {colors} DMC colors");
+                }
+                Err(err) => self.status_message = format!("Image import failed: {err}"),
+            }
+        }
+    }
+
+    pub fn import_oxs_dialog(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .add_filter("Open Cross Stitch", &["oxs"])
+            .pick_file();
+        if let Some(path) = picked {
+            match import_oxs(&path) {
+                Ok(project) => {
+                    self.project = project;
+                    self.project_path = None;
+                    self.history.clear();
+                    self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                    self.status_message = format!("Imported OXS from {}", path.display());
+                }
+                Err(err) => self.status_message = format!("OXS import failed: {err}"),
+            }
+        }
+    }
+
+    pub fn export_oxs_dialog(&mut self) {
+        let target = rfd::FileDialog::new()
+            .set_file_name(format!("{}.oxs", self.project.title.replace(' ', "_")))
+            .add_filter("Open Cross Stitch", &["oxs"])
+            .save_file();
+        if let Some(path) = target {
+            match export_oxs(&self.project, &path) {
+                Ok(()) => self.status_message = format!("Exported OXS to {}", path.display()),
+                Err(err) => self.status_message = format!("OXS export failed: {err}"),
+            }
+        }
+    }
+}
