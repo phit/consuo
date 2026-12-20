@@ -18,9 +18,9 @@ use crate::icons::ConsuoAssets;
 use crate::state::{AppMode, ConsuoState, DesignTool, PickerTarget, TextFieldTarget};
 use crate::theme::{bg_app, text_primary};
 use crate::ui::{
-    render_canvas_settings_bar, render_layer_context_menu, render_left_tool_rail,
-    render_right_dock, render_shopping_list_view, render_stash_view, render_status_bar,
-    render_top_bar, render_top_menu_dropdown,
+    render_canvas_settings_bar, render_close_prompt_modal, render_layer_context_menu,
+    render_left_tool_rail, render_right_dock, render_shopping_list_view, render_stash_view,
+    render_status_bar, render_top_bar, render_top_menu_dropdown,
 };
 
 pub struct ConsuoApp {
@@ -31,6 +31,7 @@ pub struct ConsuoApp {
     pub last_hue_bounds: Option<Bounds<Pixels>>,
     pub last_layer_op_bounds: Option<Bounds<Pixels>>,
     pub last_ref_op_bounds: Option<Bounds<Pixels>>,
+    pub last_ref_scale_bounds: Option<Bounds<Pixels>>,
 }
 
 impl ConsuoApp {
@@ -43,6 +44,7 @@ impl ConsuoApp {
             last_hue_bounds: None,
             last_layer_op_bounds: None,
             last_ref_op_bounds: None,
+            last_ref_scale_bounds: None,
         }
     }
 
@@ -53,6 +55,7 @@ impl ConsuoApp {
             let idx = self.state.project.active_layer;
             if let Some(layer) = self.state.project.layers.get_mut(idx) {
                 layer.opacity = frac;
+                self.state.dirty = true;
             }
         }
     }
@@ -63,8 +66,22 @@ impl ConsuoApp {
             let frac = (f32::from(pos.x - b.origin.x) / w).clamp(0.05, 1.0);
             if let Some(r) = &mut self.state.project.reference_image {
                 r.opacity = frac;
+                self.state.dirty = true;
             }
             self.state.rebuild_reference_render_image();
+        }
+    }
+
+    pub fn update_ref_scale_from_position(&mut self, pos: Point<Pixels>) {
+        if let Some(b) = self.last_ref_scale_bounds {
+            let w = f32::from(b.size.width).max(1.0);
+            let frac = (f32::from(pos.x - b.origin.x) / w).clamp(0.0, 1.0);
+            // Maps 0..1 -> 20%..300%
+            let scale = 0.2 + frac * 2.8;
+            if let Some(r) = &mut self.state.project.reference_image {
+                r.scale = scale;
+                self.state.dirty = true;
+            }
         }
     }
 
@@ -140,6 +157,7 @@ impl ConsuoApp {
                     self.state.begin_stroke();
                     let next = self.state.project.progress.toggle_completed(cx, cy);
                     self.state.stitch_mark_value = next;
+                    self.state.dirty = true;
                 }
             }
             AppMode::Stash | AppMode::ShoppingList => {}
@@ -216,9 +234,15 @@ impl ConsuoApp {
 
         match key {
             "escape" => {
-                if self.state.open_menu.is_some() || self.state.layer_context_menu.is_some() {
+                if self.state.show_close_prompt
+                    || self.state.open_menu.is_some()
+                    || self.state.layer_context_menu.is_some()
+                    || self.state.moving_ref_image
+                {
+                    self.state.show_close_prompt = false;
                     self.state.open_menu = None;
                     self.state.layer_context_menu = None;
+                    self.state.moving_ref_image = false;
                     cx.notify();
                 }
                 return;
@@ -298,6 +322,11 @@ impl Render for ConsuoApp {
             .state
             .layer_context_menu
             .map(|(idx, pos)| render_layer_context_menu(self, idx, pos, cx));
+        let close_prompt_overlay = if self.state.show_close_prompt {
+            Some(render_close_prompt_modal(self, cx))
+        } else {
+            None
+        };
 
         div()
             .track_focus(&self.focus_handle)
@@ -323,6 +352,10 @@ impl Render for ConsuoApp {
                     this.update_ref_opacity_from_position(event.position);
                     changed = true;
                 }
+                if this.state.dragging_ref_scale {
+                    this.update_ref_scale_from_position(event.position);
+                    changed = true;
+                }
                 if this.state.dragging_sv {
                     this.update_sv_from_position(event.position);
                     changed = true;
@@ -341,6 +374,7 @@ impl Render for ConsuoApp {
                     let was_dragging = this.state.dragging_dock_splitter
                         || this.state.dragging_layer_opacity
                         || this.state.dragging_ref_opacity
+                        || this.state.dragging_ref_scale
                         || this.state.dragging_sv
                         || this.state.dragging_hue;
                     if was_dragging {
@@ -348,6 +382,7 @@ impl Render for ConsuoApp {
                         this.state.last_splitter_y = None;
                         this.state.dragging_layer_opacity = false;
                         this.state.dragging_ref_opacity = false;
+                        this.state.dragging_ref_scale = false;
                         this.state.dragging_sv = false;
                         this.state.dragging_hue = false;
                         cx.notify();
@@ -366,6 +401,7 @@ impl Render for ConsuoApp {
             .child(render_status_bar(self))
             .children(dropdown_overlay)
             .children(layer_menu_overlay)
+            .children(close_prompt_overlay)
     }
 }
 
@@ -393,7 +429,24 @@ fn main() {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
             },
-            |_window, cx| cx.new(ConsuoApp::new),
+            |window, cx| {
+                let app = cx.new(ConsuoApp::new);
+                let weak_app = app.downgrade();
+                window.on_window_should_close(cx, move |_window, cx| {
+                    if let Some(app) = weak_app.upgrade() {
+                        let is_dirty = app.read(cx).state.dirty;
+                        if is_dirty {
+                            app.update(cx, |this, cx| {
+                                this.state.show_close_prompt = true;
+                                cx.notify();
+                            });
+                            return false;
+                        }
+                    }
+                    true
+                });
+                app
+            },
         )
         .expect("failed to open Consuo window");
     });

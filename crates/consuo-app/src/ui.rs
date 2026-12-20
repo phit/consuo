@@ -46,7 +46,7 @@ pub fn render_top_bar(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl Into
                         .font_weight(gpui::FontWeight::BOLD)
                         .text_color(accent())
                         .mr_2()
-                        .child("CONSUO"),
+                        .child(if st.dirty { "CONSUO •" } else { "CONSUO" }),
                 )
                 .child(mode_tab(
                     Icon::PaintBrush,
@@ -724,8 +724,8 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 .items_center()
                 .justify_between()
                 .bg(if selected { accent_soft() } else { bg_elevated() })
-                .when(selected, |el| el.border_2().border_color(accent()))
-                .when(!selected, |el| el.border_1().border_color(border_subtle()))
+                .border_2()
+                .border_color(if selected { accent() } else { border_subtle() })
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.state.active_palette_idx = Some(idx as u16);
                     cx.notify();
@@ -741,8 +741,8 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 .h(px(16.0))
                                 .rounded_sm()
                                 .bg(rgb_bytes_to_hsla(entry.rgb))
-                                .when(selected, |el| el.border_2().border_color(rgb(0xffffff)))
-                                .when(!selected, |el| el.border_1().border_color(rgb(0x000000))),
+                                .border_2()
+                                .border_color(if selected { rgb(0xffffff) } else { rgb(0x000000) }),
                         )
                         .child(
                             div()
@@ -814,11 +814,14 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 .rounded_sm()
                 .flex_shrink_0()
                 .bg(if is_selected { accent_soft() } else { bg_elevated() })
-                .when(is_active, |el| el.border_2().border_color(accent()))
-                .when(!is_active && is_selected, |el| {
-                    el.border_1().border_color(accent())
+                .border_2()
+                .border_color(if is_active {
+                    accent()
+                } else if is_selected {
+                    rgb(0x8a5444)
+                } else {
+                    border_subtle()
                 })
-                .when(!is_selected, |el| el.border_1().border_color(border_subtle()))
                 .flex()
                 .items_center()
                 .justify_between()
@@ -929,15 +932,17 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         "layer-op-slider",
         "Opacity",
         active_layer_opacity,
-        false,
+        SliderKind::LayerOpacity,
         cx,
     );
 
-    // Reference Image Underlay / Overlay section (with opacity slider)
+    // Reference Image Underlay / Overlay section (with Move, Center, Opacity & Scale sliders)
     let ref_section = if let Some(ref_img) = &st.project.reference_image {
         let ref_op = ref_img.opacity;
+        let ref_scale_norm = ((ref_img.scale - 0.2) / 2.8).clamp(0.0, 1.0);
         let sc_pct = (ref_img.scale * 100.0).round() as u32;
-        let ref_slider = render_opacity_slider("ref-op-slider", "Opacity", ref_op, true, cx);
+        let ref_slider = render_opacity_slider("ref-op-slider", "Opacity", ref_op, SliderKind::RefOpacity, cx);
+        let scale_slider = render_opacity_slider("ref-sc-slider", &format!("Scale {sc_pct}%"), ref_scale_norm, SliderKind::RefScale, cx);
         div()
             .p_2()
             .rounded_sm()
@@ -946,7 +951,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
             .border_color(border_subtle())
             .flex()
             .flex_col()
-            .gap_2()
+            .gap_1()
             .child(
                 div()
                     .flex()
@@ -985,6 +990,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 cx.listener(|this, _, _, cx| {
                                     if let Some(r) = &mut this.state.project.reference_image {
                                         r.visible = !r.visible;
+                                        this.state.dirty = true;
                                     }
                                     cx.notify();
                                 }),
@@ -995,6 +1001,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 cx.listener(|this, _, _, cx| {
                                     if let Some(r) = &mut this.state.project.reference_image {
                                         r.above_stitches = !r.above_stitches;
+                                        this.state.dirty = true;
                                     }
                                     cx.notify();
                                 }),
@@ -1006,37 +1013,44 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 cx.listener(|this, _, _, cx| {
                                     this.state.project.reference_image = None;
                                     this.state.ref_render_image = None;
+                                    this.state.moving_ref_image = false;
+                                    this.state.dirty = true;
                                     cx.notify();
                                 }),
                             )),
                     ),
             )
-            .child(ref_slider)
             .child(
                 div()
                     .flex()
                     .items_center()
-                    .justify_between()
-                    .child(div().text_xs().text_color(text_muted()).child(format!("Scale {sc_pct}%")))
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_1()
-                            .child(icon_btn("ref-sc-dec", Icon::Minus, text_primary(), cx.listener(|this, _, _, cx| {
-                                if let Some(r) = &mut this.state.project.reference_image {
-                                    r.scale = (r.scale - 0.1).clamp(0.2, 3.0);
-                                }
-                                cx.notify();
-                            })))
-                            .child(icon_btn("ref-sc-inc", Icon::Plus, text_primary(), cx.listener(|this, _, _, cx| {
-                                if let Some(r) = &mut this.state.project.reference_image {
-                                    r.scale = (r.scale + 0.1).clamp(0.2, 3.0);
-                                }
-                                cx.notify();
-                            }))),
-                    ),
+                    .gap_1()
+                    .child(toggle_pill_icon(
+                        "ref-move-toggle",
+                        Icon::ArrowsRightLeft,
+                        if st.moving_ref_image { "Done Moving" } else { "Move on Canvas" },
+                        st.moving_ref_image,
+                        cx.listener(|this, _, _, cx| {
+                            this.state.moving_ref_image = !this.state.moving_ref_image;
+                            cx.notify();
+                        }),
+                    ))
+                    .child(action_btn(
+                        "ref-center",
+                        "Center",
+                        cx.listener(|this, _, _, cx| {
+                            if let Some(r) = &mut this.state.project.reference_image {
+                                r.offset_x = 0.0;
+                                r.offset_y = 0.0;
+                                r.scale = 1.0;
+                                this.state.dirty = true;
+                            }
+                            cx.notify();
+                        }),
+                    )),
             )
+            .child(ref_slider)
+            .child(scale_slider)
     } else {
         div()
             .text_xs()
@@ -1254,6 +1268,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                             let n = this.state.project.layers.len() + 1;
                             let new_idx = this.state.project.add_layer(format!("Layer {n}"));
                             this.state.select_layer(new_idx, false);
+                            this.state.dirty = true;
                             cx.notify();
                         })))
                         .child(icon_label_btn("btn-add-ref", Icon::Photo, "Ref", cx.listener(|this, _, _, cx| {
@@ -1264,13 +1279,6 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         )
         .child(div().flex_shrink_0().child(layer_opacity_slider))
         .child(layers_box)
-        .child(
-            div()
-                .flex_shrink_0()
-                .text_xs()
-                .text_color(text_muted())
-                .child("Ctrl+click multi-select • Right-click for options"),
-        )
         .child(div().flex_shrink_0().child(section_title("REFERENCE UNDERLAY")))
         .child(div().flex_shrink_0().child(ref_section));
 
@@ -1289,14 +1297,27 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         .child(bottom_region)
 }
 
+#[derive(Clone, Copy)]
+enum SliderKind {
+    LayerOpacity,
+    RefOpacity,
+    RefScale,
+}
+
 fn render_opacity_slider(
     id: &'static str,
-    label: &'static str,
+    label: &str,
     value: f32,
-    is_ref: bool,
+    kind: SliderKind,
     cx: &mut Context<ConsuoApp>,
 ) -> impl IntoElement + use<> {
-    let pct = (value.clamp(0.0, 1.0) * 100.0).round() as u32;
+    let text_label = match kind {
+        SliderKind::RefScale => label.to_string(),
+        _ => {
+            let pct = (value.clamp(0.0, 1.0) * 100.0).round() as u32;
+            format!("{label} {pct}%")
+        }
+    };
     let entity = cx.entity().clone();
 
     div()
@@ -1308,7 +1329,7 @@ fn render_opacity_slider(
                 .w(px(76.0))
                 .text_xs()
                 .text_color(text_muted())
-                .child(format!("{label} {pct}%")),
+                .child(text_label),
         )
         .child(
             div()
@@ -1319,32 +1340,47 @@ fn render_opacity_slider(
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |this, event: &MouseDownEvent, _, cx| {
-                        if is_ref {
-                            this.state.dragging_ref_opacity = true;
-                            this.update_ref_opacity_from_position(event.position);
-                        } else {
-                            this.state.dragging_layer_opacity = true;
-                            this.update_layer_opacity_from_position(event.position);
+                        match kind {
+                            SliderKind::LayerOpacity => {
+                                this.state.dragging_layer_opacity = true;
+                                this.update_layer_opacity_from_position(event.position);
+                            }
+                            SliderKind::RefOpacity => {
+                                this.state.dragging_ref_opacity = true;
+                                this.update_ref_opacity_from_position(event.position);
+                            }
+                            SliderKind::RefScale => {
+                                this.state.dragging_ref_scale = true;
+                                this.update_ref_scale_from_position(event.position);
+                            }
                         }
                         cx.notify();
                     }),
                 )
                 .on_mouse_move(cx.listener(move |this, event: &MouseMoveEvent, _, cx| {
-                    if is_ref && this.state.dragging_ref_opacity {
-                        this.update_ref_opacity_from_position(event.position);
-                        cx.notify();
-                    } else if !is_ref && this.state.dragging_layer_opacity {
-                        this.update_layer_opacity_from_position(event.position);
-                        cx.notify();
+                    match kind {
+                        SliderKind::LayerOpacity if this.state.dragging_layer_opacity => {
+                            this.update_layer_opacity_from_position(event.position);
+                            cx.notify();
+                        }
+                        SliderKind::RefOpacity if this.state.dragging_ref_opacity => {
+                            this.update_ref_opacity_from_position(event.position);
+                            cx.notify();
+                        }
+                        SliderKind::RefScale if this.state.dragging_ref_scale => {
+                            this.update_ref_scale_from_position(event.position);
+                            cx.notify();
+                        }
+                        _ => {}
                     }
                 }))
                 .on_mouse_up(
                     MouseButton::Left,
                     cx.listener(move |this, _event: &MouseUpEvent, _, cx| {
-                        if is_ref {
-                            this.state.dragging_ref_opacity = false;
-                        } else {
-                            this.state.dragging_layer_opacity = false;
+                        match kind {
+                            SliderKind::LayerOpacity => this.state.dragging_layer_opacity = false,
+                            SliderKind::RefOpacity => this.state.dragging_ref_opacity = false,
+                            SliderKind::RefScale => this.state.dragging_ref_scale = false,
                         }
                         cx.notify();
                     }),
@@ -1352,12 +1388,10 @@ fn render_opacity_slider(
                 .child(
                     canvas(
                         move |bounds, _window, cx| {
-                            entity.update(cx, |this, _| {
-                                if is_ref {
-                                    this.last_ref_op_bounds = Some(bounds);
-                                } else {
-                                    this.last_layer_op_bounds = Some(bounds);
-                                }
+                            entity.update(cx, |this, _| match kind {
+                                SliderKind::LayerOpacity => this.last_layer_op_bounds = Some(bounds),
+                                SliderKind::RefOpacity => this.last_ref_op_bounds = Some(bounds),
+                                SliderKind::RefScale => this.last_ref_scale_bounds = Some(bounds),
                             });
                             bounds
                         },
@@ -1521,6 +1555,105 @@ pub fn render_layer_context_menu(
         .child(panel.on_mouse_down(MouseButton::Left, |_, _, cx| {
             cx.stop_propagation();
         }))
+}
+
+pub fn render_close_prompt_modal(
+    app: &ConsuoApp,
+    cx: &mut Context<ConsuoApp>,
+) -> impl IntoElement + use<> {
+    let title = app.state.project.title.clone();
+    div()
+        .id("close-prompt-backdrop")
+        .absolute()
+        .inset_0()
+        .bg(gpui::rgba(0x00000099))
+        .flex()
+        .items_center()
+        .justify_center()
+        .child(
+            div()
+                .w(px(380.0))
+                .p_4()
+                .rounded_md()
+                .bg(bg_panel())
+                .border_1()
+                .border_color(border_subtle())
+                .shadow_lg()
+                .flex()
+                .flex_col()
+                .gap_3()
+                .child(
+                    div()
+                        .text_sm()
+                        .font_weight(gpui::FontWeight::BOLD)
+                        .text_color(text_primary())
+                        .child("Unsaved Changes"),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(text_muted())
+                        .child(format!(
+                            "Do you want to save changes to \"{title}\" before closing?"
+                        )),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_end()
+                        .gap_2()
+                        .child(action_btn(
+                            "close-cancel",
+                            "Cancel",
+                            cx.listener(|this, _, _, cx| {
+                                this.state.show_close_prompt = false;
+                                cx.notify();
+                            }),
+                        ))
+                        .child(
+                            div()
+                                .id("close-discard")
+                                .px_3()
+                                .py_1()
+                                .rounded_sm()
+                                .bg(bg_elevated())
+                                .border_1()
+                                .border_color(status_missing())
+                                .text_xs()
+                                .text_color(status_missing())
+                                .cursor_pointer()
+                                .hover(|s| s.bg(bg_hover()))
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.state.dirty = false;
+                                    this.state.show_close_prompt = false;
+                                    window.remove_window();
+                                    cx.notify();
+                                }))
+                                .child("Don't Save"),
+                        )
+                        .child(
+                            div()
+                                .id("close-save")
+                                .px_3()
+                                .py_1()
+                                .rounded_sm()
+                                .bg(accent())
+                                .text_xs()
+                                .text_color(rgb(0xffffff))
+                                .cursor_pointer()
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.state.save_project_dialog();
+                                    if !this.state.dirty {
+                                        this.state.show_close_prompt = false;
+                                        window.remove_window();
+                                    }
+                                    cx.notify();
+                                }))
+                                .child("Save"),
+                        ),
+                ),
+        )
 }
 
 pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {

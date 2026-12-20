@@ -134,9 +134,17 @@ pub struct ConsuoState {
     pub layer_context_menu: Option<(usize, gpui::Point<gpui::Pixels>)>,
     pub dragging_layer_opacity: bool,
     pub dragging_ref_opacity: bool,
+    pub dragging_ref_scale: bool,
+    pub moving_ref_image: bool,
+    pub dragging_ref_pos: bool,
+    pub last_ref_drag_pos: Option<(f32, f32)>,
     pub layers_panel_height: f32,
     pub dragging_dock_splitter: bool,
     pub last_splitter_y: Option<f32>,
+
+    // Unsaved changes guard
+    pub dirty: bool,
+    pub show_close_prompt: bool,
 
     // Search / lookup inputs
     pub active_text_field: Option<TextFieldTarget>,
@@ -226,9 +234,15 @@ impl ConsuoState {
             layer_context_menu: None,
             dragging_layer_opacity: false,
             dragging_ref_opacity: false,
+            dragging_ref_scale: false,
+            moving_ref_image: false,
+            dragging_ref_pos: false,
+            last_ref_drag_pos: None,
             layers_panel_height: 220.0,
             dragging_dock_splitter: false,
             last_splitter_y: None,
+            dirty: false,
+            show_close_prompt: false,
             active_text_field: None,
             hex_lookup_query: String::new(),
             stash_search_query: String::new(),
@@ -260,6 +274,8 @@ impl ConsuoState {
         self.last_painted_cell = None;
         self.is_panning = false;
         self.last_pan_pos = None;
+        self.dragging_ref_pos = false;
+        self.last_ref_drag_pos = None;
     }
 
     pub fn paint_cell_with_active_tool(&mut self, cx: u32, cy: u32) {
@@ -322,6 +338,7 @@ impl ConsuoState {
                             stroke_id: Some(stroke_id),
                         },
                     );
+                    self.dirty = true;
                 }
             }
             DesignTool::Fill => {
@@ -352,6 +369,7 @@ impl ConsuoState {
                             stroke_id: None,
                         },
                     );
+                    self.dirty = true;
                 }
             }
             DesignTool::Eyedropper => {
@@ -387,6 +405,7 @@ impl ConsuoState {
                 backstitch: bs,
             },
         );
+        self.dirty = true;
     }
 
     pub fn adjust_stash(&mut self, id: &ThreadId, delta: i32) {
@@ -414,6 +433,7 @@ impl ConsuoState {
             if let Some(label) = removed_label {
                 self.status_message = format!("Removed {label} from project palette");
             }
+            self.dirty = true;
         }
     }
 
@@ -423,6 +443,7 @@ impl ConsuoState {
             self.history.clear();
             self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
             self.status_message = format!("Removed {removed} unused palette color(s)");
+            self.dirty = true;
         } else {
             self.status_message = "No unused colors in palette".to_string();
         }
@@ -433,6 +454,7 @@ impl ConsuoState {
             let idx = self.project.ensure_palette_thread(new_thread_id.clone());
             self.active_palette_idx = Some(idx);
             self.status_message = format!("Added {new_thread_id} to project palette");
+            self.dirty = true;
             return;
         };
         let old_label = self
@@ -448,12 +470,14 @@ impl ConsuoState {
             self.history.clear();
             self.active_palette_idx = Some(new_idx);
             self.status_message = format!("Replaced {old_label} with {new_thread_id}");
+            self.dirty = true;
         }
     }
 
     pub fn resize_canvas(&mut self, new_w: u32, new_h: u32) {
         self.project.resize_canvas(new_w, new_h);
         self.history.clear();
+        self.dirty = true;
         self.status_message = format!(
             "Canvas resized to {}×{}",
             self.project.width, self.project.height
@@ -463,11 +487,13 @@ impl ConsuoState {
     pub fn set_fabric_count(&mut self, count: u8, over_threads: u8) {
         self.project.fabric.count = count;
         self.project.fabric.over_threads = over_threads;
+        self.dirty = true;
         self.status_message = format!("Fabric set to {count}ct (over {over_threads})");
     }
 
     pub fn toggle_default_aida(&mut self) {
         self.use_default_aida = !self.use_default_aida;
+        self.dirty = true;
         if self.use_default_aida {
             self.project.fabric.color_rgb = FabricSpec::default().color_rgb;
             self.status_message = "Aida color reset to default (#F8F5EE)".to_string();
@@ -482,6 +508,7 @@ impl ConsuoState {
         self.custom_aida_rgb = rgb_col;
         self.use_default_aida = false;
         self.project.fabric.color_rgb = rgb_col;
+        self.dirty = true;
     }
 
     pub fn select_layer(&mut self, idx: usize, multi: bool) {
@@ -524,6 +551,7 @@ impl ConsuoState {
             self.history.clear();
             self.project.active_layer = merged_idx;
             self.sync_selected_layers_to_active();
+            self.dirty = true;
             self.status_message = format!("Merged {count} selected layers");
         }
     }
@@ -537,8 +565,10 @@ impl ConsuoState {
         self.project_path = None;
         self.history.clear();
         self.ref_render_image = None;
+        self.moving_ref_image = false;
         self.active_palette_idx = Some(0);
         self.use_default_aida = true;
+        self.dirty = false;
         self.sync_selected_layers_to_active();
         self.pan_x = 32.0;
         self.pan_y = 32.0;
@@ -591,6 +621,7 @@ impl ConsuoState {
                     let name = ref_img.name.clone();
                     self.project.reference_image = Some(ref_img);
                     self.rebuild_reference_render_image();
+                    self.dirty = true;
                     self.status_message = format!("Loaded reference image: {name}");
                 }
                 Err(err) => self.status_message = format!("Reference image failed: {err}"),
@@ -609,6 +640,9 @@ impl ConsuoState {
                     self.project_path = Some(path.clone());
                     self.history.clear();
                     self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                    self.sync_selected_layers_to_active();
+                    self.moving_ref_image = false;
+                    self.dirty = false;
                     self.rebuild_reference_render_image();
                     self.status_message = format!("Opened {}", path.display());
                 }
@@ -628,6 +662,7 @@ impl ConsuoState {
             match save_project(&self.project, &path) {
                 Ok(()) => {
                     self.project_path = Some(path.clone());
+                    self.dirty = false;
                     self.status_message = format!("Saved {}", path.display());
                 }
                 Err(err) => self.status_message = format!("Save failed: {err}"),

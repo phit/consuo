@@ -1,18 +1,24 @@
 use consuo_core::HalfGridPoint;
+use gpui::prelude::FluentBuilder;
 use gpui::{
     Bounds, Context, Corners, InteractiveElement, IntoElement, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, ParentElement, PathBuilder, Pixels, Point, Rgba, ScrollDelta,
-    ScrollWheelEvent, Styled, Window, canvas, div, fill, point, px, rgb, rgba, size,
+    ScrollWheelEvent, StatefulInteractiveElement, Styled, Window, canvas, div, fill, point, px,
+    rgb, rgba, size,
 };
 
 use crate::ConsuoApp;
 use crate::state::{AppMode, CanvasRenderMode, DesignTool};
-use crate::theme::{contrasting_symbol_color, rgb_bytes_alpha_to_hsla, rgb_bytes_to_hsla};
+use crate::theme::{
+    accent, bg_panel, contrasting_symbol_color, rgb_bytes_alpha_to_hsla, rgb_bytes_to_hsla,
+    text_primary,
+};
 
 pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {
     let entity = cx.entity().clone();
     let entity_paint = entity.clone();
     let space_panning = app.state.space_held || app.state.is_panning;
+    let moving_ref = app.state.moving_ref_image && app.state.project.reference_image.is_some();
 
     div()
         .id("stitch-canvas-container")
@@ -21,7 +27,7 @@ pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> imp
         .bg(rgb(0x111216))
         .overflow_hidden()
         .relative()
-        .cursor(if space_panning {
+        .cursor(if space_panning || moving_ref {
             gpui::CursorStyle::OpenHand
         } else {
             gpui::CursorStyle::Arrow
@@ -34,6 +40,13 @@ pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> imp
                 if this.state.space_held {
                     this.state.is_panning = true;
                     this.state.last_pan_pos =
+                        Some((f32::from(event.position.x), f32::from(event.position.y)));
+                    cx.notify();
+                    return;
+                }
+                if this.state.moving_ref_image && this.state.project.reference_image.is_some() {
+                    this.state.dragging_ref_pos = true;
+                    this.state.last_ref_drag_pos =
                         Some((f32::from(event.position.x), f32::from(event.position.y)));
                     cx.notify();
                     return;
@@ -72,6 +85,20 @@ pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> imp
                     this.state.pan_x += pos.0 - lx;
                     this.state.pan_y += pos.1 - ly;
                     this.state.last_pan_pos = Some(pos);
+                    cx.notify();
+                }
+                return;
+            }
+            if this.state.dragging_ref_pos {
+                if let Some((lx, ly)) = this.state.last_ref_drag_pos {
+                    let dx_cells = (pos.0 - lx) / this.state.zoom.max(1.0);
+                    let dy_cells = (pos.1 - ly) / this.state.zoom.max(1.0);
+                    if let Some(r) = &mut this.state.project.reference_image {
+                        r.offset_x += dx_cells;
+                        r.offset_y += dy_cells;
+                        this.state.dirty = true;
+                    }
+                    this.state.last_ref_drag_pos = Some(pos);
                     cx.notify();
                 }
                 return;
@@ -134,6 +161,15 @@ pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> imp
                 ScrollDelta::Lines(l) => l.y * 24.0,
                 ScrollDelta::Pixels(p) => f32::from(p.y),
             };
+            if this.state.moving_ref_image {
+                if let Some(r) = &mut this.state.project.reference_image {
+                    let factor = if dy > 0.0 { 1.06 } else { 1.0 / 1.06 };
+                    r.scale = (r.scale * factor).clamp(0.2, 3.0);
+                    this.state.dirty = true;
+                    cx.notify();
+                    return;
+                }
+            }
             let factor = if dy > 0.0 { 1.12 } else { 1.0 / 1.12 };
             let old_zoom = this.state.zoom;
             let new_zoom = (old_zoom * factor).clamp(4.0, 56.0);
@@ -165,6 +201,46 @@ pub fn render_stitch_canvas(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> imp
             )
             .size_full(),
         )
+        .when(moving_ref, |el| {
+            el.child(
+                div()
+                    .absolute()
+                    .top(px(12.0))
+                    .left(px(12.0))
+                    .px_3()
+                    .py_1()
+                    .rounded_md()
+                    .bg(bg_panel())
+                    .border_1()
+                    .border_color(accent())
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(text_primary())
+                            .child("Positioning Reference Image — drag to move, scroll to scale"),
+                    )
+                    .child(
+                        div()
+                            .id("canvas-done-ref-move")
+                            .px_2()
+                            .py_1()
+                            .rounded_sm()
+                            .bg(accent())
+                            .text_xs()
+                            .text_color(rgb(0xffffff))
+                            .cursor_pointer()
+                            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.state.moving_ref_image = false;
+                                cx.notify();
+                            }))
+                            .child("Done"),
+                    ),
+            )
+        })
 }
 
 fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
@@ -440,6 +516,25 @@ fn paint_reference_image(
 
     let img_bounds = Bounds::new(point(px(draw_x), px(draw_y)), size(px(draw_w), px(draw_h)));
     let _ = window.paint_image(img_bounds, Corners::default(), render_img, 0, false);
+
+    // Subtle frame border so alignment against the grid is easy to see
+    let border_col = rgba(0xd97757aa);
+    window.paint_quad(fill(
+        Bounds::new(point(px(draw_x), px(draw_y)), size(px(draw_w), px(1.5))),
+        border_col,
+    ));
+    window.paint_quad(fill(
+        Bounds::new(point(px(draw_x), px(draw_y + draw_h - 1.5)), size(px(draw_w), px(1.5))),
+        border_col,
+    ));
+    window.paint_quad(fill(
+        Bounds::new(point(px(draw_x), px(draw_y)), size(px(1.5), px(draw_h))),
+        border_col,
+    ));
+    window.paint_quad(fill(
+        Bounds::new(point(px(draw_x + draw_w - 1.5), px(draw_y)), size(px(1.5), px(draw_h))),
+        border_col,
+    ));
 }
 
 fn half_grid_to_screen(
