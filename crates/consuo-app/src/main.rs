@@ -188,6 +188,13 @@ impl ConsuoApp {
         }
 
         match key {
+            "escape" => {
+                if self.state.open_menu.is_some() {
+                    self.state.open_menu = None;
+                    cx.notify();
+                }
+                return;
+            }
             "space" => {
                 if !self.state.space_held {
                     self.state.space_held = true;

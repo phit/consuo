@@ -337,7 +337,27 @@ pub fn render_top_menu_dropdown(
         }
     }
 
-    panel
+    div()
+        .id("top-menu-backdrop")
+        .absolute()
+        .inset_0()
+        .on_mouse_down(
+            gpui::MouseButton::Left,
+            cx.listener(|this, _, _, cx| {
+                this.state.open_menu = None;
+                cx.notify();
+            }),
+        )
+        .on_mouse_down(
+            gpui::MouseButton::Right,
+            cx.listener(|this, _, _, cx| {
+                this.state.open_menu = None;
+                cx.notify();
+            }),
+        )
+        .child(panel.on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+            cx.stop_propagation();
+        }))
 }
 
 fn dropdown_item(
