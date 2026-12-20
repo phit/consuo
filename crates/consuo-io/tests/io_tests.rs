@@ -211,3 +211,24 @@ fn pdf_chart_export_produces_valid_multipage_pdf() {
     assert!(pdf_bytes.starts_with(b"%PDF-"));
     assert!(pdf_bytes.len() > 2000);
 }
+
+#[test]
+fn png_import_respects_max_colors_and_dithering() {
+    let mut img = RgbaImage::new(4, 2);
+    // 4 distinct colors, with black & red repeated more often
+    for x in 0..4 {
+        img.put_pixel(x, 0, Rgba([0, 0, 0, 255]));
+    }
+    img.put_pixel(0, 1, Rgba([220, 20, 30, 255]));
+    img.put_pixel(1, 1, Rgba([220, 20, 30, 255]));
+    img.put_pixel(2, 1, Rgba([20, 180, 40, 255]));
+    img.put_pixel(3, 1, Rgba([20, 40, 220, 255]));
+
+    let opts = ImageImportOptions {
+        max_colors: Some(2),
+        dither: true,
+        ..Default::default()
+    };
+    let project = import_rgba_image(&img, &opts, None);
+    assert!(project.palette.len() <= 2);
+}

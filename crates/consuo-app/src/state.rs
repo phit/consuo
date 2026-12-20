@@ -96,6 +96,21 @@ pub enum StitchTool {
     ParkThread,
 }
 
+#[derive(Debug, Clone)]
+pub struct PendingImport {
+    pub path: PathBuf,
+    pub is_psd: bool,
+    pub orig_width: u32,
+    pub orig_height: u32,
+    pub resize_enabled: bool,
+    pub target_width: u32,
+    pub target_height: u32,
+    pub max_colors: Option<usize>,
+    pub dither: bool,
+    pub cotton_only: bool,
+    pub owned_only: bool,
+}
+
 pub struct ConsuoState {
     pub mode: AppMode,
     pub project: Project,
@@ -159,10 +174,11 @@ pub struct ConsuoState {
     pub dragging_dock_splitter: bool,
     pub last_splitter_y: Option<f32>,
 
-    // Unsaved changes guard, autosave recovery, & recent files (max 5)
+    // Unsaved changes guard, autosave recovery, import modal, & recent files (max 5)
     pub dirty: bool,
     pub show_close_prompt: bool,
     pub pending_recovery_path: Option<PathBuf>,
+    pub pending_import: Option<PendingImport>,
     pub last_autosave_at: Instant,
     pub recent_projects: Vec<(PathBuf, String)>,
 
@@ -278,6 +294,7 @@ impl ConsuoState {
             dirty: false,
             show_close_prompt: false,
             pending_recovery_path,
+            pending_import: None,
             last_autosave_at: Instant::now(),
             recent_projects,
             active_text_field: None,
@@ -802,17 +819,106 @@ impl ConsuoState {
             .add_filter("Pixel Art / Image", &["png", "bmp", "webp", "jpg", "jpeg"])
             .pick_file();
         if let Some(path) = picked {
-            let title = path
-                .file_stem()
-                .and_then(|s| s.to_str())
-                .unwrap_or("Imported Image")
-                .to_string();
-            let opts = ImageImportOptions {
+            let (orig_w, orig_h) = image::image_dimensions(&path).unwrap_or((64, 64));
+            let resize_enabled = orig_w > 150 || orig_h > 150;
+            let (tw, th) = if resize_enabled {
+                let scale = 100.0 / orig_w.max(orig_h) as f32;
+                (
+                    ((orig_w as f32 * scale).round() as u32).max(4),
+                    ((orig_h as f32 * scale).round() as u32).max(4),
+                )
+            } else {
+                (orig_w, orig_h)
+            };
+            self.pending_import = Some(PendingImport {
+                path,
+                is_psd: false,
+                orig_width: orig_w,
+                orig_height: orig_h,
+                resize_enabled,
+                target_width: tw,
+                target_height: th,
+                max_colors: None,
+                dither: false,
+                cotton_only: true,
+                owned_only: false,
+            });
+        }
+    }
+
+    pub fn import_psd_dialog(&mut self) {
+        let picked = rfd::FileDialog::new()
+            .add_filter("Adobe Photoshop", &["psd"])
+            .pick_file();
+        if let Some(path) = picked {
+            self.pending_import = Some(PendingImport {
+                path,
+                is_psd: true,
+                orig_width: 0,
+                orig_height: 0,
+                resize_enabled: false,
+                target_width: 0,
+                target_height: 0,
+                max_colors: None,
+                dither: false,
+                cotton_only: true,
+                owned_only: false,
+            });
+        }
+    }
+
+    pub fn execute_pending_import(&mut self) {
+        let Some(cfg) = self.pending_import.take() else {
+            return;
+        };
+        let title = cfg
+            .path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Imported Pattern")
+            .to_string();
+
+        if cfg.is_psd {
+            let opts = PsdImportOptions {
                 title,
-                owned_only: self.stash_owned_only && self.stash.owned_count() > 0,
+                cotton_only: cfg.cotton_only,
+                owned_only: cfg.owned_only && self.stash.owned_count() > 0,
                 ..Default::default()
             };
-            match import_image_file(&path, &opts, Some(&self.stash)) {
+            match import_psd_file(&cfg.path, &opts, Some(&self.stash)) {
+                Ok(project) => {
+                    let layers = project.layers.len();
+                    let colors = project.palette.len();
+                    let w = project.width;
+                    let h = project.height;
+                    self.project = project;
+                    self.project_path = None;
+                    self.history.clear();
+                    self.ref_render_image = None;
+                    self.moving_ref_image = false;
+                    self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                    self.sync_selected_layers_to_active();
+                    self.dirty = true;
+                    self.pan_x = 24.0;
+                    self.pan_y = 24.0;
+                    self.status_message = format!(
+                        "Imported {w}×{h} PSD ({layers} layers, {colors} DMC colors)"
+                    );
+                }
+                Err(err) => self.status_message = format!("PSD import failed: {err}"),
+            }
+        } else {
+            let opts = ImageImportOptions {
+                title,
+                target_size: cfg.resize_enabled.then_some((cfg.target_width, cfg.target_height)),
+                pixel_art_mode: !cfg.resize_enabled,
+                cotton_only: cfg.cotton_only,
+                owned_only: cfg.owned_only && self.stash.owned_count() > 0,
+                max_colors: cfg.max_colors,
+                dither: cfg.dither,
+                ..Default::default()
+            };
+            match import_image_file(&cfg.path, &opts, Some(&self.stash)) {
                 Ok(project) => {
                     let colors = project.palette.len();
                     let w = project.width;
@@ -820,7 +926,11 @@ impl ConsuoState {
                     self.project = project;
                     self.project_path = None;
                     self.history.clear();
+                    self.ref_render_image = None;
+                    self.moving_ref_image = false;
                     self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                    self.sync_selected_layers_to_active();
+                    self.dirty = true;
                     self.pan_x = 24.0;
                     self.pan_y = 24.0;
                     self.status_message =
@@ -858,46 +968,6 @@ impl ConsuoState {
             match export_oxs(&self.project, &path) {
                 Ok(()) => self.status_message = format!("Exported OXS to {}", path.display()),
                 Err(err) => self.status_message = format!("OXS export failed: {err}"),
-            }
-        }
-    }
-
-    pub fn import_psd_dialog(&mut self) {
-        let picked = rfd::FileDialog::new()
-            .add_filter("Adobe Photoshop", &["psd"])
-            .pick_file();
-        if let Some(path) = picked {
-            let title = path
-                .file_stem()
-                .and_then(|s| s.to_str())
-                .unwrap_or("Imported PSD")
-                .to_string();
-            let opts = PsdImportOptions {
-                title,
-                owned_only: self.stash_owned_only && self.stash.owned_count() > 0,
-                ..Default::default()
-            };
-            match import_psd_file(&path, &opts, Some(&self.stash)) {
-                Ok(project) => {
-                    let layers = project.layers.len();
-                    let colors = project.palette.len();
-                    let w = project.width;
-                    let h = project.height;
-                    self.project = project;
-                    self.project_path = None;
-                    self.history.clear();
-                    self.ref_render_image = None;
-                    self.moving_ref_image = false;
-                    self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
-                    self.sync_selected_layers_to_active();
-                    self.dirty = true;
-                    self.pan_x = 24.0;
-                    self.pan_y = 24.0;
-                    self.status_message = format!(
-                        "Imported {w}×{h} PSD ({layers} layers, {colors} DMC colors)"
-                    );
-                }
-                Err(err) => self.status_message = format!("PSD import failed: {err}"),
             }
         }
     }

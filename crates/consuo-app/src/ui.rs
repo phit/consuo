@@ -1919,6 +1919,274 @@ pub fn render_recovery_modal(cx: &mut Context<ConsuoApp>) -> impl IntoElement + 
         )
 }
 
+pub fn render_import_modal(
+    app: &ConsuoApp,
+    cx: &mut Context<ConsuoApp>,
+) -> impl IntoElement + use<> {
+    let Some(cfg) = &app.state.pending_import else {
+        return div().id("import-modal-empty");
+    };
+    let filename = cfg
+        .path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("Image")
+        .to_string();
+    let is_psd = cfg.is_psd;
+    let orig_w = cfg.orig_width;
+    let orig_h = cfg.orig_height;
+    let resize_enabled = cfg.resize_enabled;
+    let tw = cfg.target_width;
+    let th = cfg.target_height;
+    let max_colors = cfg.max_colors;
+    let dither = cfg.dither;
+    let cotton_only = cfg.cotton_only;
+    let owned_only = cfg.owned_only;
+    let has_stash = app.state.stash.owned_count() > 0;
+
+    let mut body = div()
+        .w(px(440.0))
+        .p_4()
+        .rounded_md()
+        .bg(bg_panel())
+        .border_1()
+        .border_color(border_subtle())
+        .shadow_lg()
+        .flex()
+        .flex_col()
+        .gap_3()
+        .child(
+            div()
+                .text_sm()
+                .font_weight(gpui::FontWeight::BOLD)
+                .text_color(text_primary())
+                .child(if is_psd {
+                    format!("Import Photoshop PSD — {filename}")
+                } else {
+                    format!("Import Image — {filename} ({orig_w}×{orig_h} px)")
+                }),
+        );
+
+    if !is_psd {
+        let mut color_pills = div().flex().items_center().gap_1().child(toggle_pill(
+            "imp-col-exact",
+            "Exact",
+            max_colors.is_none(),
+            cx.listener(|this, _, _, cx| {
+                if let Some(c) = &mut this.state.pending_import {
+                    c.max_colors = None;
+                }
+                cx.notify();
+            }),
+        ));
+        for k in [8usize, 16, 24, 32, 48] {
+            color_pills = color_pills.child(toggle_pill(
+                format!("imp-col-{k}"),
+                format!("{k}"),
+                max_colors == Some(k),
+                cx.listener(move |this, _, _, cx| {
+                    if let Some(c) = &mut this.state.pending_import {
+                        c.max_colors = Some(k);
+                    }
+                    cx.notify();
+                }),
+            ));
+        }
+
+        body = body
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(section_title("SIZE MODE"))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_1()
+                            .child(toggle_pill(
+                                "imp-1to1",
+                                "1:1 Pixel Art",
+                                !resize_enabled,
+                                cx.listener(|this, _, _, cx| {
+                                    if let Some(c) = &mut this.state.pending_import {
+                                        c.resize_enabled = false;
+                                    }
+                                    cx.notify();
+                                }),
+                            ))
+                            .child(toggle_pill(
+                                "imp-resize",
+                                "Resize",
+                                resize_enabled,
+                                cx.listener(|this, _, _, cx| {
+                                    if let Some(c) = &mut this.state.pending_import {
+                                        c.resize_enabled = true;
+                                    }
+                                    cx.notify();
+                                }),
+                            )),
+                    ),
+            )
+            .when(resize_enabled, |el| {
+                el.child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_1()
+                                .child(div().text_xs().text_color(text_muted()).child("W:"))
+                                .child(action_btn("imp-w-dec", "-10", cx.listener(|this, _, _, cx| {
+                                    if let Some(c) = &mut this.state.pending_import {
+                                        c.target_width = c.target_width.saturating_sub(10).max(8);
+                                    }
+                                    cx.notify();
+                                })))
+                                .child(div().px_1().text_xs().text_color(text_primary()).child(format!("{tw}")))
+                                .child(action_btn("imp-w-inc", "+10", cx.listener(|this, _, _, cx| {
+                                    if let Some(c) = &mut this.state.pending_import {
+                                        c.target_width = (c.target_width + 10).min(400);
+                                    }
+                                    cx.notify();
+                                }))),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_1()
+                                .child(div().text_xs().text_color(text_muted()).child("H:"))
+                                .child(action_btn("imp-h-dec", "-10", cx.listener(|this, _, _, cx| {
+                                    if let Some(c) = &mut this.state.pending_import {
+                                        c.target_height = c.target_height.saturating_sub(10).max(8);
+                                    }
+                                    cx.notify();
+                                })))
+                                .child(div().px_1().text_xs().text_color(text_primary()).child(format!("{th}")))
+                                .child(action_btn("imp-h-inc", "+10", cx.listener(|this, _, _, cx| {
+                                    if let Some(c) = &mut this.state.pending_import {
+                                        c.target_height = (c.target_height + 10).min(400);
+                                    }
+                                    cx.notify();
+                                }))),
+                        ),
+                )
+            })
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(section_title("MAX COLORS"))
+                    .child(color_pills),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(section_title("DITHERING"))
+                    .child(toggle_pill(
+                        "imp-dither",
+                        if dither { "Floyd-Steinberg: On" } else { "Floyd-Steinberg: Off" },
+                        dither,
+                        cx.listener(|this, _, _, cx| {
+                            if let Some(c) = &mut this.state.pending_import {
+                                c.dither = !c.dither;
+                            }
+                            cx.notify();
+                        }),
+                    )),
+            );
+    }
+
+    body = body
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .child(section_title("DMC MATCHING"))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_1()
+                        .child(toggle_pill(
+                            "imp-cotton-only",
+                            "Cotton Only",
+                            cotton_only,
+                            cx.listener(|this, _, _, cx| {
+                                if let Some(c) = &mut this.state.pending_import {
+                                    c.cotton_only = !c.cotton_only;
+                                }
+                                cx.notify();
+                            }),
+                        ))
+                        .when(has_stash, |el| {
+                            el.child(toggle_pill(
+                                "imp-owned-only",
+                                "Owned Stash Only",
+                                owned_only,
+                                cx.listener(|this, _, _, cx| {
+                                    if let Some(c) = &mut this.state.pending_import {
+                                        c.owned_only = !c.owned_only;
+                                    }
+                                    cx.notify();
+                                }),
+                            ))
+                        }),
+                ),
+        )
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .justify_end()
+                .gap_2()
+                .pt_2()
+                .child(action_btn(
+                    "imp-cancel",
+                    "Cancel",
+                    cx.listener(|this, _, _, cx| {
+                        this.state.pending_import = None;
+                        cx.notify();
+                    }),
+                ))
+                .child(
+                    div()
+                        .id("imp-confirm")
+                        .px_3()
+                        .py_1()
+                        .rounded_sm()
+                        .bg(accent())
+                        .text_xs()
+                        .text_color(rgb(0xffffff))
+                        .cursor_pointer()
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.state.execute_pending_import();
+                            cx.notify();
+                        }))
+                        .child("Import"),
+                ),
+        );
+
+    div()
+        .id("import-modal-backdrop")
+        .absolute()
+        .inset_0()
+        .bg(gpui::rgba(0x00000099))
+        .flex()
+        .items_center()
+        .justify_center()
+        .child(body)
+}
+
 pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {
     let st = &app.state;
     let catalog = ThreadCatalog::global();

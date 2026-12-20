@@ -18,9 +18,10 @@ use crate::icons::ConsuoAssets;
 use crate::state::{AppMode, ConsuoState, DesignTool, PickerTarget, StitchTool, TextFieldTarget};
 use crate::theme::{bg_app, text_primary};
 use crate::ui::{
-    render_canvas_settings_bar, render_close_prompt_modal, render_layer_context_menu,
-    render_left_tool_rail, render_recovery_modal, render_right_dock, render_shopping_list_view,
-    render_stash_view, render_status_bar, render_top_bar, render_top_menu_dropdown,
+    render_canvas_settings_bar, render_close_prompt_modal, render_import_modal,
+    render_layer_context_menu, render_left_tool_rail, render_recovery_modal, render_right_dock,
+    render_shopping_list_view, render_stash_view, render_status_bar, render_top_bar,
+    render_top_menu_dropdown,
 };
 
 pub struct ConsuoApp {
@@ -306,11 +307,13 @@ impl ConsuoApp {
         match key {
             "escape" => {
                 if self.state.show_close_prompt
+                    || self.state.pending_import.is_some()
                     || self.state.open_menu.is_some()
                     || self.state.layer_context_menu.is_some()
                     || self.state.moving_ref_image
                 {
                     self.state.show_close_prompt = false;
+                    self.state.pending_import = None;
                     self.state.open_menu = None;
                     self.state.layer_context_menu = None;
                     self.state.moving_ref_image = false;
@@ -417,6 +420,11 @@ impl Render for ConsuoApp {
         } else {
             None
         };
+        let import_overlay = if self.state.pending_import.is_some() {
+            Some(render_import_modal(self, cx))
+        } else {
+            None
+        };
 
         div()
             .track_focus(&self.focus_handle)
@@ -499,6 +507,7 @@ impl Render for ConsuoApp {
             .children(layer_menu_overlay)
             .children(close_prompt_overlay)
             .children(recovery_overlay)
+            .children(import_overlay)
     }
 }
 
