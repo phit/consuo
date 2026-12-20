@@ -6,8 +6,8 @@ use consuo_core::{
     Project, Stash, StitchCell, SymmetryMode, ThreadId, bresenham_line, decode_base64,
 };
 use consuo_io::{
-    ImageImportOptions, StashStore, export_oxs, import_dmc_html_into_stash, import_image_file,
-    import_oxs, load_project, load_reference_image, save_project,
+    ImageImportOptions, StashStore, export_oxs, import_image_file, import_oxs, load_project,
+    load_reference_image, save_project,
 };
 use gpui::RenderImage;
 
@@ -141,7 +141,7 @@ impl ConsuoState {
                 let msg = if count > 0 {
                     format!("Loaded {count} owned threads from stash")
                 } else {
-                    "Ready — open Thread Stash to import DMC.html".to_string()
+                    "Ready".to_string()
                 };
                 (Some(store), loaded, msg)
             }
@@ -336,27 +336,35 @@ impl ConsuoState {
         }
     }
 
-    pub fn import_dmc_html_dialog(&mut self) {
-        let picked = rfd::FileDialog::new()
-            .add_filter("DMC HTML Export", &["html", "htm"])
-            .pick_file();
-        if let Some(path) = picked {
-            match import_dmc_html_into_stash(&path, &mut self.stash) {
-                Ok(report) => {
-                    if let Some(store) = &mut self.stash_store {
-                        let _ = store.save_stash(&self.stash);
-                    }
-                    self.status_message = format!(
-                        "Imported {} owned threads (out of {} parsed) from {}",
-                        report.owned_threads_imported,
-                        report.total_threads_parsed,
-                        path.file_name().and_then(|s| s.to_str()).unwrap_or("DMC.html")
-                    );
+    pub fn remove_palette_entry(&mut self, index: PaletteIndex) {
+        let removed_label = self
+            .project
+            .palette
+            .get(index as usize)
+            .map(|e| format!("{}", e.thread_id));
+        if self.project.remove_palette_color(index) {
+            self.history.clear();
+            self.active_palette_idx = match self.active_palette_idx {
+                Some(active) if active == index => {
+                    (!self.project.palette.is_empty()).then_some(index.min(self.project.palette.len() as u16 - 1))
                 }
-                Err(err) => {
-                    self.status_message = format!("DMC.html import failed: {err}");
-                }
+                Some(active) if active > index => Some(active - 1),
+                other => other,
+            };
+            if let Some(label) = removed_label {
+                self.status_message = format!("Removed {label} from project palette");
             }
+        }
+    }
+
+    pub fn clean_unused_palette(&mut self) {
+        let removed = self.project.remove_unused_palette_colors();
+        if removed > 0 {
+            self.history.clear();
+            self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+            self.status_message = format!("Removed {removed} unused palette color(s)");
+        } else {
+            self.status_message = "No unused colors in palette".to_string();
         }
     }
 

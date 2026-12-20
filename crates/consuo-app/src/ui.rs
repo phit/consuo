@@ -517,6 +517,18 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 .h(px(8.0))
                                 .rounded_full()
                                 .bg(if owned { status_owned() } else { status_missing() }),
+                        )
+                        .child(
+                            div()
+                                .id(SharedString::from(format!("pal-del-{idx}")))
+                                .p_1()
+                                .rounded_sm()
+                                .hover(|s| s.bg(bg_hover()))
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.state.remove_palette_entry(idx as u16);
+                                    cx.notify();
+                                }))
+                                .child(render_icon(Icon::XMark, 12.0, text_muted())),
                         ),
                 ),
         );
@@ -833,10 +845,25 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 }),
         )
         .child(lookup_results)
-        .child(section_title(format!(
-            "PROJECT PALETTE ({})",
-            st.project.palette.len()
-        )))
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .child(section_title(format!(
+                    "PROJECT PALETTE ({})",
+                    st.project.palette.len()
+                )))
+                .child(icon_label_btn(
+                    "pal-clean-unused",
+                    Icon::Trash,
+                    "Clean",
+                    cx.listener(|this, _, _, cx| {
+                        this.state.clean_unused_palette();
+                        cx.notify();
+                    }),
+                )),
+        )
         .child(palette_list)
         .child(
             div()
@@ -1148,16 +1175,7 @@ pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 cx.notify();
                             }),
                         )),
-                )
-                .child(icon_label_btn(
-                    "stash-import-html",
-                    Icon::ArrowUpTray,
-                    "Import DMC.html",
-                    cx.listener(|this, _, _, cx| {
-                        this.state.import_dmc_html_dialog();
-                        cx.notify();
-                    }),
-                )),
+                ),
         )
         .child(line_pills)
         .child(

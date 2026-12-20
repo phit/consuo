@@ -218,6 +218,22 @@ impl Render for ConsuoApp {
 }
 
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(pos) = args.iter().position(|a| a == "--import-dmc-html") {
+        let Some(path_str) = args.get(pos + 1) else {
+            eprintln!("Usage: consuo-app --import-dmc-html <path/to/DMC.html>");
+            std::process::exit(1);
+        };
+        let path = std::path::Path::new(path_str);
+        match run_dmc_html_import_cli(path) {
+            Ok(()) => return,
+            Err(err) => {
+                eprintln!("Error importing {}: {err:#}", path.display());
+                std::process::exit(1);
+            }
+        }
+    }
+
     Application::new().with_assets(ConsuoAssets).run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(1400.0), px(880.0)), cx);
         cx.open_window(
@@ -229,4 +245,20 @@ fn main() {
         )
         .expect("failed to open Consuo window");
     });
+}
+
+fn run_dmc_html_import_cli(path: &std::path::Path) -> anyhow::Result<()> {
+    let db_path = consuo_io::StashStore::default_db_path()?;
+    let mut store = consuo_io::StashStore::open(&db_path)?;
+    let mut stash = store.load_stash()?;
+    let report = consuo_io::import_dmc_html_into_stash(path, &mut stash)?;
+    store.save_stash(&stash)?;
+    println!(
+        "Imported {} owned threads (out of {} parsed) from {} into {}",
+        report.owned_threads_imported,
+        report.total_threads_parsed,
+        path.display(),
+        db_path.display()
+    );
+    Ok(())
 }

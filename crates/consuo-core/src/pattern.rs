@@ -274,6 +274,78 @@ impl Project {
         idx
     }
 
+    /// Removes `index` from `palette`, clearing any stitches/backstitches using it
+    /// and shifting all higher `PaletteIndex` references down by 1.
+    pub fn remove_palette_color(&mut self, index: PaletteIndex) -> bool {
+        let idx = index as usize;
+        if idx >= self.palette.len() {
+            return false;
+        }
+        self.palette.remove(idx);
+
+        for layer in &mut self.layers {
+            for cell in &mut layer.cells {
+                if let StitchCell::Full(p) = *cell {
+                    if p == index {
+                        *cell = StitchCell::Empty;
+                    } else if p > index {
+                        *cell = StitchCell::Full(p - 1);
+                    }
+                }
+            }
+            layer.backstitches.retain_mut(|bs| {
+                if bs.palette_index == index {
+                    false
+                } else {
+                    if bs.palette_index > index {
+                        bs.palette_index -= 1;
+                    }
+                    true
+                }
+            });
+        }
+
+        self.progress.parked_threads.retain_mut(|pt| {
+            if pt.palette_index == index {
+                false
+            } else {
+                if pt.palette_index > index {
+                    pt.palette_index -= 1;
+                }
+                true
+            }
+        });
+
+        self.updated_at = Utc::now();
+        true
+    }
+
+    /// Removes all palette colors that have zero stitches and zero backstitches across all layers.
+    pub fn remove_unused_palette_colors(&mut self) -> usize {
+        let mut used = vec![false; self.palette.len()];
+        for layer in &self.layers {
+            for &cell in &layer.cells {
+                if let StitchCell::Full(p) = cell {
+                    if let Some(slot) = used.get_mut(p as usize) {
+                        *slot = true;
+                    }
+                }
+            }
+            for bs in &layer.backstitches {
+                if let Some(slot) = used.get_mut(bs.palette_index as usize) {
+                    *slot = true;
+                }
+            }
+        }
+        let mut removed = 0;
+        for idx in (0..used.len()).rev() {
+            if !used[idx] && self.remove_palette_color(idx as PaletteIndex) {
+                removed += 1;
+            }
+        }
+        removed
+    }
+
     pub fn next_available_symbol(&self) -> char {
         let used: HashSet<char> = self.palette.iter().map(|e| e.symbol).collect();
         for &ch in CHART_SYMBOLS {
@@ -568,5 +640,23 @@ mod tests {
             1,
         );
         assert!((b.length_in_cells() - 5.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn remove_palette_color_clears_and_reindexes() {
+        let mut project = Project::new("Pal", 4, 4);
+        let c0 = project.ensure_palette_thread(ThreadId::dmc("310"));
+        let c1 = project.ensure_palette_thread(ThreadId::dmc("666"));
+        let c2 = project.ensure_palette_thread(ThreadId::dmc("700"));
+        project.layers[0].cells[0] = StitchCell::Full(c0);
+        project.layers[0].cells[1] = StitchCell::Full(c1);
+        project.layers[0].cells[2] = StitchCell::Full(c2);
+
+        assert!(project.remove_palette_color(c1));
+        assert_eq!(project.palette.len(), 2);
+        assert_eq!(project.palette[1].thread_id.code, "700");
+        assert_eq!(project.layers[0].cells[0], StitchCell::Full(0));
+        assert_eq!(project.layers[0].cells[1], StitchCell::Empty);
+        assert_eq!(project.layers[0].cells[2], StitchCell::Full(1));
     }
 }
