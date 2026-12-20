@@ -274,6 +274,69 @@ impl Project {
         idx
     }
 
+    /// Replaces `palette[index]` with `new_thread_id`.
+    /// - If `new_thread_id` is not yet in the palette, swaps it in place (preserving symbol).
+    /// - If `new_thread_id` is already in the palette at `existing`, merges all stitches,
+    ///   backstitches, and parked threads from `index` into `existing` and removes `index`.
+    /// Returns the resulting `PaletteIndex` of `new_thread_id`.
+    pub fn replace_palette_thread(
+        &mut self,
+        index: PaletteIndex,
+        new_thread_id: ThreadId,
+    ) -> Option<PaletteIndex> {
+        let idx = index as usize;
+        if idx >= self.palette.len() {
+            return None;
+        }
+        if self.palette[idx].thread_id == new_thread_id {
+            return Some(index);
+        }
+
+        if let Some(existing_usize) = self
+            .palette
+            .iter()
+            .position(|e| e.thread_id == new_thread_id)
+        {
+            let existing = existing_usize as PaletteIndex;
+            // Remap all references from `index` -> `existing`
+            for layer in &mut self.layers {
+                for cell in &mut layer.cells {
+                    if *cell == StitchCell::Full(index) {
+                        *cell = StitchCell::Full(existing);
+                    }
+                }
+                for bs in &mut layer.backstitches {
+                    if bs.palette_index == index {
+                        bs.palette_index = existing;
+                    }
+                }
+            }
+            for pt in &mut self.progress.parked_threads {
+                if pt.palette_index == index {
+                    pt.palette_index = existing;
+                }
+            }
+            // Now remove the now-unused `index` and shift higher indices down by 1
+            self.remove_palette_color(index);
+            let final_idx = if existing > index {
+                existing - 1
+            } else {
+                existing
+            };
+            Some(final_idx)
+        } else {
+            let symbol = self.palette[idx].symbol;
+            let full_strands = self.palette[idx].full_strands;
+            let bs_strands = self.palette[idx].backstitch_strands;
+            let mut replacement = PaletteEntry::from_thread_id(new_thread_id, symbol);
+            replacement.full_strands = full_strands;
+            replacement.backstitch_strands = bs_strands;
+            self.palette[idx] = replacement;
+            self.updated_at = Utc::now();
+            Some(index)
+        }
+    }
+
     /// Removes `index` from `palette`, clearing any stitches/backstitches using it
     /// and shifting all higher `PaletteIndex` references down by 1.
     pub fn remove_palette_color(&mut self, index: PaletteIndex) -> bool {
@@ -658,5 +721,32 @@ mod tests {
         assert_eq!(project.layers[0].cells[0], StitchCell::Full(0));
         assert_eq!(project.layers[0].cells[1], StitchCell::Empty);
         assert_eq!(project.layers[0].cells[2], StitchCell::Full(1));
+    }
+
+    #[test]
+    fn replace_palette_thread_swaps_in_place_and_merges_existing() {
+        let mut project = Project::new("Swap", 4, 4);
+        let c0 = project.ensure_palette_thread(ThreadId::dmc("310"));
+        let c1 = project.ensure_palette_thread(ThreadId::dmc("666"));
+        let orig_sym = project.palette[c1 as usize].symbol;
+        project.layers[0].cells[0] = StitchCell::Full(c0);
+        project.layers[0].cells[1] = StitchCell::Full(c1);
+
+        // Case A: Swap to a brand-new DMC color (preserves index & symbol)
+        let swapped = project
+            .replace_palette_thread(c1, ThreadId::dmc("817"))
+            .unwrap();
+        assert_eq!(swapped, c1);
+        assert_eq!(project.palette[c1 as usize].thread_id.code, "817");
+        assert_eq!(project.palette[c1 as usize].symbol, orig_sym);
+
+        // Case B: Replace c1 with already-present c0 ("310") -> merges into c0 and shrinks palette
+        let merged = project
+            .replace_palette_thread(c1, ThreadId::dmc("310"))
+            .unwrap();
+        assert_eq!(merged, 0);
+        assert_eq!(project.palette.len(), 1);
+        assert_eq!(project.layers[0].cells[0], StitchCell::Full(0));
+        assert_eq!(project.layers[0].cells[1], StitchCell::Full(0));
     }
 }

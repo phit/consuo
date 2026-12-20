@@ -116,6 +116,15 @@ pub struct ConsuoState {
     pub stash_owned_only: bool,
     pub stash_sort: StashSort,
 
+    // Classic RGB/HSV color picker -> closest DMC
+    pub picker_open: bool,
+    pub picker_hue: f32,
+    pub picker_sat: f32,
+    pub picker_val: f32,
+    pub picker_owned_only: bool,
+    pub dragging_sv: bool,
+    pub dragging_hue: bool,
+
     pub status_message: String,
 }
 
@@ -183,6 +192,13 @@ impl ConsuoState {
             stash_line_filter: None,
             stash_owned_only: false,
             stash_sort: StashSort::ColorCard,
+            picker_open: true,
+            picker_hue: 12.0,
+            picker_sat: 0.72,
+            picker_val: 0.86,
+            picker_owned_only: false,
+            dragging_sv: false,
+            dragging_hue: false,
             status_message,
         }
     }
@@ -368,6 +384,29 @@ impl ConsuoState {
         }
     }
 
+    pub fn replace_active_palette_color(&mut self, new_thread_id: ThreadId) {
+        let Some(active_idx) = self.active_palette_idx else {
+            let idx = self.project.ensure_palette_thread(new_thread_id.clone());
+            self.active_palette_idx = Some(idx);
+            self.status_message = format!("Added {new_thread_id} to project palette");
+            return;
+        };
+        let old_label = self
+            .project
+            .palette
+            .get(active_idx as usize)
+            .map(|e| format!("{}", e.thread_id))
+            .unwrap_or_default();
+        if let Some(new_idx) = self
+            .project
+            .replace_palette_thread(active_idx, new_thread_id.clone())
+        {
+            self.history.clear();
+            self.active_palette_idx = Some(new_idx);
+            self.status_message = format!("Replaced {old_label} with {new_thread_id}");
+        }
+    }
+
     pub fn rebuild_reference_render_image(&mut self) {
         let Some(ref_img) = &self.project.reference_image else {
             self.ref_render_image = None;
@@ -514,4 +553,26 @@ impl ConsuoState {
             }
         }
     }
+}
+
+pub fn hsv_to_rgb(h: f32, s: f32, v: f32) -> [u8; 3] {
+    let h = ((h % 360.0) + 360.0) % 360.0;
+    let s = s.clamp(0.0, 1.0);
+    let v = v.clamp(0.0, 1.0);
+    let c = v * s;
+    let x = c * (1.0 - (((h / 60.0) % 2.0) - 1.0).abs());
+    let m = v - c;
+    let (r1, g1, b1) = match h {
+        h if h < 60.0 => (c, x, 0.0),
+        h if h < 120.0 => (x, c, 0.0),
+        h if h < 180.0 => (0.0, c, x),
+        h if h < 240.0 => (0.0, x, c),
+        h if h < 300.0 => (x, 0.0, c),
+        _ => (c, 0.0, x),
+    };
+    [
+        ((r1 + m) * 255.0).round().clamp(0.0, 255.0) as u8,
+        ((g1 + m) * 255.0).round().clamp(0.0, 255.0) as u8,
+        ((b1 + m) * 255.0).round().clamp(0.0, 255.0) as u8,
+    ]
 }

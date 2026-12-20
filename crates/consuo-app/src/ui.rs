@@ -9,6 +9,7 @@ use gpui::{
 };
 
 use crate::ConsuoApp;
+use crate::color_picker::render_color_picker;
 use crate::icons::{Icon, render_icon};
 use crate::state::{AppMode, DesignTool, StashSort, TextFieldTarget};
 use crate::theme::{
@@ -770,6 +771,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
     let mut lookup_results = div().flex().flex_col().gap_1();
     for (i, (tid, name, col_rgb, de)) in lookup_matches.into_iter().enumerate() {
         let tid_add = tid.clone();
+        let tid_swap = tid.clone();
         let label = match de {
             Some(d) => format!("{} {} (ΔE {:.1})", tid.code, name, d),
             None => format!("{} {}", tid.code, name),
@@ -785,7 +787,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 .cursor_pointer()
                 .flex()
                 .items_center()
-                .gap_2()
+                .justify_between()
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let pal_idx = this.state.project.ensure_palette_thread(tid_add.clone());
                     this.state.active_palette_idx = Some(pal_idx);
@@ -794,17 +796,35 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 }))
                 .child(
                     div()
-                        .w(px(14.0))
-                        .h(px(14.0))
-                        .rounded_sm()
-                        .bg(rgb_bytes_to_hsla(col_rgb)),
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            div()
+                                .w(px(14.0))
+                                .h(px(14.0))
+                                .rounded_sm()
+                                .bg(rgb_bytes_to_hsla(col_rgb)),
+                        )
+                        .child(div().text_xs().text_color(text_primary()).child(label)),
                 )
-                .child(div().text_xs().text_color(text_primary()).child(label)),
+                .child(
+                    div()
+                        .id(SharedString::from(format!("lookup-swap-{i}")))
+                        .p_1()
+                        .rounded_sm()
+                        .hover(|s| s.bg(accent_soft()))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.state.replace_active_palette_color(tid_swap.clone());
+                            cx.notify();
+                        }))
+                        .child(render_icon(Icon::ArrowsRightLeft, 12.0, accent())),
+                ),
         );
     }
 
     div()
-        .w(px(296.0))
+        .w(px(304.0))
         .h_full()
         .bg(bg_panel())
         .border_l_1()
@@ -812,8 +832,23 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         .p_3()
         .flex()
         .flex_col()
-        .gap_3()
-        .child(section_title("DMC / HEX MATCHER"))
+        .gap_2()
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .child(section_title("DMC / RGB PICKER"))
+                .child(action_btn(
+                    "toggle-rgb-picker",
+                    if st.picker_open { "Hide Picker" } else { "Show Picker" },
+                    cx.listener(|this, _, _, cx| {
+                        this.state.picker_open = !this.state.picker_open;
+                        cx.notify();
+                    }),
+                )),
+        )
+        .when(st.picker_open, |el| el.child(render_color_picker(app, cx)))
         .child(
             div()
                 .id("hex-lookup-input")

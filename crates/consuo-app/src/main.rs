@@ -1,4 +1,5 @@
 mod canvas;
+mod color_picker;
 mod icons;
 mod state;
 mod theme;
@@ -24,6 +25,8 @@ pub struct ConsuoApp {
     pub state: ConsuoState,
     pub focus_handle: FocusHandle,
     pub last_canvas_origin: Option<Point<Pixels>>,
+    pub last_sv_bounds: Option<Bounds<Pixels>>,
+    pub last_hue_bounds: Option<Bounds<Pixels>>,
 }
 
 impl ConsuoApp {
@@ -32,6 +35,27 @@ impl ConsuoApp {
             state: ConsuoState::new(),
             focus_handle: cx.focus_handle(),
             last_canvas_origin: None,
+            last_sv_bounds: None,
+            last_hue_bounds: None,
+        }
+    }
+
+    pub fn update_sv_from_position(&mut self, pos: Point<Pixels>) {
+        if let Some(b) = self.last_sv_bounds {
+            let w = f32::from(b.size.width).max(1.0);
+            let h = f32::from(b.size.height).max(1.0);
+            let s = (f32::from(pos.x - b.origin.x) / w).clamp(0.0, 1.0);
+            let v = (1.0 - f32::from(pos.y - b.origin.y) / h).clamp(0.0, 1.0);
+            self.state.picker_sat = s;
+            self.state.picker_val = v;
+        }
+    }
+
+    pub fn update_hue_from_position(&mut self, pos: Point<Pixels>) {
+        if let Some(b) = self.last_hue_bounds {
+            let w = f32::from(b.size.width).max(1.0);
+            let hue = (f32::from(pos.x - b.origin.x) / w).clamp(0.0, 1.0) * 360.0;
+            self.state.picker_hue = hue;
         }
     }
 
