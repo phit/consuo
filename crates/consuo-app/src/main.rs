@@ -8,8 +8,9 @@ mod ui;
 use consuo_core::HalfGridPoint;
 use gpui::{
     App, AppContext, Application, Bounds, Context, FocusHandle, Focusable, InteractiveElement,
-    IntoElement, KeyDownEvent, KeyUpEvent, ParentElement, Pixels, Point, Render, Styled, Window,
-    WindowBounds, WindowOptions, div, px, size,
+    IntoElement, KeyDownEvent, KeyUpEvent, MouseButton, MouseMoveEvent, MouseUpEvent,
+    ParentElement, Pixels, Point, Render, Styled, Window, WindowBounds, WindowOptions, div, px,
+    size,
 };
 
 use crate::canvas::render_stitch_canvas;
@@ -17,9 +18,9 @@ use crate::icons::ConsuoAssets;
 use crate::state::{AppMode, ConsuoState, DesignTool, PickerTarget, TextFieldTarget};
 use crate::theme::{bg_app, text_primary};
 use crate::ui::{
-    render_canvas_settings_bar, render_left_tool_rail, render_right_dock,
-    render_shopping_list_view, render_stash_view, render_status_bar, render_top_bar,
-    render_top_menu_dropdown,
+    render_canvas_settings_bar, render_layer_context_menu, render_left_tool_rail,
+    render_right_dock, render_shopping_list_view, render_stash_view, render_status_bar,
+    render_top_bar, render_top_menu_dropdown,
 };
 
 pub struct ConsuoApp {
@@ -28,6 +29,8 @@ pub struct ConsuoApp {
     pub last_canvas_origin: Option<Point<Pixels>>,
     pub last_sv_bounds: Option<Bounds<Pixels>>,
     pub last_hue_bounds: Option<Bounds<Pixels>>,
+    pub last_layer_op_bounds: Option<Bounds<Pixels>>,
+    pub last_ref_op_bounds: Option<Bounds<Pixels>>,
 }
 
 impl ConsuoApp {
@@ -38,6 +41,30 @@ impl ConsuoApp {
             last_canvas_origin: None,
             last_sv_bounds: None,
             last_hue_bounds: None,
+            last_layer_op_bounds: None,
+            last_ref_op_bounds: None,
+        }
+    }
+
+    pub fn update_layer_opacity_from_position(&mut self, pos: Point<Pixels>) {
+        if let Some(b) = self.last_layer_op_bounds {
+            let w = f32::from(b.size.width).max(1.0);
+            let frac = (f32::from(pos.x - b.origin.x) / w).clamp(0.05, 1.0);
+            let idx = self.state.project.active_layer;
+            if let Some(layer) = self.state.project.layers.get_mut(idx) {
+                layer.opacity = frac;
+            }
+        }
+    }
+
+    pub fn update_ref_opacity_from_position(&mut self, pos: Point<Pixels>) {
+        if let Some(b) = self.last_ref_op_bounds {
+            let w = f32::from(b.size.width).max(1.0);
+            let frac = (f32::from(pos.x - b.origin.x) / w).clamp(0.05, 1.0);
+            if let Some(r) = &mut self.state.project.reference_image {
+                r.opacity = frac;
+            }
+            self.state.rebuild_reference_render_image();
         }
     }
 
@@ -189,8 +216,9 @@ impl ConsuoApp {
 
         match key {
             "escape" => {
-                if self.state.open_menu.is_some() {
+                if self.state.open_menu.is_some() || self.state.layer_context_menu.is_some() {
                     self.state.open_menu = None;
+                    self.state.layer_context_menu = None;
                     cx.notify();
                 }
                 return;
@@ -266,11 +294,66 @@ impl Render for ConsuoApp {
             .state
             .open_menu
             .map(|menu| render_top_menu_dropdown(self, menu, cx));
+        let layer_menu_overlay = self
+            .state
+            .layer_context_menu
+            .map(|(idx, pos)| render_layer_context_menu(self, idx, pos, cx));
 
         div()
             .track_focus(&self.focus_handle)
             .on_key_down(cx.listener(Self::handle_key_down))
             .on_key_up(cx.listener(Self::handle_key_up))
+            .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
+                let mut changed = false;
+                if this.state.dragging_dock_splitter {
+                    let y = f32::from(event.position.y);
+                    if let Some(prev_y) = this.state.last_splitter_y {
+                        let dy = prev_y - y;
+                        this.state.layers_panel_height =
+                            (this.state.layers_panel_height + dy).clamp(140.0, 460.0);
+                        this.state.last_splitter_y = Some(y);
+                        changed = true;
+                    }
+                }
+                if this.state.dragging_layer_opacity {
+                    this.update_layer_opacity_from_position(event.position);
+                    changed = true;
+                }
+                if this.state.dragging_ref_opacity {
+                    this.update_ref_opacity_from_position(event.position);
+                    changed = true;
+                }
+                if this.state.dragging_sv {
+                    this.update_sv_from_position(event.position);
+                    changed = true;
+                }
+                if this.state.dragging_hue {
+                    this.update_hue_from_position(event.position);
+                    changed = true;
+                }
+                if changed {
+                    cx.notify();
+                }
+            }))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|this, _event: &MouseUpEvent, _, cx| {
+                    let was_dragging = this.state.dragging_dock_splitter
+                        || this.state.dragging_layer_opacity
+                        || this.state.dragging_ref_opacity
+                        || this.state.dragging_sv
+                        || this.state.dragging_hue;
+                    if was_dragging {
+                        this.state.dragging_dock_splitter = false;
+                        this.state.last_splitter_y = None;
+                        this.state.dragging_layer_opacity = false;
+                        this.state.dragging_ref_opacity = false;
+                        this.state.dragging_sv = false;
+                        this.state.dragging_hue = false;
+                        cx.notify();
+                    }
+                }),
+            )
             .relative()
             .size_full()
             .bg(bg_app())
@@ -282,6 +365,7 @@ impl Render for ConsuoApp {
             .child(body)
             .child(render_status_bar(self))
             .children(dropdown_overlay)
+            .children(layer_menu_overlay)
     }
 }
 

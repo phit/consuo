@@ -4,8 +4,9 @@ use consuo_core::{
 };
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Context, InteractiveElement, IntoElement, ParentElement, SharedString, StatefulInteractiveElement,
-    Styled, div, px, rgb,
+    Bounds, Context, InteractiveElement, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, ParentElement, Pixels, Point, SharedString, StatefulInteractiveElement, Styled,
+    Window, canvas, div, fill, point, px, rgb, size,
 };
 
 use crate::ConsuoApp;
@@ -697,7 +698,14 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
             Vec::new()
         };
 
-    let mut palette_list = div().flex().flex_col().gap_1().overflow_hidden();
+    let mut palette_list = div()
+        .id("palette-scroll")
+        .flex_1()
+        .min_h(px(90.0))
+        .overflow_y_scroll()
+        .flex()
+        .flex_col()
+        .gap_1();
     for (idx, entry) in st.project.palette.iter().enumerate() {
         let selected = st.active_palette_idx == Some(idx as u16);
         let owned = st.stash.is_owned(&entry.thread_id);
@@ -711,12 +719,13 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 .py_1()
                 .rounded_sm()
                 .cursor_pointer()
+                .flex_shrink_0()
                 .flex()
                 .items_center()
                 .justify_between()
                 .bg(if selected { accent_soft() } else { bg_elevated() })
-                .border_1()
-                .border_color(if selected { accent() } else { border_subtle() })
+                .when(selected, |el| el.border_2().border_color(accent()))
+                .when(!selected, |el| el.border_1().border_color(border_subtle()))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.state.active_palette_idx = Some(idx as u16);
                     cx.notify();
@@ -732,13 +741,14 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 .h(px(16.0))
                                 .rounded_sm()
                                 .bg(rgb_bytes_to_hsla(entry.rgb))
-                                .border_1()
-                                .border_color(rgb(0x000000)),
+                                .when(selected, |el| el.border_2().border_color(rgb(0xffffff)))
+                                .when(!selected, |el| el.border_1().border_color(rgb(0x000000))),
                         )
                         .child(
                             div()
                                 .text_xs()
-                                .text_color(text_primary())
+                                .when(selected, |el| el.font_weight(gpui::FontWeight::BOLD))
+                                .text_color(if selected { rgb(0xffffff) } else { text_primary() })
                                 .child(format!("{} {}", entry.symbol, entry.thread_id.code)),
                         ),
                 )
@@ -776,12 +786,25 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         );
     }
 
-    // Layers section with Heroicons
+    // Layers section: Ctrl/Shift+click to multi-select, right-click for context menu
     let active_layer_idx = st.project.active_layer;
+    let active_layer_opacity = st
+        .project
+        .layers
+        .get(active_layer_idx)
+        .map_or(1.0, |l| l.opacity);
     let layer_count = st.project.layers.len();
-    let mut layers_box = div().flex().flex_col().gap_1();
+    let mut layers_box = div()
+        .id("layers-scroll")
+        .flex_1()
+        .min_h(px(64.0))
+        .overflow_y_scroll()
+        .flex()
+        .flex_col()
+        .gap_1();
     for (idx, layer) in st.project.layers.iter().enumerate().rev() {
-        let active = active_layer_idx == idx;
+        let is_active = active_layer_idx == idx;
+        let is_selected = st.selected_layers.contains(&idx);
         let op_pct = (layer.opacity * 100.0).round() as u32;
         layers_box = layers_box.child(
             div()
@@ -789,17 +812,38 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                 .px_2()
                 .py_1()
                 .rounded_sm()
-                .bg(if active { accent_soft() } else { bg_elevated() })
-                .border_1()
-                .border_color(if active { accent() } else { border_subtle() })
+                .flex_shrink_0()
+                .bg(if is_selected { accent_soft() } else { bg_elevated() })
+                .when(is_active, |el| el.border_2().border_color(accent()))
+                .when(!is_active && is_selected, |el| {
+                    el.border_1().border_color(accent())
+                })
+                .when(!is_selected, |el| el.border_1().border_color(border_subtle()))
                 .flex()
                 .items_center()
                 .justify_between()
                 .cursor_pointer()
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.state.project.active_layer = idx;
-                    cx.notify();
-                }))
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(move |this, event: &MouseDownEvent, _, cx| {
+                        let multi = event.modifiers.control
+                            || event.modifiers.shift
+                            || event.modifiers.platform;
+                        this.state.select_layer(idx, multi);
+                        cx.notify();
+                    }),
+                )
+                .on_mouse_down(
+                    MouseButton::Right,
+                    cx.listener(move |this, event: &MouseDownEvent, _, cx| {
+                        if !this.state.selected_layers.contains(&idx) {
+                            this.state.select_layer(idx, false);
+                        }
+                        this.state.open_menu = None;
+                        this.state.layer_context_menu = Some((idx, event.position));
+                        cx.notify();
+                    }),
+                )
                 .child(
                     div()
                         .flex()
@@ -829,6 +873,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 .p_1()
                                 .rounded_sm()
                                 .hover(|s| s.bg(bg_hover()))
+                                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     if let Some(l) = this.state.project.layers.get_mut(idx) {
                                         l.locked = !l.locked;
@@ -855,6 +900,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                 .p_1()
                                 .rounded_sm()
                                 .hover(|s| s.bg(bg_hover()))
+                                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     if let Some(l) = this.state.project.layers.get_mut(idx) {
                                         l.visible = !l.visible;
@@ -879,10 +925,19 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         );
     }
 
-    // Reference Image Underlay / Overlay section
+    let layer_opacity_slider = render_opacity_slider(
+        "layer-op-slider",
+        "Opacity",
+        active_layer_opacity,
+        false,
+        cx,
+    );
+
+    // Reference Image Underlay / Overlay section (with opacity slider)
     let ref_section = if let Some(ref_img) = &st.project.reference_image {
-        let op_pct = (ref_img.opacity * 100.0).round() as u32;
+        let ref_op = ref_img.opacity;
         let sc_pct = (ref_img.scale * 100.0).round() as u32;
+        let ref_slider = render_opacity_slider("ref-op-slider", "Opacity", ref_op, true, cx);
         div()
             .p_2()
             .rounded_sm()
@@ -956,38 +1011,18 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                             )),
                     ),
             )
+            .child(ref_slider)
             .child(
                 div()
                     .flex()
                     .items_center()
                     .justify_between()
+                    .child(div().text_xs().text_color(text_muted()).child(format!("Scale {sc_pct}%")))
                     .child(
                         div()
                             .flex()
                             .items_center()
                             .gap_1()
-                            .child(div().text_xs().text_color(text_muted()).child(format!("Op {op_pct}%")))
-                            .child(icon_btn("ref-op-dec", Icon::Minus, text_primary(), cx.listener(|this, _, _, cx| {
-                                if let Some(r) = &mut this.state.project.reference_image {
-                                    r.opacity = (r.opacity - 0.1).clamp(0.05, 1.0);
-                                }
-                                this.state.rebuild_reference_render_image();
-                                cx.notify();
-                            })))
-                            .child(icon_btn("ref-op-inc", Icon::Plus, text_primary(), cx.listener(|this, _, _, cx| {
-                                if let Some(r) = &mut this.state.project.reference_image {
-                                    r.opacity = (r.opacity + 0.1).clamp(0.05, 1.0);
-                                }
-                                this.state.rebuild_reference_render_image();
-                                cx.notify();
-                            }))),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_1()
-                            .child(div().text_xs().text_color(text_muted()).child(format!("{sc_pct}%")))
                             .child(icon_btn("ref-sc-dec", Icon::Minus, text_primary(), cx.listener(|this, _, _, cx| {
                                 if let Some(r) = &mut this.state.project.reference_image {
                                     r.scale = (r.scale - 0.1).clamp(0.2, 3.0);
@@ -1006,7 +1041,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         div()
             .text_xs()
             .text_color(text_muted())
-            .child("No reference image loaded. Click Ref to place a sketch/photo behind the grid.")
+            .child("No reference image. Click + Ref above to trace over a photo/sketch.")
     };
 
     let mut lookup_results = div().flex().flex_col().gap_1();
@@ -1064,18 +1099,61 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         );
     }
 
-    div()
-        .w(px(304.0))
-        .h_full()
-        .bg(bg_panel())
-        .border_l_1()
-        .border_color(border_subtle())
-        .p_3()
+    let splitter = div()
+        .id("right-dock-splitter")
+        .w_full()
+        .h(px(10.0))
+        .flex_shrink_0()
+        .cursor(gpui::CursorStyle::ResizeUpDown)
+        .flex()
+        .items_center()
+        .justify_center()
+        .on_mouse_down(
+            MouseButton::Left,
+            cx.listener(|this, event: &MouseDownEvent, _, cx| {
+                this.state.dragging_dock_splitter = true;
+                this.state.last_splitter_y = Some(f32::from(event.position.y));
+                cx.notify();
+            }),
+        )
+        .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
+            if this.state.dragging_dock_splitter {
+                let y = f32::from(event.position.y);
+                if let Some(prev_y) = this.state.last_splitter_y {
+                    let dy = prev_y - y; // dragging up increases bottom layers height
+                    this.state.layers_panel_height =
+                        (this.state.layers_panel_height + dy).clamp(140.0, 460.0);
+                    this.state.last_splitter_y = Some(y);
+                    cx.notify();
+                }
+            }
+        }))
+        .on_mouse_up(
+            MouseButton::Left,
+            cx.listener(|this, _event: &MouseUpEvent, _, cx| {
+                this.state.dragging_dock_splitter = false;
+                this.state.last_splitter_y = None;
+                cx.notify();
+            }),
+        )
+        .child(
+            div()
+                .w(px(36.0))
+                .h(px(3.0))
+                .rounded_full()
+                .bg(border_subtle()),
+        );
+
+    let top_region = div()
+        .flex_1()
+        .min_h(px(160.0))
+        .overflow_hidden()
         .flex()
         .flex_col()
         .gap_2()
         .child(
             div()
+                .flex_shrink_0()
                 .flex()
                 .items_center()
                 .justify_between()
@@ -1089,10 +1167,13 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                     }),
                 )),
         )
-        .when(st.picker_open, |el| el.child(render_color_picker(app, cx)))
+        .when(st.picker_open, |el| {
+            el.child(div().flex_shrink_0().child(render_color_picker(app, cx)))
+        })
         .child(
             div()
                 .id("hex-lookup-input")
+                .flex_shrink_0()
                 .px_2()
                 .py_1()
                 .rounded_sm()
@@ -1120,9 +1201,10 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                     format!("{}{}", st.hex_lookup_query, if hex_focused { "|" } else { "" })
                 }),
         )
-        .child(lookup_results)
+        .child(div().flex_shrink_0().child(lookup_results))
         .child(
             div()
+                .flex_shrink_0()
                 .flex()
                 .items_center()
                 .justify_between()
@@ -1140,9 +1222,18 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                     }),
                 )),
         )
-        .child(palette_list)
+        .child(palette_list);
+
+    let bottom_region = div()
+        .h(px(st.layers_panel_height))
+        .flex_shrink_0()
+        .overflow_hidden()
+        .flex()
+        .flex_col()
+        .gap_2()
         .child(
             div()
+                .flex_shrink_0()
                 .flex()
                 .items_center()
                 .justify_between()
@@ -1161,7 +1252,8 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                         .gap_1()
                         .child(icon_label_btn("btn-add-layer", Icon::Plus, "Layer", cx.listener(|this, _, _, cx| {
                             let n = this.state.project.layers.len() + 1;
-                            this.state.project.add_layer(format!("Layer {n}"));
+                            let new_idx = this.state.project.add_layer(format!("Layer {n}"));
+                            this.state.select_layer(new_idx, false);
                             cx.notify();
                         })))
                         .child(icon_label_btn("btn-add-ref", Icon::Photo, "Ref", cx.listener(|this, _, _, cx| {
@@ -1170,66 +1262,265 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                         }))),
                 ),
         )
+        .child(div().flex_shrink_0().child(layer_opacity_slider))
+        .child(layers_box)
         .child(
             div()
-                .flex()
-                .items_center()
-                .justify_between()
-                .child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_1()
-                        .child(icon_btn("layer-up", Icon::ArrowUp, text_primary(), cx.listener(|this, _, _, cx| {
-                            let idx = this.state.project.active_layer;
-                            this.state.project.move_layer_up(idx);
-                            cx.notify();
-                        })))
-                        .child(icon_btn("layer-down", Icon::ArrowDown, text_primary(), cx.listener(|this, _, _, cx| {
-                            let idx = this.state.project.active_layer;
-                            this.state.project.move_layer_down(idx);
-                            cx.notify();
-                        })))
-                        .child(icon_btn("layer-dup", Icon::DocumentDuplicate, text_primary(), cx.listener(|this, _, _, cx| {
-                            let idx = this.state.project.active_layer;
-                            this.state.project.duplicate_layer(idx);
-                            cx.notify();
-                        })))
-                        .child(action_btn("layer-merge", "Merge", cx.listener(|this, _, _, cx| {
-                            let idx = this.state.project.active_layer;
-                            this.state.project.merge_layer_down(idx);
-                            cx.notify();
-                        }))),
+                .flex_shrink_0()
+                .text_xs()
+                .text_color(text_muted())
+                .child("Ctrl+click multi-select • Right-click for options"),
+        )
+        .child(div().flex_shrink_0().child(section_title("REFERENCE UNDERLAY")))
+        .child(div().flex_shrink_0().child(ref_section));
+
+    div()
+        .w(px(304.0))
+        .h_full()
+        .overflow_hidden()
+        .bg(bg_panel())
+        .border_l_1()
+        .border_color(border_subtle())
+        .p_3()
+        .flex()
+        .flex_col()
+        .child(top_region)
+        .child(splitter)
+        .child(bottom_region)
+}
+
+fn render_opacity_slider(
+    id: &'static str,
+    label: &'static str,
+    value: f32,
+    is_ref: bool,
+    cx: &mut Context<ConsuoApp>,
+) -> impl IntoElement + use<> {
+    let pct = (value.clamp(0.0, 1.0) * 100.0).round() as u32;
+    let entity = cx.entity().clone();
+
+    div()
+        .flex()
+        .items_center()
+        .gap_2()
+        .child(
+            div()
+                .w(px(76.0))
+                .text_xs()
+                .text_color(text_muted())
+                .child(format!("{label} {pct}%")),
+        )
+        .child(
+            div()
+                .id(id)
+                .flex_1()
+                .h(px(16.0))
+                .cursor_pointer()
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(move |this, event: &MouseDownEvent, _, cx| {
+                        if is_ref {
+                            this.state.dragging_ref_opacity = true;
+                            this.update_ref_opacity_from_position(event.position);
+                        } else {
+                            this.state.dragging_layer_opacity = true;
+                            this.update_layer_opacity_from_position(event.position);
+                        }
+                        cx.notify();
+                    }),
+                )
+                .on_mouse_move(cx.listener(move |this, event: &MouseMoveEvent, _, cx| {
+                    if is_ref && this.state.dragging_ref_opacity {
+                        this.update_ref_opacity_from_position(event.position);
+                        cx.notify();
+                    } else if !is_ref && this.state.dragging_layer_opacity {
+                        this.update_layer_opacity_from_position(event.position);
+                        cx.notify();
+                    }
+                }))
+                .on_mouse_up(
+                    MouseButton::Left,
+                    cx.listener(move |this, _event: &MouseUpEvent, _, cx| {
+                        if is_ref {
+                            this.state.dragging_ref_opacity = false;
+                        } else {
+                            this.state.dragging_layer_opacity = false;
+                        }
+                        cx.notify();
+                    }),
                 )
                 .child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_1()
-                        .child(icon_btn("layer-op-dec", Icon::Minus, text_primary(), cx.listener(|this, _, _, cx| {
-                            let idx = this.state.project.active_layer;
-                            if let Some(l) = this.state.project.layers.get_mut(idx) {
-                                l.opacity = (l.opacity - 0.25).clamp(0.25, 1.0);
-                            }
-                            cx.notify();
-                        })))
-                        .child(icon_btn("layer-op-inc", Icon::Plus, text_primary(), cx.listener(|this, _, _, cx| {
-                            let idx = this.state.project.active_layer;
-                            if let Some(l) = this.state.project.layers.get_mut(idx) {
-                                l.opacity = (l.opacity + 0.25).clamp(0.25, 1.0);
-                            }
-                            cx.notify();
-                        })))
-                        .child(icon_btn("layer-del", Icon::Trash, status_missing(), cx.listener(|this, _, _, cx| {
-                            let idx = this.state.project.active_layer;
-                            this.state.project.delete_layer(idx);
-                            cx.notify();
-                        }))),
+                    canvas(
+                        move |bounds, _window, cx| {
+                            entity.update(cx, |this, _| {
+                                if is_ref {
+                                    this.last_ref_op_bounds = Some(bounds);
+                                } else {
+                                    this.last_layer_op_bounds = Some(bounds);
+                                }
+                            });
+                            bounds
+                        },
+                        move |bounds: Bounds<Pixels>, _, window: &mut Window, _cx| {
+                            let ox = f32::from(bounds.origin.x);
+                            let oy = f32::from(bounds.origin.y);
+                            let w = f32::from(bounds.size.width).max(1.0);
+                            let h = f32::from(bounds.size.height);
+                            let cy = oy + h * 0.5;
+                            let frac = value.clamp(0.0, 1.0);
+
+                            // Track background
+                            window.paint_quad(fill(
+                                Bounds::new(point(px(ox), px(cy - 2.0)), size(px(w), px(4.0))),
+                                border_subtle(),
+                            ));
+                            // Filled portion
+                            window.paint_quad(fill(
+                                Bounds::new(
+                                    point(px(ox), px(cy - 2.0)),
+                                    size(px(w * frac), px(4.0)),
+                                ),
+                                accent(),
+                            ));
+                            // Thumb
+                            let tx = ox + w * frac;
+                            window.paint_quad(fill(
+                                Bounds::new(
+                                    point(px(tx - 5.0), px(cy - 5.0)),
+                                    size(px(10.0), px(10.0)),
+                                ),
+                                rgb(0xffffff),
+                            ));
+                        },
+                    )
+                    .size_full(),
                 ),
         )
-        .child(layers_box)
-        .child(section_title("REFERENCE UNDERLAY"))
-        .child(ref_section)
+}
+
+pub fn render_layer_context_menu(
+    app: &ConsuoApp,
+    target_idx: usize,
+    pos: Point<Pixels>,
+    cx: &mut Context<ConsuoApp>,
+) -> impl IntoElement + use<> {
+    let layer_count = app.state.project.layers.len();
+    let selected_count = app.state.selected_layers.len();
+    let can_up = target_idx + 1 < layer_count;
+    let can_down = target_idx > 0;
+    let can_merge = selected_count >= 2;
+    let can_delete = layer_count > 1;
+
+    // Position slightly to the left of the right-edge cursor so it always stays inside the window
+    let menu_x = (f32::from(pos.x) - 180.0).max(8.0);
+    let menu_y = (f32::from(pos.y) - 10.0).max(48.0);
+
+    let mut panel = div()
+        .absolute()
+        .left(px(menu_x))
+        .top(px(menu_y))
+        .w(px(196.0))
+        .p_1()
+        .rounded_md()
+        .bg(bg_panel())
+        .border_1()
+        .border_color(border_subtle())
+        .shadow_lg()
+        .flex()
+        .flex_col()
+        .gap_1();
+
+    if can_up {
+        panel = panel.child(dropdown_item(
+            "ctx-layer-up",
+            Icon::ArrowUp,
+            "Move Layer Up",
+            false,
+            cx.listener(move |this, _, _, cx| {
+                this.state.project.move_layer_up(target_idx);
+                this.state.sync_selected_layers_to_active();
+                this.state.layer_context_menu = None;
+                cx.notify();
+            }),
+        ));
+    }
+    if can_down {
+        panel = panel.child(dropdown_item(
+            "ctx-layer-down",
+            Icon::ArrowDown,
+            "Move Layer Down",
+            false,
+            cx.listener(move |this, _, _, cx| {
+                this.state.project.move_layer_down(target_idx);
+                this.state.sync_selected_layers_to_active();
+                this.state.layer_context_menu = None;
+                cx.notify();
+            }),
+        ));
+    }
+    panel = panel.child(dropdown_item(
+        "ctx-layer-dup",
+        Icon::DocumentDuplicate,
+        "Duplicate Layer",
+        false,
+        cx.listener(move |this, _, _, cx| {
+            this.state.project.duplicate_layer(target_idx);
+            this.state.sync_selected_layers_to_active();
+            this.state.layer_context_menu = None;
+            cx.notify();
+        }),
+    ));
+    if can_merge {
+        panel = panel.child(dropdown_item(
+            "ctx-layer-merge",
+            Icon::Square3Stack3d,
+            format!("Merge Selected ({selected_count})"),
+            true,
+            cx.listener(|this, _, _, cx| {
+                this.state.merge_selected_layers();
+                this.state.layer_context_menu = None;
+                cx.notify();
+            }),
+        ));
+    }
+    if can_delete {
+        panel = panel
+            .child(div().h(px(1.0)).w_full().bg(border_subtle()).my_1())
+            .child(dropdown_item(
+                "ctx-layer-del",
+                Icon::Trash,
+                "Delete Layer",
+                false,
+                cx.listener(move |this, _, _, cx| {
+                    this.state.project.delete_layer(target_idx);
+                    this.state.sync_selected_layers_to_active();
+                    this.state.layer_context_menu = None;
+                    cx.notify();
+                }),
+            ));
+    }
+
+    div()
+        .id("layer-ctx-backdrop")
+        .absolute()
+        .inset_0()
+        .on_mouse_down(
+            MouseButton::Left,
+            cx.listener(|this, _, _, cx| {
+                this.state.layer_context_menu = None;
+                cx.notify();
+            }),
+        )
+        .on_mouse_down(
+            MouseButton::Right,
+            cx.listener(|this, _, _, cx| {
+                this.state.layer_context_menu = None;
+                cx.notify();
+            }),
+        )
+        .child(panel.on_mouse_down(MouseButton::Left, |_, _, cx| {
+            cx.stop_propagation();
+        }))
 }
 
 pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {
@@ -1253,7 +1544,13 @@ pub fn render_stash_view(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
     }
 
     let total_shown = filtered.len();
-    let mut rows = div().flex().flex_col().gap_1().flex_1().overflow_hidden();
+    let mut rows = div()
+        .id("stash-scroll")
+        .flex()
+        .flex_col()
+        .gap_1()
+        .flex_1()
+        .overflow_y_scroll();
     for (i, thread) in filtered.into_iter().take(40).enumerate() {
         let skeins = st.stash.full_skeins(&thread.id);
         let tid_minus = thread.id.clone();

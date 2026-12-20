@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -128,6 +129,15 @@ pub struct ConsuoState {
     pub use_default_aida: bool,
     pub custom_aida_rgb: [u8; 3],
 
+    // Layer multi-select, context menu, opacity sliders, and dock splitter
+    pub selected_layers: BTreeSet<usize>,
+    pub layer_context_menu: Option<(usize, gpui::Point<gpui::Pixels>)>,
+    pub dragging_layer_opacity: bool,
+    pub dragging_ref_opacity: bool,
+    pub layers_panel_height: f32,
+    pub dragging_dock_splitter: bool,
+    pub last_splitter_y: Option<f32>,
+
     // Search / lookup inputs
     pub active_text_field: Option<TextFieldTarget>,
     pub hex_lookup_query: String,
@@ -212,6 +222,13 @@ impl ConsuoState {
             open_menu: None,
             use_default_aida: true,
             custom_aida_rgb: FabricSpec::default().color_rgb,
+            selected_layers: BTreeSet::from([0]),
+            layer_context_menu: None,
+            dragging_layer_opacity: false,
+            dragging_ref_opacity: false,
+            layers_panel_height: 220.0,
+            dragging_dock_splitter: false,
+            last_splitter_y: None,
             active_text_field: None,
             hex_lookup_query: String::new(),
             stash_search_query: String::new(),
@@ -467,6 +484,50 @@ impl ConsuoState {
         self.project.fabric.color_rgb = rgb_col;
     }
 
+    pub fn select_layer(&mut self, idx: usize, multi: bool) {
+        if idx >= self.project.layers.len() {
+            return;
+        }
+        if multi {
+            if self.selected_layers.contains(&idx) && self.selected_layers.len() > 1 {
+                self.selected_layers.remove(&idx);
+                if self.project.active_layer == idx {
+                    if let Some(&next) = self.selected_layers.iter().next_back() {
+                        self.project.active_layer = next;
+                    }
+                }
+            } else {
+                self.selected_layers.insert(idx);
+                self.project.active_layer = idx;
+            }
+        } else {
+            self.selected_layers.clear();
+            self.selected_layers.insert(idx);
+            self.project.active_layer = idx;
+        }
+    }
+
+    pub fn sync_selected_layers_to_active(&mut self) {
+        let active = self
+            .project
+            .active_layer
+            .min(self.project.layers.len().saturating_sub(1));
+        self.project.active_layer = active;
+        self.selected_layers.clear();
+        self.selected_layers.insert(active);
+    }
+
+    pub fn merge_selected_layers(&mut self) {
+        let indices: Vec<usize> = self.selected_layers.iter().copied().collect();
+        let count = indices.len();
+        if let Some(merged_idx) = self.project.merge_layers(&indices) {
+            self.history.clear();
+            self.project.active_layer = merged_idx;
+            self.sync_selected_layers_to_active();
+            self.status_message = format!("Merged {count} selected layers");
+        }
+    }
+
     pub fn new_project(&mut self) {
         let mut project = Project::new("Untitled Pattern", 40, 40);
         for code in ["310", "Blanc", "666", "700", "796", "973", "3853", "550"] {
@@ -478,6 +539,7 @@ impl ConsuoState {
         self.ref_render_image = None;
         self.active_palette_idx = Some(0);
         self.use_default_aida = true;
+        self.sync_selected_layers_to_active();
         self.pan_x = 32.0;
         self.pan_y = 32.0;
         self.zoom = 16.0;

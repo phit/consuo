@@ -609,17 +609,48 @@ impl Project {
         if idx == 0 || idx >= self.layers.len() {
             return false;
         }
-        let top = self.layers.remove(idx);
-        let below = &mut self.layers[idx - 1];
-        for (dst, src) in below.cells.iter_mut().zip(top.cells.into_iter()) {
-            if !src.is_empty() {
-                *dst = src;
-            }
+        self.merge_layers(&[idx - 1, idx]).is_some()
+    }
+
+    /// Merges 2 or more selected layers in bottom-to-top visual order into the lowest selected layer.
+    /// Returns the resulting index of the merged layer.
+    pub fn merge_layers(&mut self, indices: &[usize]) -> Option<usize> {
+        let mut sorted: Vec<usize> = indices
+            .iter()
+            .copied()
+            .filter(|&i| i < self.layers.len())
+            .collect();
+        sorted.sort_unstable();
+        sorted.dedup();
+        if sorted.len() < 2 {
+            return None;
         }
-        below.backstitches.extend(top.backstitches);
-        self.active_layer = idx - 1;
+
+        let target_idx = sorted[0];
+        let mut merged_cells = self.layers[target_idx].cells.clone();
+        let mut merged_bs = self.layers[target_idx].backstitches.clone();
+
+        for &idx in &sorted[1..] {
+            let src = &self.layers[idx];
+            for (dst, &cell) in merged_cells.iter_mut().zip(src.cells.iter()) {
+                if !cell.is_empty() {
+                    *dst = cell;
+                }
+            }
+            merged_bs.extend(src.backstitches.iter().cloned());
+        }
+
+        self.layers[target_idx].cells = merged_cells;
+        self.layers[target_idx].backstitches = merged_bs;
+
+        // Remove merged upper layers from highest index down so lower indices stay valid.
+        for &idx in sorted[1..].iter().rev() {
+            self.layers.remove(idx);
+        }
+
+        self.active_layer = target_idx.min(self.layers.len() - 1);
         self.updated_at = Utc::now();
-        true
+        Some(self.active_layer)
     }
 
     pub fn symmetry_points(&self, x: u32, y: u32, mode: SymmetryMode) -> Vec<(u32, u32)> {
@@ -822,5 +853,26 @@ mod tests {
         project.resize_canvas(4, 4);
         assert_eq!(project.composite_cell(2, 3), StitchCell::Full(c0));
         assert!(project.progress.is_completed(2, 3));
+    }
+
+    #[test]
+    fn merge_layers_combines_selected_bottom_to_top() {
+        let mut project = Project::new("Merge", 4, 4);
+        let c0 = project.ensure_palette_thread(ThreadId::dmc("310"));
+        let c1 = project.ensure_palette_thread(ThreadId::dmc("666"));
+        let c2 = project.ensure_palette_thread(ThreadId::dmc("700"));
+
+        project.layers[0].cells[0] = StitchCell::Full(c0);
+        project.add_layer("Mid");
+        project.layers[1].cells[1] = StitchCell::Full(c1);
+        project.add_layer("Top");
+        project.layers[2].cells[0] = StitchCell::Full(c2); // Overwrites layer 0 at cell 0
+
+        // Merge Layer 0 and Layer 2 (leaving Layer 1 untouched)
+        let merged_idx = project.merge_layers(&[2, 0]).unwrap();
+        assert_eq!(merged_idx, 0);
+        assert_eq!(project.layers.len(), 2);
+        assert_eq!(project.layers[0].cells[0], StitchCell::Full(c2));
+        assert_eq!(project.layers[1].cells[1], StitchCell::Full(c1));
     }
 }
