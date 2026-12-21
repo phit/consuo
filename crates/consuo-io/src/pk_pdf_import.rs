@@ -1,8 +1,10 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use anyhow::{Context, Result, anyhow, bail};
-use consuo_core::{PaletteIndex, Project, StitchCell, ThreadCatalog, ThreadId};
+use consuo_core::{
+    ColorMatcher, MatchFilter, PaletteIndex, Project, StitchCell, ThreadCatalog, ThreadId,
+};
 use lopdf::content::Content;
 use lopdf::{Document, Object};
 
@@ -12,12 +14,19 @@ struct TextItem {
     y: f32,
     font_name: String,
     text: String,
+    /// Fill color of the most recent small rectangle covering `(x, y)` (for color-block charts).
+    cell_bg_rgb: Option<[u8; 3]>,
 }
 
-/// Imports a Pattern Keeper-compatible vector PDF chart (e.g., WinStitch / MacStitch / FlossCross).
-///
-/// Parses the legend pages (`Symbol | DMC Code | Name`) and calibrates each chart page's
-/// 10x10 coordinate rulers to map every symbol glyph into its exact `(col, row)` stitch cell.
+#[derive(Debug, Clone)]
+struct PageExtracted {
+    items: Vec<TextItem>,
+    /// Bounding box of drawn grid lines/rects on this page, if any.
+    grid_line_bbox: Option<(f32, f32, f32, f32)>,
+}
+
+/// Imports a Pattern Keeper-compatible vector PDF chart (WinStitch, MacStitch, FlossCross,
+/// PCStitch, Stitchly, Cross Stitch Saga, etc.).
 pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
     let doc = Document::load(path)
         .with_context(|| format!("failed to load PDF {}", path.display()))?;
@@ -32,25 +41,44 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
         bail!("PDF contains no pages");
     }
 
-    let mut page_texts: Vec<Vec<TextItem>> = Vec::with_capacity(pages.len());
+    let mut page_data: Vec<PageExtracted> = Vec::with_capacity(pages.len());
     for (&_page_num, &page_id) in &pages {
-        let items = extract_page_text_items(&doc, page_id)?;
-        page_texts.push(items);
+        page_data.push(extract_page(&doc, page_id)?);
     }
 
-    // 1. Parse Legend pages to build (font_name, raw_symbol) -> ThreadId AND raw_symbol -> ThreadId
-    let mut symbol_to_thread: HashMap<String, ThreadId> = HashMap::new();
-    let mut legend_page_indices: Vec<usize> = Vec::new();
-    let mut symbol_font_name: Option<String> = None;
+    // Optional declared pattern size from cover/legend text (e.g. "Pattern size: 41 x 109" or "119 x 109 stitches")
+    let declared_size = detect_declared_pattern_size(&page_data);
 
-    for (p_idx, items) in page_texts.iter().enumerate() {
-        let mut found_on_page = 0usize;
-        // Find all items containing "DMC" and look for the symbol item on the same row (within 4pt Y)
+    // 1. Parse Legend pages/regions
+    let mut symbol_to_thread: HashMap<String, ThreadId> = HashMap::new();
+    let mut symbol_font_names: HashSet<String> = HashSet::new();
+    let mut legend_threads_only: Vec<ThreadId> = Vec::new();
+    // Per-page legend exclusion regions: (min_x, max_x, min_y, max_y)
+    let mut legend_regions: HashMap<usize, Vec<(f32, f32, f32, f32)>> = HashMap::new();
+    let mut legend_only_pages: HashSet<usize> = HashSet::new();
+
+    for (p_idx, pd) in page_data.iter().enumerate() {
+        let items = &pd.items;
+        let mut found_rows: Vec<(f32, f32, f32, f32)> = Vec::new();
+
+        // Check if page declares a DMC table ("Colors: DMC" + "Number" column header)
+        let page_mentions_dmc = items
+            .iter()
+            .any(|it| it.text.to_ascii_uppercase().contains("DMC"));
+        let number_col_x: Option<(f32, f32)> = items
+            .iter()
+            .find(|it| it.text.trim().eq_ignore_ascii_case("Number"))
+            .map(|it| (it.x, it.y));
+
+        // Pass 1a: Explicit "DMC <code>", "DMC-<code>", "DMC" + right code, or left code + "DMC..."
         for item in items {
-            let tid_opt = parse_dmc_label(&item.text).or_else(|| {
-                if item.text.trim().eq_ignore_ascii_case("DMC") {
-                    // Look for the code token immediately to the right on the same Y row
-                    let code_item = items
+            let trimmed = item.text.trim();
+            let mut anchor_x = item.x;
+            let tid_opt = parse_dmc_label(trimmed).or_else(|| {
+                let upper = trimmed.to_ascii_uppercase();
+                if upper == "DMC" || upper.starts_with("DMC ") {
+                    // Try code immediately to the right
+                    let right = items
                         .iter()
                         .filter(|other| {
                             other.x > item.x + 2.0
@@ -58,18 +86,40 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
                                 && (other.y - item.y).abs() <= 4.5
                                 && !other.text.trim().is_empty()
                         })
-                        .min_by(|a, b| a.x.partial_cmp(&b.x).unwrap_or(std::cmp::Ordering::Equal))?;
-                    parse_dmc_label(&format!("DMC {}", code_item.text.trim()))
+                        .min_by(|a, b| a.x.partial_cmp(&b.x).unwrap_or(std::cmp::Ordering::Equal))
+                        .and_then(|c| parse_bare_dmc_code(c.text.trim()));
+                    if right.is_some() {
+                        return right;
+                    }
+                    // Try code immediately to the left (e.g. "413 | DMC Stranded")
+                    let left = items
+                        .iter()
+                        .filter(|other| {
+                            other.x < item.x - 4.0
+                                && other.x > item.x - 100.0
+                                && (other.y - item.y).abs() <= 4.5
+                                && !other.text.trim().is_empty()
+                        })
+                        .max_by(|a, b| a.x.partial_cmp(&b.x).unwrap_or(std::cmp::Ordering::Equal));
+                    if let Some(c) = left {
+                        if let Some(tid) = parse_bare_dmc_code(c.text.trim()) {
+                            anchor_x = c.x;
+                            return Some(tid);
+                        }
+                    }
+                    None
                 } else {
                     None
                 }
             });
+
             if let Some(tid) = tid_opt {
-                // Find leftmost single-char/short token on the same Y band to the left of `item.x`
+                // Find leftmost token on the same Y row to the left of `anchor_x`
                 let sym_candidate = items
                     .iter()
                     .filter(|other| {
-                        other.x < item.x - 4.0
+                        other.x < anchor_x - 4.0
+                            && (anchor_x - other.x) < 120.0
                             && (other.y - item.y).abs() <= 4.5
                             && !other.text.trim().is_empty()
                     })
@@ -78,25 +128,153 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
                 if let Some(sym) = sym_candidate {
                     let key = sym.text.trim().to_string();
                     if !key.is_empty() {
-                        if symbol_font_name.is_none() && sym.font_name != item.font_name {
-                            symbol_font_name = Some(sym.font_name.clone());
+                        if sym.font_name != item.font_name {
+                            symbol_font_names.insert(sym.font_name.clone());
                         }
                         symbol_to_thread.insert(key, tid);
-                        found_on_page += 1;
+                        found_rows.push((
+                            sym.x - 8.0,
+                            item.x + 120.0,
+                            item.y - 6.0,
+                            item.y + 6.0,
+                        ));
                     }
                 }
             }
         }
-        if found_on_page >= 2 {
-            legend_page_indices.push(p_idx);
+
+        // Pass 1b: Columnar legend ("Number" header on a page mentioning DMC, bare numeric codes below it)
+        if found_rows.is_empty() && page_mentions_dmc {
+            if let Some((num_x, num_y)) = number_col_x {
+                for item in items {
+                    if item.y < num_y - 4.0 && (item.x - num_x).abs() <= 30.0 {
+                        if let Some(tid) = parse_bare_dmc_code(item.text.trim()) {
+                            let sym_candidate = items
+                                .iter()
+                                .filter(|other| {
+                                    other.x < item.x - 10.0
+                                        && (other.y - item.y).abs() <= 6.0
+                                        && !other.text.trim().is_empty()
+                                })
+                                .min_by(|a, b| {
+                                    a.x.partial_cmp(&b.x).unwrap_or(std::cmp::Ordering::Equal)
+                                });
+                            if let Some(sym) = sym_candidate {
+                                let key = sym.text.trim().to_string();
+                                if !key.is_empty() {
+                                    if sym.font_name != item.font_name {
+                                        symbol_font_names.insert(sym.font_name.clone());
+                                    }
+                                    symbol_to_thread.insert(key, tid.clone());
+                                }
+                            } else if !legend_threads_only.contains(&tid) {
+                                legend_threads_only.push(tid);
+                            }
+                            found_rows.push((0.0, 600.0, item.y - 8.0, item.y + 8.0));
+                        }
+                    }
+                }
+            }
+        }
+
+        if found_rows.len() >= 2 {
+            // Only mark the entire page as legend-only if it doesn't also hold a large stitch chart
+            let total_items = items.len();
+            if total_items < found_rows.len() * 12 + 100 {
+                legend_only_pages.insert(p_idx);
+            } else {
+                legend_regions.insert(p_idx, found_rows);
+            }
+        }
+    }
+
+    // If legend symbols were raster images (no text symbols in legend, only DMC list),
+    // infer symbol_to_thread by matching each chart symbol's cell background RGB against `legend_threads_only`!
+    if symbol_to_thread.is_empty() && !legend_threads_only.is_empty() {
+        let mut font_counts: HashMap<String, usize> = HashMap::new();
+        for (p_idx, pd) in page_data.iter().enumerate() {
+            if legend_only_pages.contains(&p_idx) {
+                continue;
+            }
+            for it in &pd.items {
+                if it.cell_bg_rgb.is_some() {
+                    *font_counts.entry(it.font_name.clone()).or_default() += 1;
+                }
+            }
+        }
+        if let Some((dominant_font, _)) = font_counts.into_iter().max_by_key(|(_, c)| *c) {
+            symbol_font_names.insert(dominant_font.clone());
+            // Average RGB per symbol key
+            let mut rgb_sums: HashMap<String, ([u64; 3], u64)> = HashMap::new();
+            for (p_idx, pd) in page_data.iter().enumerate() {
+                if legend_only_pages.contains(&p_idx) {
+                    continue;
+                }
+                for it in &pd.items {
+                    if it.font_name == dominant_font {
+                        if let Some(rgb) = it.cell_bg_rgb {
+                            let key = it.text.trim().to_string();
+                            if !key.is_empty() {
+                                let e = rgb_sums.entry(key).or_insert(([0; 3], 0));
+                                e.0[0] += rgb[0] as u64;
+                                e.0[1] += rgb[1] as u64;
+                                e.0[2] += rgb[2] as u64;
+                                e.1 += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            let matcher = ColorMatcher::global();
+            // 1-to-1 greedy bipartite assignment by lowest CIEDE2000 delta_e so distinct glyphs
+            // map to distinct legend threads instead of colliding on nearby shades.
+            let mut pairs: Vec<(f32, String, ThreadId)> = Vec::new();
+            for (sym_key, (sum, cnt)) in &rgb_sums {
+                let avg = [
+                    (sum[0] / cnt) as u8,
+                    (sum[1] / cnt) as u8,
+                    (sum[2] / cnt) as u8,
+                ];
+                let matches = matcher.nearest(
+                    avg,
+                    MatchFilter::RestrictedPalette(&legend_threads_only),
+                    legend_threads_only.len(),
+                );
+                for m in matches {
+                    pairs.push((m.delta_e, sym_key.clone(), m.thread.id.clone()));
+                }
+            }
+            pairs.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+            let mut used_threads: HashSet<ThreadId> = HashSet::new();
+            for (_de, sym_key, tid) in &pairs {
+                if !symbol_to_thread.contains_key(sym_key) && !used_threads.contains(tid) {
+                    symbol_to_thread.insert(sym_key.clone(), tid.clone());
+                    used_threads.insert(tid.clone());
+                }
+            }
+            // Any remaining glyphs (if chart has more glyphs than legend rows) get best match
+            for (sym_key, (sum, cnt)) in rgb_sums {
+                if !symbol_to_thread.contains_key(&sym_key) {
+                    let avg = [
+                        (sum[0] / cnt) as u8,
+                        (sum[1] / cnt) as u8,
+                        (sum[2] / cnt) as u8,
+                    ];
+                    if let Some(m) =
+                        matcher.best(avg, MatchFilter::RestrictedPalette(&legend_threads_only))
+                    {
+                        symbol_to_thread.insert(sym_key, m.thread.id.clone());
+                    }
+                }
+            }
         }
     }
 
     if symbol_to_thread.is_empty() {
-        let sample: Vec<String> = page_texts
+        let sample: Vec<String> = page_data
             .last()
-            .map(|items| {
-                items
+            .map(|pd| {
+                pd.items
                     .iter()
                     .take(25)
                     .map(|i| format!("({:.1},{:.1} {} {:?})", i.x, i.y, i.font_name, i.text))
@@ -108,6 +286,31 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
             sample.join(", ")
         );
     }
+
+    let is_in_legend_region = |p_idx: usize, it: &TextItem| -> bool {
+        if let Some(regs) = legend_regions.get(&p_idx) {
+            regs.iter().any(|&(x0, x1, y0, y1)| {
+                it.x >= x0 && it.x <= x1 && it.y >= y0 && it.y <= y1
+            })
+        } else {
+            false
+        }
+    };
+
+    let is_symbol_item = |p_idx: usize, it: &TextItem| -> bool {
+        if is_in_legend_region(p_idx, it) {
+            return false;
+        }
+        let trimmed = it.text.trim();
+        if !symbol_to_thread.contains_key(trimmed) {
+            return false;
+        }
+        if !symbol_font_names.is_empty() {
+            symbol_font_names.contains(&it.font_name)
+        } else {
+            true
+        }
+    };
 
     // 2. Calibrate grid spacing across chart pages using 10, 20, 30... ruler numbers
     let mut global_cell_w: Option<f32> = None;
@@ -121,19 +324,20 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
         ruler_left_x: f32,
     }
 
-    let mut chart_pages: Vec<PageGrid> = Vec::new();
-    for (p_idx, items) in page_texts.iter().enumerate() {
-        if legend_page_indices.contains(&p_idx) {
+    let mut ruled_pages: Vec<PageGrid> = Vec::new();
+    for (p_idx, pd) in page_data.iter().enumerate() {
+        if legend_only_pages.contains(&p_idx) {
             continue;
         }
-        // Collect integer multiples of 10 (10..=1000) that are NOT in the symbol font
-        let numeric_rulers: Vec<&TextItem> = items
+        let numeric_rulers: Vec<&TextItem> = pd
+            .items
             .iter()
             .filter(|it| {
-                if let Some(ref sf) = symbol_font_name {
-                    if &it.font_name == sf {
-                        return false;
-                    }
+                if is_in_legend_region(p_idx, it) {
+                    return false;
+                }
+                if symbol_font_names.contains(&it.font_name) {
+                    return false;
                 }
                 if let Ok(n) = it.text.trim().parse::<i32>() {
                     n > 0 && n % 10 == 0 && n <= 1000
@@ -147,7 +351,6 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
             continue;
         }
 
-        // Top horizontal ruler: group sharing the highest Y (within 5pt)
         let max_y = numeric_rulers
             .iter()
             .map(|it| it.y)
@@ -160,7 +363,6 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
         x_rulers.sort_by(|a, b| a.1.cmp(&b.1));
         x_rulers.dedup_by_key(|r| r.1);
 
-        // Left vertical ruler: group sharing the lowest X (within 12pt) excluding top-row-only items
         let min_x = numeric_rulers
             .iter()
             .filter(|it| (it.y - max_y).abs() > 5.0)
@@ -190,7 +392,7 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
         }
 
         if !x_rulers.is_empty() && !y_rulers.is_empty() {
-            chart_pages.push(PageGrid {
+            ruled_pages.push(PageGrid {
                 page_idx: p_idx,
                 x_rulers,
                 y_rulers,
@@ -200,60 +402,142 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
         }
     }
 
-    let cell_w = global_cell_w
-        .or(global_cell_h)
-        .ok_or_else(|| anyhow!("Could not calibrate grid cell width from PDF rulers"))?;
-    let cell_h = global_cell_h.unwrap_or(cell_w);
-
-    // 3. Extract all stitches across all calibrated chart pages
     let mut stitches: Vec<(u32, u32, ThreadId)> = Vec::new();
-    let mut max_col = 0u32;
-    let mut max_row = 0u32;
+    let mut max_col = declared_size.map(|(w, _)| w).unwrap_or(0);
+    let mut max_row = declared_size.map(|(_, h)| h).unwrap_or(0);
 
-    for pg in &chart_pages {
-        let (rx, rcol) = pg.x_rulers[0];
-        let (ry, rrow) = pg.y_rulers[0];
-        let grid_x0 = rx - (rcol as f32) * cell_w;
-        let grid_y0 = ry + (rrow as f32) * cell_h;
+    if !ruled_pages.is_empty() && (global_cell_w.is_some() || global_cell_h.is_some()) {
+        // 3a. Ruled extraction
+        let cell_w = global_cell_w.or(global_cell_h).unwrap();
+        let cell_h = global_cell_h.unwrap_or(cell_w);
 
-        if let Some(&(_, max_c)) = pg.x_rulers.last() {
-            max_col = max_col.max(max_c as u32);
-        }
-        if let Some(&(_, max_r)) = pg.y_rulers.last() {
-            max_row = max_row.max(max_r as u32);
-        }
+        for pg in &ruled_pages {
+            let (rx, rcol) = pg.x_rulers[0];
+            let (ry, rrow) = pg.y_rulers[0];
+            let grid_x0 = rx - (rcol as f32) * cell_w;
+            let grid_y0 = ry + (rrow as f32) * cell_h;
 
-        for item in &page_texts[pg.page_idx] {
-            if let Some(ref sf) = symbol_font_name {
-                if &item.font_name != sf {
+            if let Some(&(_, max_c)) = pg.x_rulers.last() {
+                max_col = max_col.max(max_c as u32);
+            }
+            if let Some(&(_, max_r)) = pg.y_rulers.last() {
+                max_row = max_row.max(max_r as u32);
+            }
+
+            for item in &page_data[pg.page_idx].items {
+                if !is_symbol_item(pg.page_idx, item) {
                     continue;
                 }
-            } else if item.y >= pg.ruler_top_y - 2.0 || item.x <= pg.ruler_left_x + 2.0 {
+                if symbol_font_names.is_empty()
+                    && (item.y >= pg.ruler_top_y - 2.0 || item.x <= pg.ruler_left_x + 2.0)
+                {
+                    continue;
+                }
+
+                let trimmed = item.text.trim();
+                let Some(tid) = symbol_to_thread.get(trimmed) else {
+                    continue;
+                };
+
+                let col = ((item.x - grid_x0) / cell_w).floor() as i32;
+                let row = ((grid_y0 - item.y) / cell_h).floor() as i32;
+
+                if col >= 0 && row >= 0 && col < 1000 && row < 1000 {
+                    let cx = col as u32;
+                    let cy = row as u32;
+                    max_col = max_col.max(cx + 1);
+                    max_row = max_row.max(cy + 1);
+                    stitches.push((cx, cy, tid.clone()));
+                }
+            }
+        }
+    } else {
+        // 3b. Ruler-free fallback (PCStitch single-page & Stitchly multi-section charts)
+        let mut chart_page_indices: Vec<usize> = Vec::new();
+        let mut all_xs: Vec<f32> = Vec::new();
+        let mut all_ys: Vec<f32> = Vec::new();
+        for (p_idx, pd) in page_data.iter().enumerate() {
+            if legend_only_pages.contains(&p_idx) {
                 continue;
             }
+            let syms: Vec<&TextItem> = pd
+                .items
+                .iter()
+                .filter(|it| is_symbol_item(p_idx, it))
+                .collect();
+            if syms.len() >= 10 {
+                chart_page_indices.push(p_idx);
+                for s in &syms {
+                    all_xs.push(s.x);
+                    all_ys.push(s.y);
+                }
+            }
+        }
 
-            let trimmed = item.text.trim();
-            let Some(tid) = symbol_to_thread.get(trimmed) else {
-                continue;
+        let cell_w = infer_grid_step(&all_xs)
+            .or_else(|| infer_grid_step(&all_ys))
+            .ok_or_else(|| anyhow!("Could not calibrate grid cell width from PDF rulers or symbol spacing"))?;
+        let cell_h = infer_grid_step(&all_ys).unwrap_or(cell_w);
+
+        let mut row_offset = 0i32;
+        for &p_idx in &chart_page_indices {
+            let pd = &page_data[p_idx];
+            let syms: Vec<&TextItem> = pd
+                .items
+                .iter()
+                .filter(|it| is_symbol_item(p_idx, it))
+                .collect();
+            let sym_min_x = syms.iter().map(|s| s.x).fold(f32::INFINITY, f32::min);
+            let sym_max_y = syms.iter().map(|s| s.y).fold(f32::NEG_INFINITY, f32::max);
+            let sym_min_y = syms.iter().map(|s| s.y).fold(f32::INFINITY, f32::min);
+
+            // Prefer drawn grid bbox when available on multi-page sections
+            let (origin_x, origin_y, page_rows) = if chart_page_indices.len() > 1 {
+                if let Some((lx0, _lx1, ly0, ly1)) = pd.grid_line_bbox {
+                    let gx0 = if lx0 < sym_min_x && (sym_min_x - lx0) < cell_w * 40.0 {
+                        lx0
+                    } else {
+                        sym_min_x - cell_w * 0.2
+                    };
+                    let gy0 = if ly1 > sym_max_y && (ly1 - sym_max_y) < cell_h * 40.0 {
+                        ly1
+                    } else {
+                        sym_max_y + cell_h * 0.2
+                    };
+                    let rows = ((gy0 - ly0) / cell_h).round().max(1.0) as i32;
+                    (gx0, gy0, rows)
+                } else {
+                    let rows = ((sym_max_y - sym_min_y) / cell_h).round() as i32 + 1;
+                    (sym_min_x - cell_w * 0.2, sym_max_y + cell_h * 0.2, rows)
+                }
+            } else {
+                let rows = ((sym_max_y - sym_min_y) / cell_h).round() as i32 + 1;
+                (sym_min_x - cell_w * 0.2, sym_max_y + cell_h * 0.2, rows)
             };
 
-            let col_f = (item.x - grid_x0) / cell_w;
-            let row_f = (grid_y0 - item.y) / cell_h;
-            let col = col_f.floor() as i32;
-            let row = row_f.floor() as i32;
-
-            if col >= 0 && row >= 0 && col < 1000 && row < 1000 {
-                let cx = col as u32;
-                let cy = row as u32;
-                max_col = max_col.max(cx + 1);
-                max_row = max_row.max(cy + 1);
-                stitches.push((cx, cy, tid.clone()));
+            for s in syms {
+                let Some(tid) = symbol_to_thread.get(s.text.trim()) else {
+                    continue;
+                };
+                let col = ((s.x - origin_x) / cell_w).round() as i32;
+                let row = ((origin_y - s.y) / cell_h).round() as i32 + row_offset;
+                if col >= 0 && row >= 0 && col < 1000 && row < 1000 {
+                    let cx = col as u32;
+                    let cy = row as u32;
+                    max_col = max_col.max(cx + 1);
+                    max_row = max_row.max(cy + 1);
+                    stitches.push((cx, cy, tid.clone()));
+                }
             }
+            row_offset += page_rows;
         }
     }
 
     if stitches.is_empty() {
-        bail!("Found DMC legend ({} colors) but no stitch symbols matched on chart pages", symbol_to_thread.len());
+        bail!(
+            "Found DMC legend ({} colors) but no stitch symbols matched on chart pages",
+            symbol_to_thread.len()
+        );
     }
 
     let width = max_col.max(1);
@@ -274,32 +558,110 @@ pub fn import_pattern_keeper_pdf(path: &Path) -> Result<Project> {
     Ok(project)
 }
 
+fn infer_grid_step(coords: &[f32]) -> Option<f32> {
+    if coords.len() < 4 {
+        return None;
+    }
+    let mut sorted = coords.to_vec();
+    sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    // Collapse coordinates within 0.6pt into unique grid lines
+    let mut unique: Vec<f32> = Vec::new();
+    for v in sorted {
+        if let Some(&last) = unique.last() {
+            if (v - last).abs() < 0.6 {
+                continue;
+            }
+        }
+        unique.push(v);
+    }
+    // Bin positive adjacent diffs at 0.2pt resolution and pick the modal step >= 2.0pt
+    let mut bins: HashMap<i32, (usize, f32)> = HashMap::new();
+    for w in unique.windows(2) {
+        let d = w[1] - w[0];
+        if (2.0..=30.0).contains(&d) {
+            let key = (d * 5.0).round() as i32;
+            let e = bins.entry(key).or_insert((0, 0.0));
+            e.0 += 1;
+            e.1 += d;
+        }
+    }
+    bins.into_values()
+        .max_by_key(|&(cnt, _)| cnt)
+        .map(|(cnt, sum)| sum / cnt as f32)
+}
+
+fn detect_declared_pattern_size(pages: &[PageExtracted]) -> Option<(u32, u32)> {
+    for pd in pages {
+        for it in &pd.items {
+            let lower = it.text.to_ascii_lowercase();
+            if lower.contains("pattern size") || lower.contains("stitches") {
+                // Find `<w> x <h>` inside the string
+                let tokens: Vec<&str> = lower.split(|c: char| !c.is_ascii_alphanumeric()).collect();
+                for win in tokens.windows(3) {
+                    if win[1] == "x" {
+                        if let (Ok(w), Ok(h)) = (win[0].parse::<u32>(), win[2].parse::<u32>()) {
+                            if (5..=1000).contains(&w) && (5..=1000).contains(&h) {
+                                return Some((w, h));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
 fn parse_dmc_label(text: &str) -> Option<ThreadId> {
     let trimmed = text.trim();
     let rest = trimmed
         .strip_prefix("DMC")
         .or_else(|| trimmed.strip_prefix("dmc"))?
-        .trim();
+        .trim_start_matches(|c: char| c.is_whitespace() || c == '-' || c == ':');
     if rest.is_empty() {
         return None;
     }
-    // Take first whitespace-delimited token as the DMC code
     let raw_code = rest.split_whitespace().next()?;
+    parse_bare_dmc_code(raw_code).or_else(|| {
+        let norm = normalize_dmc_code(raw_code);
+        (!norm.is_empty() && norm.chars().any(|c| c.is_ascii_digit())).then(|| ThreadId::dmc(norm))
+    })
+}
+
+fn parse_bare_dmc_code(raw_code: &str) -> Option<ThreadId> {
     let normalized = normalize_dmc_code(raw_code);
+    if normalized.is_empty() {
+        return None;
+    }
     let catalog = ThreadCatalog::global();
     if let Some(color) = catalog.find_dmc_cotton(&normalized) {
         return Some(color.id.clone());
     }
-    // Try case-insensitive search across all DMC lines
+    // Also try 2-digit zero-padded form ("6" -> "06") and White/Blanc alias
+    if normalized.len() == 1 && normalized.chars().all(|c| c.is_ascii_digit()) {
+        let padded = format!("0{normalized}");
+        if let Some(color) = catalog.find_dmc_cotton(&padded) {
+            return Some(color.id.clone());
+        }
+    }
+    if normalized.eq_ignore_ascii_case("White") {
+        if let Some(color) = catalog.find_dmc_cotton("Blanc") {
+            return Some(color.id.clone());
+        }
+    }
     let lower = normalized.to_lowercase();
-    if let Some(color) = catalog.all().iter().find(|c| c.id.code.to_lowercase() == lower) {
+    if let Some(color) = catalog
+        .all()
+        .iter()
+        .find(|c| c.id.code.to_lowercase() == lower)
+    {
         return Some(color.id.clone());
     }
-    Some(ThreadId::dmc(normalized))
+    None
 }
 
 fn normalize_dmc_code(raw: &str) -> String {
-    let trimmed = raw.trim();
+    let trimmed = raw.trim().trim_matches(|c: char| c == ',' || c == ';');
     if trimmed.eq_ignore_ascii_case("BLANC") {
         return "Blanc".to_string();
     }
@@ -310,7 +672,6 @@ fn normalize_dmc_code(raw: &str) -> String {
         return "Ecru".to_string();
     }
     if trimmed.chars().all(|c| c.is_ascii_digit()) {
-        // Strip leading zeros (e.g. "09" -> "9", "01" -> "1")
         let stripped = trimmed.trim_start_matches('0');
         if stripped.is_empty() {
             "0".to_string()
@@ -322,7 +683,7 @@ fn normalize_dmc_code(raw: &str) -> String {
     }
 }
 
-fn extract_page_text_items(doc: &Document, page_id: lopdf::ObjectId) -> Result<Vec<TextItem>> {
+fn extract_page(doc: &Document, page_id: lopdf::ObjectId) -> Result<PageExtracted> {
     let fonts = doc.get_page_fonts(page_id).unwrap_or_default();
     let base_fonts: HashMap<String, String> = fonts
         .iter()
@@ -364,6 +725,15 @@ fn extract_page_text_items(doc: &Document, page_id: lopdf::ObjectId) -> Result<V
     let mut ty: f32 = 0.0;
     let mut ctm_stack: Vec<[f32; 6]> = Vec::new();
     let mut ctm: [f32; 6] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+    let mut cur_fill_rgb: Option<[u8; 3]> = None;
+    let mut pending_rect: Option<(f32, f32, f32, f32)> = None;
+    let mut last_cell_rect: Option<(f32, f32, f32, f32, [u8; 3])> = None;
+
+    let mut line_min_x = f32::INFINITY;
+    let mut line_max_x = f32::NEG_INFINITY;
+    let mut line_min_y = f32::INFINITY;
+    let mut line_max_y = f32::NEG_INFINITY;
+    let mut line_count = 0usize;
 
     for op in content.operations {
         match op.operator.as_str() {
@@ -383,6 +753,38 @@ fn extract_page_text_items(doc: &Document, page_id: lopdf::ObjectId) -> Result<V
                     obj_f32(&op.operands[5]),
                 ];
                 ctm = mul_mat(m, ctm);
+            }
+            "rg" | "sc" | "scn" if op.operands.len() == 3 => {
+                let r = (obj_f32(&op.operands[0]).clamp(0.0, 1.0) * 255.0).round() as u8;
+                let g = (obj_f32(&op.operands[1]).clamp(0.0, 1.0) * 255.0).round() as u8;
+                let b = (obj_f32(&op.operands[2]).clamp(0.0, 1.0) * 255.0).round() as u8;
+                cur_fill_rgb = Some([r, g, b]);
+            }
+            "re" if op.operands.len() == 4 => {
+                let x = obj_f32(&op.operands[0]);
+                let y = obj_f32(&op.operands[1]);
+                let w = obj_f32(&op.operands[2]);
+                let h = obj_f32(&op.operands[3]);
+                let (x0, y0) = apply_mat(ctm, x, y);
+                let (x1, y1) = apply_mat(ctm, x + w, y + h);
+                pending_rect = Some((x0.min(x1), y0.min(y1), (x1 - x0).abs(), (y1 - y0).abs()));
+            }
+            "f" | "F" | "f*" => {
+                if let (Some((rx, ry, rw, rh)), Some(rgb)) = (pending_rect.take(), cur_fill_rgb) {
+                    if (2.0..=30.0).contains(&rw) && (2.0..=30.0).contains(&rh) {
+                        last_cell_rect = Some((rx, ry, rw, rh, rgb));
+                    }
+                }
+            }
+            "m" | "l" if op.operands.len() >= 2 => {
+                let (wx, wy) = apply_mat(ctm, obj_f32(&op.operands[0]), obj_f32(&op.operands[1]));
+                if wx > 5.0 && wy > 30.0 {
+                    line_min_x = line_min_x.min(wx);
+                    line_max_x = line_max_x.max(wx);
+                    line_min_y = line_min_y.min(wy);
+                    line_max_y = line_max_y.max(wy);
+                    line_count += 1;
+                }
             }
             "BT" => {
                 in_text = true;
@@ -416,11 +818,23 @@ fn extract_page_text_items(doc: &Document, page_id: lopdf::ObjectId) -> Result<V
                         .get(&cur_font)
                         .cloned()
                         .unwrap_or_else(|| cur_font.clone());
+                    let bg = last_cell_rect.and_then(|(rx, ry, rw, rh, rgb)| {
+                        if wx >= rx - 2.0
+                            && wx <= rx + rw + 2.0
+                            && wy >= ry - 2.0
+                            && wy <= ry + rh + 2.0
+                        {
+                            Some(rgb)
+                        } else {
+                            None
+                        }
+                    });
                     items.push(TextItem {
                         x: wx,
                         y: wy,
                         font_name: resolved_font,
                         text,
+                        cell_bg_rgb: bg,
                     });
                 }
             }
@@ -439,7 +853,6 @@ fn extract_page_text_items(doc: &Document, page_id: lopdf::ObjectId) -> Result<V
                         match el {
                             Object::Integer(_) | Object::Real(_) => {
                                 let kern = obj_f32(el);
-                                // Large negative kerning separates distinct ruler labels / columns
                                 if kern < -400.0 && !chunk.is_empty() {
                                     let (wx, wy) = apply_mat(ctm, chunk_start_x, ty);
                                     items.push(TextItem {
@@ -447,6 +860,7 @@ fn extract_page_text_items(doc: &Document, page_id: lopdf::ObjectId) -> Result<V
                                         y: wy,
                                         font_name: resolved_font.clone(),
                                         text: std::mem::take(&mut chunk),
+                                        cell_bg_rgb: None,
                                     });
                                 }
                                 cur_x -= (kern / 1000.0) * cur_font_size * tm_scale_x;
@@ -459,7 +873,8 @@ fn extract_page_text_items(doc: &Document, page_id: lopdf::ObjectId) -> Result<V
                                     if chunk.is_empty() {
                                         chunk_start_x = cur_x;
                                     }
-                                    cur_x += s.chars().count() as f32 * cur_font_size * 0.55 * tm_scale_x;
+                                    cur_x +=
+                                        s.chars().count() as f32 * cur_font_size * 0.55 * tm_scale_x;
                                     chunk.push_str(&s);
                                 }
                             }
@@ -472,6 +887,7 @@ fn extract_page_text_items(doc: &Document, page_id: lopdf::ObjectId) -> Result<V
                             y: wy,
                             font_name: resolved_font,
                             text: chunk,
+                            cell_bg_rgb: None,
                         });
                     }
                 }
@@ -480,7 +896,13 @@ fn extract_page_text_items(doc: &Document, page_id: lopdf::ObjectId) -> Result<V
         }
     }
 
-    Ok(items)
+    let grid_line_bbox = (line_count >= 10 && line_max_x > line_min_x && line_max_y > line_min_y)
+        .then_some((line_min_x, line_max_x, line_min_y, line_max_y));
+
+    Ok(PageExtracted {
+        items,
+        grid_line_bbox,
+    })
 }
 
 fn parse_font_to_unicode(
@@ -493,11 +915,12 @@ fn parse_font_to_unicode(
         Object::Stream(s) => s,
         _ => return None,
     };
-    let bytes = stream.decompressed_content().unwrap_or_else(|_| stream.content.clone());
+    let bytes = stream
+        .decompressed_content()
+        .unwrap_or_else(|_| stream.content.clone());
     let text = String::from_utf8_lossy(&bytes);
     let mut map = HashMap::new();
 
-    // Parse beginbfchar ... endbfchar
     let mut rest = text.as_ref();
     while let Some(pos) = rest.find("beginbfchar") {
         rest = &rest[pos + "beginbfchar".len()..];
@@ -516,7 +939,6 @@ fn parse_font_to_unicode(
         rest = &rest[end + "endbfchar".len()..];
     }
 
-    // Parse beginbfrange ... endbfrange
     let mut rest = text.as_ref();
     while let Some(pos) = rest.find("beginbfrange") {
         rest = &rest[pos + "beginbfrange".len()..];
@@ -593,6 +1015,15 @@ fn obj_f32(obj: &Object) -> f32 {
     }
 }
 
+fn raw_glyph_key(bytes: &[u8]) -> String {
+    let mut s = String::from("\u{E000}");
+    for &b in bytes {
+        use std::fmt::Write;
+        let _ = write!(&mut s, "{b:02X}");
+    }
+    s
+}
+
 fn extract_pdf_string(
     obj: &Object,
     enc: Option<&lopdf::Encoding<'_>>,
@@ -601,7 +1032,6 @@ fn extract_pdf_string(
     match obj {
         Object::String(bytes, _) => {
             if let Some(map) = cmap {
-                // Try 2-byte big-endian CIDs first (Identity-H), then 1-byte
                 if bytes.len() >= 2 && bytes.len() % 2 == 0 {
                     let mut out = String::new();
                     let mut matched_any = false;
@@ -612,7 +1042,7 @@ fn extract_pdf_string(
                             matched_any = true;
                         }
                     }
-                    if matched_any {
+                    if matched_any && !out.contains('\u{FFFD}') {
                         return Some(out);
                     }
                 }
@@ -624,19 +1054,30 @@ fn extract_pdf_string(
                         matched_any = true;
                     }
                 }
-                if matched_any {
+                if matched_any && !out.contains('\u{FFFD}') {
                     return Some(out);
+                }
+                // CMap exists (CIDFont) but mapped to replacement char or missing entry -> preserve raw CID key
+                if !bytes.is_empty() {
+                    return Some(raw_glyph_key(bytes));
                 }
             }
             if let Some(encoding) = enc {
                 if let Ok(decoded) = Document::decode_text(encoding, bytes) {
-                    return Some(decoded);
+                    if !decoded.contains('\u{FFFD}') {
+                        return Some(decoded);
+                    }
                 }
             }
             if let Ok(s) = std::str::from_utf8(bytes) {
-                Some(s.to_string())
+                if !s.contains('\u{FFFD}') {
+                    return Some(s.to_string());
+                }
+            }
+            if !bytes.is_empty() {
+                Some(raw_glyph_key(bytes))
             } else {
-                Some(bytes.iter().map(|&b| b as char).collect())
+                None
             }
         }
         _ => None,

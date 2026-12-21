@@ -353,9 +353,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn embedded_dmc_catalog_has_all_610_threads() {
+    fn embedded_dmc_catalog_has_all_threads() {
         let catalog = ThreadCatalog::global();
-        assert_eq!(catalog.len(), 610);
+        assert_eq!(catalog.len(), 617);
         // Verify Blanc and Ecru exist separately in Cotton and Etoile
         let cotton_blanc = catalog.get(&ThreadId::dmc_line(DmcLine::StrandedCotton, "Blanc"));
         let etoile_blanc = catalog.get(&ThreadId::dmc_line(DmcLine::Etoile, "Blanc"));

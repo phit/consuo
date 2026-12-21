@@ -270,14 +270,14 @@ fn real_sample_psd_imports_cleanly() {
 
 #[test]
 fn real_sample_pattern_keeper_pdf_imports_cleanly() {
-    let pdf_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+    let samples_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
         .parent()
         .unwrap()
         .join("docs")
-        .join("samples")
-        .join("JunimosFourSeasonsPK.pdf");
+        .join("samples");
+    let pdf_path = samples_dir.join("JunimosFourSeasonsPK.pdf");
     if !pdf_path.exists() {
         return;
     }
@@ -298,4 +298,60 @@ fn real_sample_pattern_keeper_pdf_imports_cleanly() {
     assert_eq!(project.height, 140);
     assert!(project.palette.len() >= 50);
     assert!(total_stitches > 10_000);
+}
+
+#[test]
+fn all_sample_pattern_keeper_pdfs_import_cleanly() {
+    let samples_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("docs")
+        .join("samples");
+    if !samples_dir.exists() {
+        return;
+    }
+    let mut pdfs: Vec<_> = std::fs::read_dir(&samples_dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| {
+            p.extension()
+                .and_then(|s| s.to_str())
+                .map(|s| s.eq_ignore_ascii_case("pdf"))
+                .unwrap_or(false)
+        })
+        .collect();
+    pdfs.sort();
+
+    let mut failures = Vec::new();
+    for pdf in &pdfs {
+        let name = pdf.file_name().unwrap().to_string_lossy();
+        match consuo_io::import_pattern_keeper_pdf(pdf) {
+            Ok(project) => {
+                let stitches = project.layers[0]
+                    .cells
+                    .iter()
+                    .filter(|c| !c.is_empty())
+                    .count();
+                println!(
+                    "OK   {name}: {}x{}, {} DMC colors, {} stitches",
+                    project.width,
+                    project.height,
+                    project.palette.len(),
+                    stitches
+                );
+            }
+            Err(err) => {
+                println!("FAIL {name}: {err}");
+                failures.push(format!("{name}: {err}"));
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "Some sample PDFs failed to import:\n{}",
+        failures.join("\n")
+    );
 }
