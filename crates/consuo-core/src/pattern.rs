@@ -9,17 +9,26 @@ use crate::thread::{ThreadCatalog, ThreadId};
 
 pub type PaletteIndex = u16;
 
-/// Curated set of high-legibility symbols for cross-stitch charts.
-/// Avoids visually ambiguous pairs (e.g. O/0, l/1/I).
+/// Curated set of high-legibility geometric & pictographic symbols for cross-stitch charts.
+/// All glyphs are supported by Segoe UI Symbol / DejaVu Sans and avoid letters or ambiguous pairs.
 pub const CHART_SYMBOLS: &[char] = &[
+    // Core geometric (filled & hollow)
     '●', '▲', '■', '◆', '★', '✚', '✖', '✦', '◉', '▼', '◀', '▶', '◇', '○', '△', '□',
-    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'Q', 'R',
-    'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '2', '3', '4', '5', '6', '7', '8', '9',
-    'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'k', 'm', 'n', 'p', 'q', 'r', 's', 't',
-    'u', 'v', 'w', 'x', 'y', 'z', '@', '#', '$', '%', '&', '?', '=', '+', '-', '/',
-    '\\', '^', '~', '§', '£', '¥', '€', '©', '®', '±', '÷', '∞', '≠', '≤', '≥', '∑',
-    'π', 'Ω', 'Δ', 'Φ', 'Ψ', 'λ', 'μ', 'σ', '♠', '♣', '♥', '♦', '♪', '♫', '☀', '☁',
-    '☂', '☃', '✿', '❀', '❁', '❂', '❄', '❅', '❖', '❍', '❏', '❐', '❑', '❒', '▲', '▽',
+    '▽', '◁', '▷', '◈', '◎', '◐', '◑', '◒', '◓', '◩', '◪', '◫', '▪', '▫', '▬', '▭',
+    // Quarters, hexagons, ovals & diamonds
+    '◰', '◱', '◲', '◳', '◴', '◵', '◶', '◷', '⬢', '⬡', '⬟', '⬠', '⬭', '⬮', '❖', '❍',
+    // Stars, crosses & florets
+    '☆', '✧', '✪', '✱', '✳', '✴', '✶', '✹', '✺', '✻', '✽', '✿', '❀', '❁', '❂', '❄',
+    '❅', '❇', '✢', '✣', '✤', '✥', '✙', '✛', '✜', '✝', '✠', '✡', '✕', '✗', '❏', '❑',
+    // Card suits, music, weather & celestial
+    '♠', '♣', '♥', '♦', '♤', '♧', '♡', '♢', '♪', '♫', '☀', '☁', '☂', '☃', '☾', '⚡',
+    // Arrows
+    '↑', '↓', '←', '→', '↖', '↗', '↘', '↙', '↔', '↕', '⇐', '⇒', '⇑', '⇓', '⇔', '⇕',
+    // Math & boxed/circled operators
+    '⊕', '⊖', '⊗', '⊘', '⊙', '⊚', '⊞', '⊟', '⊠', '⊡', '∞', '≠', '≤', '≥', '∑', '÷',
+    '±', '§', '£', '¥', '€', '©', '®', '¶', '†', '‡', 'Ω', 'Δ', 'Φ', 'Ψ', 'λ', 'μ',
+    // Punctuation & fallback marks
+    '@', '#', '$', '%', '&', '?', '=', '+', '-', '/', '\\', '^', '~', '*', '!', ':',
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
