@@ -42,6 +42,7 @@ pub fn export_pdf_bytes(project: &Project, options: &PdfExportOptions) -> Result
     let margin: f32 = 40.0;
 
     let font = load_system_font();
+    let symbol_font = load_symbol_font().or_else(|| font.clone());
     let est = ProjectEstimate::compute(project);
     let composite = project.composite_grid();
     let backstitches = project.visible_backstitches();
@@ -129,38 +130,65 @@ pub fn export_pdf_bytes(project: &Project, options: &PdfExportOptions) -> Result
         y += 14.0;
 
         // Legend header
-        draw_text_if_font(&mut surface, &font, margin + 22.0, y, 8.0, "Sym", PdfRgb::new(90, 90, 100));
-        draw_text_if_font(&mut surface, &font, margin + 52.0, y, 8.0, "Thread", PdfRgb::new(90, 90, 100));
-        draw_text_if_font(&mut surface, &font, margin + 150.0, y, 8.0, "Name", PdfRgb::new(90, 90, 100));
-        draw_text_if_font(&mut surface, &font, margin + 335.0, y, 8.0, "Stitches", PdfRgb::new(90, 90, 100));
-        draw_text_if_font(&mut surface, &font, margin + 395.0, y, 8.0, "Strands", PdfRgb::new(90, 90, 100));
-        draw_text_if_font(&mut surface, &font, margin + 455.0, y, 8.0, "Skeins", PdfRgb::new(90, 90, 100));
-        y += 5.0;
-        stroke_line(&mut surface, margin, y, page_w - margin, y, 0.75, PdfRgb::new(180, 180, 185));
-        y += 12.0;
+        draw_legend_header(&mut surface, &font, margin, page_w, &mut y);
 
+        let mut next_legend_idx = project.palette.len();
         for (idx, entry) in project.palette.iter().enumerate() {
             if y > page_h - margin - 14.0 {
+                next_legend_idx = idx;
                 break;
             }
-            let c_est = est.per_color.get(idx);
-            let st_count = c_est.map_or(0, |c| c.full_stitches);
-            let skeins = c_est.map_or(0, |c| c.skeins_needed);
-
-            fill_rect(&mut surface, margin, y - 9.0, 12.0, 10.0, rgb_pdf(entry.rgb));
-            stroke_rect(&mut surface, margin, y - 9.0, 12.0, 10.0, 0.4, PdfRgb::new(50, 50, 55));
-
-            draw_text_if_font(&mut surface, &font, margin + 24.0, y, 8.5, &entry.symbol.to_string(), PdfRgb::new(20, 20, 24));
-            draw_text_if_font(&mut surface, &font, margin + 52.0, y, 8.5, &format!("{}", entry.thread_id), PdfRgb::new(20, 20, 24));
-            draw_text_if_font(&mut surface, &font, margin + 150.0, y, 8.5, &entry.name, PdfRgb::new(40, 40, 45));
-            draw_text_if_font(&mut surface, &font, margin + 335.0, y, 8.5, &st_count.to_string(), PdfRgb::new(40, 40, 45));
-            draw_text_if_font(&mut surface, &font, margin + 395.0, y, 8.5, &format!("{} / {}", entry.full_strands, entry.backstitch_strands), PdfRgb::new(40, 40, 45));
-            draw_text_if_font(&mut surface, &font, margin + 455.0, y, 8.5, &skeins.to_string(), PdfRgb::new(20, 20, 24));
+            draw_legend_row(
+                &mut surface,
+                &font,
+                &symbol_font,
+                margin,
+                y,
+                entry,
+                est.per_color.get(idx),
+            );
             y += 15.0;
         }
 
         surface.finish();
         page.finish();
+
+        // Continuation legend pages when palette has many colors (e.g., 30-100+ colors)
+        while next_legend_idx < project.palette.len() {
+            let mut page = document.start_page_with(PageSettings::new(page_w, page_h));
+            let mut surface = page.surface();
+            let mut cy = margin + 14.0;
+            draw_text_if_font(
+                &mut surface,
+                &font,
+                margin,
+                cy,
+                12.0,
+                &format!("{} — Color Key (continued)", project.title),
+                PdfRgb::new(25, 25, 30),
+            );
+            cy += 16.0;
+            draw_legend_header(&mut surface, &font, margin, page_w, &mut cy);
+
+            let mut idx = next_legend_idx;
+            while idx < project.palette.len() && cy <= page_h - margin - 14.0 {
+                let entry = &project.palette[idx];
+                draw_legend_row(
+                    &mut surface,
+                    &font,
+                    &symbol_font,
+                    margin,
+                    cy,
+                    entry,
+                    est.per_color.get(idx),
+                );
+                cy += 15.0;
+                idx += 1;
+            }
+            next_legend_idx = idx;
+            surface.finish();
+            page.finish();
+        }
     }
 
     // =========================================================================
@@ -174,8 +202,8 @@ pub fn export_pdf_bytes(project: &Project, options: &PdfExportOptions) -> Result
     let pages_y = project.height.div_ceil(tile_h).max(1);
     let total_chart_pages = pages_x * pages_y;
 
-    let avail_w = page_w - margin * 2.0;
-    let avail_h = page_h - margin * 2.0 - 28.0;
+    let avail_w = page_w - margin * 2.0 - 18.0;
+    let avail_h = page_h - margin * 2.0 - 40.0;
 
     let mut page_num = 0;
     for py in 0..pages_y {
@@ -189,8 +217,8 @@ pub fn export_pdf_bytes(project: &Project, options: &PdfExportOptions) -> Result
             let rows = (end_y - start_y).max(1);
 
             let cell_pt = (avail_w / cols as f32).min(avail_h / rows as f32).min(14.0);
-            let grid_x = margin;
-            let grid_y = margin + 22.0;
+            let grid_x = margin + 18.0;
+            let grid_y = margin + 32.0;
             let grid_w = cols as f32 * cell_pt;
             let grid_h = rows as f32 * cell_pt;
 
@@ -250,19 +278,20 @@ pub fn export_pdf_bytes(project: &Project, options: &PdfExportOptions) -> Result
                         PdfRgb::new(20, 20, 24)
                     };
 
-                    draw_text_if_font(
+                    draw_symbol_if_font(
                         &mut surface,
                         &font,
-                        cx + cell_pt * 0.24,
+                        &symbol_font,
+                        cx + cell_pt * 0.22,
                         cy + cell_pt * 0.78,
-                        (cell_pt * 0.68).clamp(4.0, 10.0),
-                        &entry.symbol.to_string(),
+                        (cell_pt * 0.70).clamp(4.0, 10.5),
+                        entry.symbol,
                         sym_col,
                     );
                 }
             }
 
-            // Grid lines (1x1 minor + 10x10 bold major)
+            // Grid lines (1x1 minor + 10x10 bold major) & 10x10 coordinate rulers
             for dx in 0..=cols {
                 let gx = start_x + dx;
                 let x_pt = grid_x + dx as f32 * cell_pt;
@@ -274,6 +303,17 @@ pub fn export_pdf_bytes(project: &Project, options: &PdfExportOptions) -> Result
                     PdfRgb::new(170, 170, 178)
                 };
                 stroke_line(&mut surface, x_pt, grid_y, x_pt, grid_y + grid_h, sw, col);
+                if gx > 0 && gx % 10 == 0 {
+                    draw_text_if_font(
+                        &mut surface,
+                        &font,
+                        x_pt - 5.0,
+                        grid_y - 4.0,
+                        6.5,
+                        &gx.to_string(),
+                        PdfRgb::new(60, 60, 68),
+                    );
+                }
             }
             for dy in 0..=rows {
                 let gy = start_y + dy;
@@ -286,6 +326,17 @@ pub fn export_pdf_bytes(project: &Project, options: &PdfExportOptions) -> Result
                     PdfRgb::new(170, 170, 178)
                 };
                 stroke_line(&mut surface, grid_x, y_pt, grid_x + grid_w, y_pt, sw, col);
+                if gy > 0 && gy % 10 == 0 {
+                    draw_text_if_font(
+                        &mut surface,
+                        &font,
+                        margin,
+                        y_pt + 2.5,
+                        6.5,
+                        &gy.to_string(),
+                        PdfRgb::new(60, 60, 68),
+                    );
+                }
             }
 
             // Backstitches intersecting this tile
@@ -345,6 +396,108 @@ fn load_system_font() -> Option<Font> {
         }
     }
     None
+}
+
+fn load_symbol_font() -> Option<Font> {
+    let candidates = [
+        r"C:\Windows\Fonts\seguisym.ttf",
+        r"C:\Windows\Fonts\arialuni.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/System/Library/Fonts/Apple Symbols.ttf",
+    ];
+    for path in candidates {
+        if let Ok(bytes) = fs::read(path) {
+            if let Some(font) = Font::new(Arc::new(bytes), 0, vec![]) {
+                return Some(font);
+            }
+        }
+    }
+    None
+}
+
+fn draw_legend_header(
+    surface: &mut krilla::surface::Surface<'_>,
+    font: &Option<Font>,
+    margin: f32,
+    page_w: f32,
+    y: &mut f32,
+) {
+    draw_text_if_font(surface, font, margin + 22.0, *y, 8.0, "Sym", PdfRgb::new(90, 90, 100));
+    draw_text_if_font(surface, font, margin + 52.0, *y, 8.0, "Thread", PdfRgb::new(90, 90, 100));
+    draw_text_if_font(surface, font, margin + 150.0, *y, 8.0, "Name", PdfRgb::new(90, 90, 100));
+    draw_text_if_font(surface, font, margin + 335.0, *y, 8.0, "Stitches", PdfRgb::new(90, 90, 100));
+    draw_text_if_font(surface, font, margin + 395.0, *y, 8.0, "Strands", PdfRgb::new(90, 90, 100));
+    draw_text_if_font(surface, font, margin + 455.0, *y, 8.0, "Skeins", PdfRgb::new(90, 90, 100));
+    *y += 5.0;
+    stroke_line(surface, margin, *y, page_w - margin, *y, 0.75, PdfRgb::new(180, 180, 185));
+    *y += 12.0;
+}
+
+fn draw_legend_row(
+    surface: &mut krilla::surface::Surface<'_>,
+    font: &Option<Font>,
+    symbol_font: &Option<Font>,
+    margin: f32,
+    y: f32,
+    entry: &consuo_core::PaletteEntry,
+    c_est: Option<&consuo_core::ColorEstimate>,
+) {
+    let st_count = c_est.map_or(0, |c| c.full_stitches);
+    let skeins = c_est.map_or(0, |c| c.skeins_needed);
+
+    fill_rect(surface, margin, y - 9.0, 12.0, 10.0, rgb_pdf(entry.rgb));
+    stroke_rect(surface, margin, y - 9.0, 12.0, 10.0, 0.4, PdfRgb::new(50, 50, 55));
+
+    draw_symbol_if_font(
+        surface,
+        font,
+        symbol_font,
+        margin + 24.0,
+        y,
+        9.0,
+        entry.symbol,
+        PdfRgb::new(20, 20, 24),
+    );
+    draw_text_if_font(surface, font, margin + 52.0, y, 8.5, &format!("{}", entry.thread_id), PdfRgb::new(20, 20, 24));
+    draw_text_if_font(surface, font, margin + 150.0, y, 8.5, &entry.name, PdfRgb::new(40, 40, 45));
+    draw_text_if_font(surface, font, margin + 335.0, y, 8.5, &st_count.to_string(), PdfRgb::new(40, 40, 45));
+    draw_text_if_font(surface, font, margin + 395.0, y, 8.5, &format!("{} / {}", entry.full_strands, entry.backstitch_strands), PdfRgb::new(40, 40, 45));
+    draw_text_if_font(surface, font, margin + 455.0, y, 8.5, &skeins.to_string(), PdfRgb::new(20, 20, 24));
+}
+
+fn draw_symbol_if_font(
+    surface: &mut krilla::surface::Surface<'_>,
+    text_font: &Option<Font>,
+    symbol_font: &Option<Font>,
+    x: f32,
+    y: f32,
+    size: f32,
+    symbol: char,
+    color: PdfRgb,
+) {
+    let chosen = if symbol.is_ascii() {
+        text_font.as_ref().or(symbol_font.as_ref())
+    } else {
+        symbol_font.as_ref().or(text_font.as_ref())
+    };
+    if let Some(f) = chosen {
+        let mut buf = [0u8; 4];
+        let s = symbol.encode_utf8(&mut buf);
+        let fill = Fill {
+            paint: color.into(),
+            ..Default::default()
+        };
+        surface.fill_text(
+            Point::from_xy(x, y),
+            fill,
+            f.clone(),
+            size,
+            &[],
+            s,
+            false,
+            None,
+        );
+    }
 }
 
 fn draw_text_if_font(
