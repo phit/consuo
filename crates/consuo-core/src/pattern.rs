@@ -161,6 +161,8 @@ impl FabricSpec {
 pub struct PatternLayer {
     pub id: Uuid,
     pub name: String,
+    #[serde(default)]
+    pub group: Option<String>,
     pub visible: bool,
     pub locked: bool,
     pub opacity: f32,
@@ -173,6 +175,7 @@ impl PatternLayer {
         Self {
             id: Uuid::new_v4(),
             name: name.into(),
+            group: None,
             visible: true,
             locked: false,
             opacity: 1.0,
@@ -437,6 +440,25 @@ impl Project {
             }
         }
         StitchCell::Empty
+    }
+
+    /// Returns a flattened grid of composited cells with their layer opacity (row-major).
+    /// Computed once per edit so 120 FPS canvas rendering does O(1) lookups per cell.
+    pub fn composite_grid_with_opacity(&self) -> Vec<Option<(PaletteIndex, f32)>> {
+        let total = (self.width * self.height) as usize;
+        let mut out = vec![None; total];
+        for layer in &self.layers {
+            if !layer.visible || layer.opacity <= 0.0 {
+                continue;
+            }
+            let op = layer.opacity.clamp(0.0, 1.0);
+            for (dst, &src) in out.iter_mut().zip(layer.cells.iter()) {
+                if let StitchCell::Full(pal) = src {
+                    *dst = Some((pal, op));
+                }
+            }
+        }
+        out
     }
 
     /// Returns a flattened grid of composited cells (row-major).

@@ -51,6 +51,8 @@ fn dmc_html_imports_all_610_threads_and_506_owned_into_sqlite() {
         .unwrap()
         .parent()
         .unwrap()
+        .join("docs")
+        .join("samples")
         .join("DMC.html");
     if !dmc_html.exists() {
         return;
@@ -231,4 +233,69 @@ fn png_import_respects_max_colors_and_dithering() {
     };
     let project = import_rgba_image(&img, &opts, None);
     assert!(project.palette.len() <= 2);
+}
+
+#[test]
+fn real_sample_psd_imports_cleanly() {
+    let psd_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("docs")
+        .join("samples")
+        .join("larissa city box gift.psd");
+    if !psd_path.exists() {
+        return;
+    }
+    let project =
+        consuo_io::import_psd_file(&psd_path, &PsdImportOptions::default(), None).unwrap();
+    println!(
+        "PSD: {}x{}, {} layers, {} DMC colors",
+        project.width,
+        project.height,
+        project.layers.len(),
+        project.palette.len()
+    );
+    for (i, layer) in project.layers.iter().enumerate() {
+        let non_empty = layer.cells.iter().filter(|c| !c.is_empty()).count();
+        println!(
+            "  Layer {}: '{}' visible={} opacity={:.2} stitches={}",
+            i, layer.name, layer.visible, layer.opacity, non_empty
+        );
+    }
+    assert!(project.width > 0 && project.height > 0);
+    assert!(!project.layers.is_empty());
+}
+
+#[test]
+fn real_sample_pattern_keeper_pdf_imports_cleanly() {
+    let pdf_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("docs")
+        .join("samples")
+        .join("JunimosFourSeasonsPK.pdf");
+    if !pdf_path.exists() {
+        return;
+    }
+    let project = consuo_io::import_pattern_keeper_pdf(&pdf_path).unwrap();
+    let total_stitches = project.layers[0]
+        .cells
+        .iter()
+        .filter(|c| !c.is_empty())
+        .count();
+    println!(
+        "PK PDF: {}x{}, {} DMC colors, {} stitches",
+        project.width,
+        project.height,
+        project.palette.len(),
+        total_stitches
+    );
+    assert_eq!(project.width, 140);
+    assert_eq!(project.height, 140);
+    assert!(project.palette.len() >= 50);
+    assert!(total_stitches > 10_000);
 }

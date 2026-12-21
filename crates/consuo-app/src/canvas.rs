@@ -378,10 +378,17 @@ fn paint_pattern(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window, c
 
     let is_stitch_mode = st.mode == AppMode::Stitch;
 
-    // 2. Visible stitch cells (respecting layer opacity)
+    // 2. Visible stitch cells (O(1) lookup from cached flat composite grid)
+    let w_usize = project.width as usize;
     for y in min_y..max_y {
+        let row_off = y as usize * w_usize;
         for x in min_x..max_x {
-            let Some((pal_idx, layer_opacity)) = project.composite_cell_with_opacity(x, y) else {
+            let Some((pal_idx, layer_opacity)) = st
+                .cached_composite
+                .get(row_off + x as usize)
+                .copied()
+                .flatten()
+            else {
                 continue;
             };
             let Some(entry) = project.palette.get(pal_idx as usize) else {
@@ -725,9 +732,11 @@ fn paint_minimap(app: &ConsuoApp, bounds: Bounds<Pixels>, window: &mut Window) {
 
     let mut y = 0;
     while y < ph {
+        let row_off = y as usize * pw as usize;
         let mut x = 0;
         while x < pw {
-            if let Some((pal, _)) = project.composite_cell_with_opacity(x, y) {
+            if let Some((pal, _)) = st.cached_composite.get(row_off + x as usize).copied().flatten()
+            {
                 if let Some(entry) = project.palette.get(pal as usize) {
                     window.paint_quad(fill(
                         Bounds::new(

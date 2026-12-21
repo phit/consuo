@@ -58,10 +58,11 @@ pub fn import_psd_bytes(
 
     if let Some(children) = &psd.children {
         let mut flat_layers = Vec::new();
-        collect_leaf_layers(children, "", true, 1.0, &mut flat_layers);
+        collect_leaf_layers(children, None, true, 1.0, &mut flat_layers);
 
-        for (name, visible, opacity, left, top, pixels) in flat_layers {
+        for (group, name, visible, opacity, left, top, pixels) in flat_layers {
             let mut layer = PatternLayer::new(name, doc_w, doc_h);
+            layer.group = group;
             layer.visible = visible;
             layer.opacity = opacity;
             map_pixel_data_to_layer(
@@ -108,10 +109,10 @@ pub fn import_psd_bytes(
 
 fn collect_leaf_layers<'a>(
     layers: &'a [Layer],
-    prefix: &str,
+    current_group: Option<&str>,
     parent_visible: bool,
     parent_opacity: f32,
-    out: &mut Vec<(String, bool, f32, i32, i32, &'a PixelData)>,
+    out: &mut Vec<(Option<String>, String, bool, f32, i32, i32, &'a PixelData)>,
 ) {
     for (idx, layer) in layers.iter().enumerate() {
         let raw_name = layer
@@ -120,11 +121,6 @@ fn collect_leaf_layers<'a>(
             .clone()
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| format!("Layer {}", idx + 1));
-        let full_name = if prefix.is_empty() {
-            raw_name
-        } else {
-            format!("{prefix} / {raw_name}")
-        };
         let visible = parent_visible && !layer.hidden.unwrap_or(false);
         let op = layer
             .opacity
@@ -141,11 +137,29 @@ fn collect_leaf_layers<'a>(
         let effective_opacity = parent_opacity * op;
 
         if let Some(children) = &layer.children {
-            collect_leaf_layers(children, &full_name, visible, effective_opacity, out);
+            let next_group = match current_group {
+                Some(g) => format!("{g} / {raw_name}"),
+                None => raw_name,
+            };
+            collect_leaf_layers(
+                children,
+                Some(&next_group),
+                visible,
+                effective_opacity,
+                out,
+            );
         } else if let Some(pixels) = layer.canvas.as_ref().or(layer.image_data.as_ref()) {
             let left = layer.left.unwrap_or(0.0).round() as i32;
             let top = layer.top.unwrap_or(0.0).round() as i32;
-            out.push((full_name, visible, effective_opacity, left, top, pixels));
+            out.push((
+                current_group.map(|s| s.to_string()),
+                raw_name,
+                visible,
+                effective_opacity,
+                left,
+                top,
+                pixels,
+            ));
         }
     }
 }

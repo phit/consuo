@@ -1,6 +1,6 @@
 use consuo_core::{
-    ColorMatcher, DmcLine, MatchFilter, ProjectEstimate, ShoppingList, StockStatus, SymmetryMode,
-    ThreadCatalog, parse_hex_rgb,
+    ColorMatcher, DmcLine, MatchFilter, ShoppingList, StockStatus, SymmetryMode, ThreadCatalog,
+    parse_hex_rgb,
 };
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -22,7 +22,7 @@ use crate::theme::{
 
 pub fn render_top_bar(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {
     let st = &app.state;
-    let est = ProjectEstimate::compute(&st.project);
+    let est = &st.cached_estimate;
     let owned_count = st.stash.owned_count();
 
     div()
@@ -242,7 +242,7 @@ pub fn render_top_menu_dropdown(
                     false,
                     cx.listener(|this, _, _, cx| {
                         this.state.open_menu = None;
-                        this.state.open_project_dialog();
+                        this.open_project_async(cx);
                         cx.notify();
                     }),
                 ))
@@ -251,9 +251,9 @@ pub fn render_top_menu_dropdown(
                     Icon::ArrowDownTray,
                     "Save Project (.consuo.svg)",
                     false,
-                    cx.listener(|this, _, _, cx| {
+                    cx.listener(|this, _, window, cx| {
                         this.state.open_menu = None;
-                        this.state.save_project_dialog();
+                        this.save_project_async(false, window, cx);
                         cx.notify();
                     }),
                 ));
@@ -292,7 +292,7 @@ pub fn render_top_menu_dropdown(
                     false,
                     cx.listener(|this, _, _, cx| {
                         this.state.open_menu = None;
-                        this.state.import_png_dialog();
+                        this.import_png_async(cx);
                         cx.notify();
                     }),
                 ))
@@ -303,7 +303,7 @@ pub fn render_top_menu_dropdown(
                     false,
                     cx.listener(|this, _, _, cx| {
                         this.state.open_menu = None;
-                        this.state.import_psd_dialog();
+                        this.import_psd_async(cx);
                         cx.notify();
                     }),
                 ))
@@ -314,7 +314,18 @@ pub fn render_top_menu_dropdown(
                     false,
                     cx.listener(|this, _, _, cx| {
                         this.state.open_menu = None;
-                        this.state.import_oxs_dialog();
+                        this.import_oxs_async(cx);
+                        cx.notify();
+                    }),
+                ))
+                .child(dropdown_item(
+                    "menu-imp-pk-pdf",
+                    Icon::ArrowUpTray,
+                    "Import Pattern Keeper PDF...",
+                    false,
+                    cx.listener(|this, _, _, cx| {
+                        this.state.open_menu = None;
+                        this.import_pk_pdf_async(cx);
                         cx.notify();
                     }),
                 ))
@@ -326,7 +337,7 @@ pub fn render_top_menu_dropdown(
                     false,
                     cx.listener(|this, _, _, cx| {
                         this.state.open_menu = None;
-                        this.state.export_pdf_dialog(true);
+                        this.export_pdf_async(true, cx);
                         cx.notify();
                     }),
                 ))
@@ -337,7 +348,7 @@ pub fn render_top_menu_dropdown(
                     false,
                     cx.listener(|this, _, _, cx| {
                         this.state.open_menu = None;
-                        this.state.export_pdf_dialog(false);
+                        this.export_pdf_async(false, cx);
                         cx.notify();
                     }),
                 ))
@@ -348,7 +359,7 @@ pub fn render_top_menu_dropdown(
                     false,
                     cx.listener(|this, _, _, cx| {
                         this.state.open_menu = None;
-                        this.state.export_oxs_dialog();
+                        this.export_oxs_async(cx);
                         cx.notify();
                     }),
                 ));
@@ -801,7 +812,9 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
                         Icon::ArrowUturnLeft,
                         "Undo",
                         cx.listener(|this, _, _, cx| {
-                            this.state.history.undo(&mut this.state.project);
+                            if this.state.history.undo(&mut this.state.project) {
+                                this.state.invalidate_render_cache();
+                            }
                             cx.notify();
                         }),
                     ))
@@ -810,7 +823,9 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
                         Icon::ArrowUturnRight,
                         "Redo",
                         cx.listener(|this, _, _, cx| {
-                            this.state.history.redo(&mut this.state.project);
+                            if this.state.history.redo(&mut this.state.project) {
+                                this.state.invalidate_render_cache();
+                            }
                             cx.notify();
                         }),
                     )),
@@ -822,7 +837,7 @@ pub fn render_left_tool_rail(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> im
 
 pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl IntoElement {
     let st = &app.state;
-    let est = ProjectEstimate::compute(&st.project);
+    let est = &st.cached_estimate;
     let hex_focused = st.active_text_field == Some(TextFieldTarget::HexLookup);
 
     // Live DMC / Hex lookup
@@ -942,7 +957,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         );
     }
 
-    // Layers section: Ctrl/Shift+click to multi-select, right-click for context menu
+    // Layers section: collapsible Photoshop-style layer groups + Ctrl/Shift+click multi-select + right-click menu
     let active_layer_idx = st.project.active_layer;
     let active_layer_opacity = st
         .project
@@ -958,13 +973,106 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
         .flex()
         .flex_col()
         .gap_1();
+
+    // Walk layers top-to-bottom, grouping consecutive layers sharing the same `group` folder
+    let mut emitted_groups: std::collections::HashSet<String> = std::collections::HashSet::new();
     for (idx, layer) in st.project.layers.iter().enumerate().rev() {
+        if let Some(group_name) = &layer.group {
+            let is_collapsed = st.collapsed_groups.contains(group_name);
+            if emitted_groups.insert(group_name.clone()) {
+                let group_count = st
+                    .project
+                    .layers
+                    .iter()
+                    .filter(|l| l.group.as_deref() == Some(group_name.as_str()))
+                    .count();
+                let group_any_vis = st
+                    .project
+                    .layers
+                    .iter()
+                    .any(|l| l.group.as_deref() == Some(group_name.as_str()) && l.visible);
+                let g_toggle = group_name.clone();
+                let g_vis = group_name.clone();
+                layers_box = layers_box.child(
+                    div()
+                        .id(SharedString::from(format!("layer-grp-{idx}")))
+                        .px_2()
+                        .py_1()
+                        .rounded_sm()
+                        .flex_shrink_0()
+                        .bg(bg_app())
+                        .border_1()
+                        .border_color(border_subtle())
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .cursor_pointer()
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            if !this.state.collapsed_groups.remove(&g_toggle) {
+                                this.state.collapsed_groups.insert(g_toggle.clone());
+                            }
+                            cx.notify();
+                        }))
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_1()
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .text_color(text_muted())
+                                        .child(if is_collapsed { "▸" } else { "▾" }),
+                                )
+                                .child(render_icon(Icon::FolderOpen, 13.0, accent()))
+                                .child(
+                                    div()
+                                        .text_xs()
+                                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                                        .text_color(text_primary())
+                                        .child(format!("{group_name} ({group_count})")),
+                                ),
+                        )
+                        .child(
+                            div()
+                                .id(SharedString::from(format!("layer-grp-vis-{idx}")))
+                                .p_1()
+                                .rounded_sm()
+                                .hover(|s| s.bg(bg_hover()))
+                                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.state.toggle_group_visibility(&g_vis);
+                                    cx.notify();
+                                }))
+                                .child(render_icon(
+                                    if group_any_vis {
+                                        Icon::Eye
+                                    } else {
+                                        Icon::EyeSlash
+                                    },
+                                    13.0,
+                                    if group_any_vis {
+                                        status_owned()
+                                    } else {
+                                        text_muted()
+                                    },
+                                )),
+                        ),
+                );
+            }
+            if is_collapsed {
+                continue;
+            }
+        }
+
         let is_active = active_layer_idx == idx;
         let is_selected = st.selected_layers.contains(&idx);
         let op_pct = (layer.opacity * 100.0).round() as u32;
+        let indented = layer.group.is_some();
         layers_box = layers_box.child(
             div()
                 .id(SharedString::from(format!("layer-row-{idx}")))
+                .when(indented, |el| el.ml_3())
                 .px_2()
                 .py_1()
                 .rounded_sm()
@@ -1064,6 +1172,8 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                                     if let Some(l) = this.state.project.layers.get_mut(idx) {
                                         l.visible = !l.visible;
                                     }
+                                    this.state.dirty = true;
+                                    this.state.invalidate_render_cache();
                                     cx.notify();
                                 }))
                                 .child(render_icon(
@@ -1428,7 +1538,7 @@ pub fn render_right_dock(app: &ConsuoApp, cx: &mut Context<ConsuoApp>) -> impl I
                             cx.notify();
                         })))
                         .child(icon_label_btn("btn-add-ref", Icon::Photo, "Ref", cx.listener(|this, _, _, cx| {
-                            this.state.load_reference_image_dialog();
+                            this.load_reference_image_async(cx);
                             cx.notify();
                         }))),
                 ),
@@ -1667,6 +1777,8 @@ pub fn render_layer_context_menu(
             cx.listener(move |this, _, _, cx| {
                 this.state.project.move_layer_up(target_idx);
                 this.state.sync_selected_layers_to_active();
+                this.state.dirty = true;
+                this.state.invalidate_render_cache();
                 this.state.layer_context_menu = None;
                 cx.notify();
             }),
@@ -1681,6 +1793,8 @@ pub fn render_layer_context_menu(
             cx.listener(move |this, _, _, cx| {
                 this.state.project.move_layer_down(target_idx);
                 this.state.sync_selected_layers_to_active();
+                this.state.dirty = true;
+                this.state.invalidate_render_cache();
                 this.state.layer_context_menu = None;
                 cx.notify();
             }),
@@ -1694,6 +1808,8 @@ pub fn render_layer_context_menu(
         cx.listener(move |this, _, _, cx| {
             this.state.project.duplicate_layer(target_idx);
             this.state.sync_selected_layers_to_active();
+            this.state.dirty = true;
+            this.state.invalidate_render_cache();
             this.state.layer_context_menu = None;
             cx.notify();
         }),
@@ -1722,6 +1838,8 @@ pub fn render_layer_context_menu(
                 cx.listener(move |this, _, _, cx| {
                     this.state.project.delete_layer(target_idx);
                     this.state.sync_selected_layers_to_active();
+                    this.state.dirty = true;
+                    this.state.invalidate_render_cache();
                     this.state.layer_context_menu = None;
                     cx.notify();
                 }),
@@ -1838,12 +1956,7 @@ pub fn render_close_prompt_modal(
                                 .text_color(rgb(0xffffff))
                                 .cursor_pointer()
                                 .on_click(cx.listener(|this, _, window, cx| {
-                                    this.state.save_project_dialog();
-                                    if !this.state.dirty {
-                                        this.state.show_close_prompt = false;
-                                        window.remove_window();
-                                    }
-                                    cx.notify();
+                                    this.save_project_async(true, window, cx);
                                 }))
                                 .child("Save"),
                         ),

@@ -5,13 +5,13 @@ use std::time::Instant;
 
 use consuo_core::{
     Backstitch, CellDelta, CommandHistory, DmcLine, EditCommand, FabricSpec, HalfGridPoint,
-    PaletteIndex, ParkCorner, ParkedThread, Project, Stash, StitchCell, SymmetryMode, ThreadId,
-    bresenham_line, decode_base64,
+    PaletteIndex, ParkCorner, ParkedThread, Project, ProjectEstimate, Stash, StitchCell,
+    SymmetryMode, ThreadId, bresenham_line, decode_base64,
 };
 use consuo_io::{
     ImageImportOptions, PdfExportOptions, PsdImportOptions, StashStore, export_oxs, export_pdf,
-    import_image_file, import_oxs, import_psd_file, load_project, load_reference_image,
-    save_project,
+    import_image_file, import_oxs, import_pattern_keeper_pdf, import_psd_file, load_project,
+    load_reference_image, save_project,
 };
 use gpui::RenderImage;
 
@@ -122,6 +122,11 @@ pub struct ConsuoState {
     // Cached GPU texture for the background/tracing reference image
     pub ref_render_image: Option<Arc<RenderImage>>,
     pub ref_image_aspect: f32,
+
+    // Cached flat composite & floss estimate (rebuilt only on pattern edits for locked 120 FPS)
+    pub cached_composite: Vec<Option<(PaletteIndex, f32)>>,
+    pub cached_estimate: ProjectEstimate,
+    pub collapsed_groups: BTreeSet<String>,
 
     // Design tools & view
     pub tool: DesignTool,
@@ -243,6 +248,9 @@ impl ConsuoState {
             .ok()
             .filter(|p| p.exists());
 
+        let cached_composite = project.composite_grid_with_opacity();
+        let cached_estimate = ProjectEstimate::compute(&project);
+
         Self {
             mode: AppMode::Design,
             project,
@@ -252,6 +260,9 @@ impl ConsuoState {
             stash_store,
             ref_render_image: None,
             ref_image_aspect: 1.0,
+            cached_composite,
+            cached_estimate,
+            collapsed_groups: BTreeSet::new(),
             tool: DesignTool::Pencil,
             stitch_tool: StitchTool::MarkStitch,
             render_mode: CanvasRenderMode::PixelArt,
@@ -313,6 +324,46 @@ impl ConsuoState {
             dragging_hue: false,
             status_message,
         }
+    }
+
+    pub fn invalidate_render_cache(&mut self) {
+        self.cached_composite = self.project.composite_grid_with_opacity();
+        self.cached_estimate = ProjectEstimate::compute(&self.project);
+    }
+
+    pub fn collapse_hidden_groups(&mut self) {
+        self.collapsed_groups.clear();
+        let mut group_any_visible: std::collections::HashMap<String, bool> =
+            std::collections::HashMap::new();
+        for layer in &self.project.layers {
+            if let Some(g) = &layer.group {
+                let entry = group_any_visible.entry(g.clone()).or_insert(false);
+                if layer.visible {
+                    *entry = true;
+                }
+            }
+        }
+        for (g, any_vis) in group_any_visible {
+            if !any_vis {
+                self.collapsed_groups.insert(g);
+            }
+        }
+    }
+
+    pub fn toggle_group_visibility(&mut self, group_name: &str) {
+        let any_visible = self
+            .project
+            .layers
+            .iter()
+            .any(|l| l.group.as_deref() == Some(group_name) && l.visible);
+        let next = !any_visible;
+        for layer in &mut self.project.layers {
+            if layer.group.as_deref() == Some(group_name) {
+                layer.visible = next;
+            }
+        }
+        self.dirty = true;
+        self.invalidate_render_cache();
     }
 
     pub fn begin_stroke(&mut self) -> u64 {
@@ -393,6 +444,7 @@ impl ConsuoState {
                         },
                     );
                     self.dirty = true;
+                    self.invalidate_render_cache();
                 }
             }
             DesignTool::Fill => {
@@ -424,6 +476,7 @@ impl ConsuoState {
                         },
                     );
                     self.dirty = true;
+                    self.invalidate_render_cache();
                 }
             }
             DesignTool::Eyedropper => {
@@ -460,6 +513,7 @@ impl ConsuoState {
             },
         );
         self.dirty = true;
+        self.invalidate_render_cache();
     }
 
     pub fn adjust_stash(&mut self, id: &ThreadId, delta: i32) {
@@ -488,6 +542,7 @@ impl ConsuoState {
                 self.status_message = format!("Removed {label} from project palette");
             }
             self.dirty = true;
+            self.invalidate_render_cache();
         }
     }
 
@@ -498,6 +553,7 @@ impl ConsuoState {
             self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
             self.status_message = format!("Removed {removed} unused palette color(s)");
             self.dirty = true;
+            self.invalidate_render_cache();
         } else {
             self.status_message = "No unused colors in palette".to_string();
         }
@@ -509,6 +565,7 @@ impl ConsuoState {
             self.active_palette_idx = Some(idx);
             self.status_message = format!("Added {new_thread_id} to project palette");
             self.dirty = true;
+            self.invalidate_render_cache();
             return;
         };
         let old_label = self
@@ -525,6 +582,7 @@ impl ConsuoState {
             self.active_palette_idx = Some(new_idx);
             self.status_message = format!("Replaced {old_label} with {new_thread_id}");
             self.dirty = true;
+            self.invalidate_render_cache();
         }
     }
 
@@ -532,6 +590,7 @@ impl ConsuoState {
         self.project.resize_canvas(new_w, new_h);
         self.history.clear();
         self.dirty = true;
+        self.invalidate_render_cache();
         self.status_message = format!(
             "Canvas resized to {}×{}",
             self.project.width, self.project.height
@@ -542,6 +601,7 @@ impl ConsuoState {
         self.project.fabric.count = count;
         self.project.fabric.over_threads = over_threads;
         self.dirty = true;
+        self.invalidate_render_cache();
         self.status_message = format!("Fabric set to {count}ct (over {over_threads})");
     }
 
@@ -606,6 +666,7 @@ impl ConsuoState {
             self.project.active_layer = merged_idx;
             self.sync_selected_layers_to_active();
             self.dirty = true;
+            self.invalidate_render_cache();
             self.status_message = format!("Merged {count} selected layers");
         }
     }
@@ -623,8 +684,10 @@ impl ConsuoState {
         self.active_palette_idx = Some(0);
         self.use_default_aida = true;
         self.dirty = false;
+        self.collapsed_groups.clear();
         StashStore::clear_autosave();
         self.sync_selected_layers_to_active();
+        self.invalidate_render_cache();
         self.pan_x = 32.0;
         self.pan_y = 32.0;
         self.zoom = 16.0;
@@ -737,22 +800,17 @@ impl ConsuoState {
         self.ref_render_image = Some(Arc::new(RenderImage::new(vec![frame])));
     }
 
-    pub fn load_reference_image_dialog(&mut self) {
-        let picked = rfd::FileDialog::new()
-            .add_filter("Reference Image", &["png", "jpg", "jpeg", "webp", "bmp"])
-            .pick_file();
-        if let Some(path) = picked {
-            match load_reference_image(&path) {
-                Ok(ref_img) => {
-                    let name = ref_img.name.clone();
-                    self.project.reference_image = Some(ref_img);
-                    self.ref_panel_open = true;
-                    self.rebuild_reference_render_image();
-                    self.dirty = true;
-                    self.status_message = format!("Loaded reference image: {name}");
-                }
-                Err(err) => self.status_message = format!("Reference image failed: {err}"),
+    pub fn load_reference_image_from_path(&mut self, path: &std::path::Path) {
+        match load_reference_image(path) {
+            Ok(ref_img) => {
+                let name = ref_img.name.clone();
+                self.project.reference_image = Some(ref_img);
+                self.ref_panel_open = true;
+                self.rebuild_reference_render_image();
+                self.dirty = true;
+                self.status_message = format!("Loaded reference image: {name}");
             }
+            Err(err) => self.status_message = format!("Reference image failed: {err}"),
         }
     }
 
@@ -773,10 +831,12 @@ impl ConsuoState {
                 self.history.clear();
                 self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
                 self.sync_selected_layers_to_active();
+                self.collapse_hidden_groups();
                 self.moving_ref_image = false;
                 self.dirty = false;
                 StashStore::clear_autosave();
                 self.rebuild_reference_render_image();
+                self.invalidate_render_cache();
                 self.record_recent(&path);
                 self.status_message = format!("Opened {}", path.display());
             }
@@ -784,87 +844,60 @@ impl ConsuoState {
         }
     }
 
-    pub fn open_project_dialog(&mut self) {
-        let picked = rfd::FileDialog::new()
-            .add_filter("Consuo Project (SVG / JSON)", &["svg", "consuo"])
-            .pick_file();
-        if let Some(path) = picked {
-            self.open_project_path(path);
-        }
-    }
-
-    pub fn save_project_dialog(&mut self) {
-        let target = self.project_path.clone().or_else(|| {
-            rfd::FileDialog::new()
-                .set_file_name(format!("{}.consuo.svg", self.project.title.replace(' ', "_")))
-                .add_filter("Consuo Hybrid SVG", &["svg"])
-                .save_file()
-        });
-        if let Some(path) = target {
-            match save_project(&self.project, &path) {
-                Ok(()) => {
-                    self.project_path = Some(path.clone());
-                    self.dirty = false;
-                    StashStore::clear_autosave();
-                    self.record_recent(&path);
-                    self.status_message = format!("Saved {}", path.display());
-                }
-                Err(err) => self.status_message = format!("Save failed: {err}"),
+    pub fn save_project_to_path(&mut self, path: PathBuf) {
+        match save_project(&self.project, &path) {
+            Ok(()) => {
+                self.project_path = Some(path.clone());
+                self.dirty = false;
+                StashStore::clear_autosave();
+                self.record_recent(&path);
+                self.status_message = format!("Saved {}", path.display());
             }
+            Err(err) => self.status_message = format!("Save failed: {err}"),
         }
     }
 
-    pub fn import_png_dialog(&mut self) {
-        let picked = rfd::FileDialog::new()
-            .add_filter("Pixel Art / Image", &["png", "bmp", "webp", "jpg", "jpeg"])
-            .pick_file();
-        if let Some(path) = picked {
-            let (orig_w, orig_h) = image::image_dimensions(&path).unwrap_or((64, 64));
-            let resize_enabled = orig_w > 150 || orig_h > 150;
-            let (tw, th) = if resize_enabled {
-                let scale = 100.0 / orig_w.max(orig_h) as f32;
-                (
-                    ((orig_w as f32 * scale).round() as u32).max(4),
-                    ((orig_h as f32 * scale).round() as u32).max(4),
-                )
-            } else {
-                (orig_w, orig_h)
-            };
-            self.pending_import = Some(PendingImport {
-                path,
-                is_psd: false,
-                orig_width: orig_w,
-                orig_height: orig_h,
-                resize_enabled,
-                target_width: tw,
-                target_height: th,
-                max_colors: None,
-                dither: false,
-                cotton_only: true,
-                owned_only: false,
-            });
-        }
+    pub fn prepare_png_import(&mut self, path: PathBuf) {
+        let (orig_w, orig_h) = image::image_dimensions(&path).unwrap_or((64, 64));
+        let resize_enabled = orig_w > 150 || orig_h > 150;
+        let (tw, th) = if resize_enabled {
+            let scale = 100.0 / orig_w.max(orig_h) as f32;
+            (
+                ((orig_w as f32 * scale).round() as u32).max(4),
+                ((orig_h as f32 * scale).round() as u32).max(4),
+            )
+        } else {
+            (orig_w, orig_h)
+        };
+        self.pending_import = Some(PendingImport {
+            path,
+            is_psd: false,
+            orig_width: orig_w,
+            orig_height: orig_h,
+            resize_enabled,
+            target_width: tw,
+            target_height: th,
+            max_colors: None,
+            dither: false,
+            cotton_only: true,
+            owned_only: false,
+        });
     }
 
-    pub fn import_psd_dialog(&mut self) {
-        let picked = rfd::FileDialog::new()
-            .add_filter("Adobe Photoshop", &["psd"])
-            .pick_file();
-        if let Some(path) = picked {
-            self.pending_import = Some(PendingImport {
-                path,
-                is_psd: true,
-                orig_width: 0,
-                orig_height: 0,
-                resize_enabled: false,
-                target_width: 0,
-                target_height: 0,
-                max_colors: None,
-                dither: false,
-                cotton_only: true,
-                owned_only: false,
-            });
-        }
+    pub fn prepare_psd_import(&mut self, path: PathBuf) {
+        self.pending_import = Some(PendingImport {
+            path,
+            is_psd: true,
+            orig_width: 0,
+            orig_height: 0,
+            resize_enabled: false,
+            target_width: 0,
+            target_height: 0,
+            max_colors: None,
+            dither: false,
+            cotton_only: true,
+            owned_only: false,
+        });
     }
 
     pub fn execute_pending_import(&mut self) {
@@ -898,7 +931,9 @@ impl ConsuoState {
                     self.moving_ref_image = false;
                     self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
                     self.sync_selected_layers_to_active();
+                    self.collapse_hidden_groups();
                     self.dirty = true;
+                    self.invalidate_render_cache();
                     self.pan_x = 24.0;
                     self.pan_y = 24.0;
                     self.status_message = format!(
@@ -930,7 +965,9 @@ impl ConsuoState {
                     self.moving_ref_image = false;
                     self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
                     self.sync_selected_layers_to_active();
+                    self.collapsed_groups.clear();
                     self.dirty = true;
+                    self.invalidate_render_cache();
                     self.pan_x = 24.0;
                     self.pan_y = 24.0;
                     self.status_message =
@@ -941,34 +978,54 @@ impl ConsuoState {
         }
     }
 
-    pub fn import_oxs_dialog(&mut self) {
-        let picked = rfd::FileDialog::new()
-            .add_filter("Open Cross Stitch", &["oxs"])
-            .pick_file();
-        if let Some(path) = picked {
-            match import_oxs(&path) {
-                Ok(project) => {
-                    self.project = project;
-                    self.project_path = None;
-                    self.history.clear();
-                    self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
-                    self.status_message = format!("Imported OXS from {}", path.display());
-                }
-                Err(err) => self.status_message = format!("OXS import failed: {err}"),
+    pub fn import_oxs_from_path(&mut self, path: &std::path::Path) {
+        match import_oxs(path) {
+            Ok(project) => {
+                self.project = project;
+                self.project_path = None;
+                self.history.clear();
+                self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                self.sync_selected_layers_to_active();
+                self.collapsed_groups.clear();
+                self.dirty = true;
+                self.invalidate_render_cache();
+                self.status_message = format!("Imported OXS from {}", path.display());
             }
+            Err(err) => self.status_message = format!("OXS import failed: {err}"),
         }
     }
 
-    pub fn export_oxs_dialog(&mut self) {
-        let target = rfd::FileDialog::new()
-            .set_file_name(format!("{}.oxs", self.project.title.replace(' ', "_")))
-            .add_filter("Open Cross Stitch", &["oxs"])
-            .save_file();
-        if let Some(path) = target {
-            match export_oxs(&self.project, &path) {
-                Ok(()) => self.status_message = format!("Exported OXS to {}", path.display()),
-                Err(err) => self.status_message = format!("OXS export failed: {err}"),
+    pub fn import_pk_pdf_from_path(&mut self, path: &std::path::Path) {
+        match import_pattern_keeper_pdf(path) {
+            Ok(project) => {
+                let w = project.width;
+                let h = project.height;
+                let colors = project.palette.len();
+                self.project = project;
+                self.project_path = None;
+                self.history.clear();
+                self.ref_render_image = None;
+                self.moving_ref_image = false;
+                self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
+                self.sync_selected_layers_to_active();
+                self.collapsed_groups.clear();
+                self.dirty = true;
+                self.invalidate_render_cache();
+                self.pan_x = 24.0;
+                self.pan_y = 24.0;
+                let stitches = self.cached_estimate.total_full_stitches;
+                self.status_message = format!(
+                    "Imported {w}×{h} Pattern Keeper PDF ({colors} DMC colors, {stitches} stitches)"
+                );
             }
+            Err(err) => self.status_message = format!("Pattern Keeper PDF import failed: {err}"),
+        }
+    }
+
+    pub fn export_oxs_to_path(&mut self, path: &std::path::Path) {
+        match export_oxs(&self.project, path) {
+            Ok(()) => self.status_message = format!("Exported OXS to {}", path.display()),
+            Err(err) => self.status_message = format!("OXS export failed: {err}"),
         }
     }
 
@@ -992,7 +1049,9 @@ impl ConsuoState {
                     self.history.clear();
                     self.active_palette_idx = (!self.project.palette.is_empty()).then_some(0);
                     self.sync_selected_layers_to_active();
+                    self.collapse_hidden_groups();
                     self.rebuild_reference_render_image();
+                    self.invalidate_render_cache();
                     self.dirty = true;
                     self.status_message = "Recovered unsaved work from autosave".to_string();
                 }
@@ -1023,24 +1082,14 @@ impl ConsuoState {
         }
     }
 
-    pub fn export_pdf_dialog(&mut self, color_blocks: bool) {
-        let suffix = if color_blocks { "color" } else { "bw" };
-        let target = rfd::FileDialog::new()
-            .set_file_name(format!(
-                "{}_{suffix}.pdf",
-                self.project.title.replace(' ', "_")
-            ))
-            .add_filter("Printable PDF Chart", &["pdf"])
-            .save_file();
-        if let Some(path) = target {
-            let opts = PdfExportOptions {
-                color_blocks,
-                ..Default::default()
-            };
-            match export_pdf(&self.project, &path, &opts) {
-                Ok(()) => self.status_message = format!("Exported PDF chart to {}", path.display()),
-                Err(err) => self.status_message = format!("PDF export failed: {err}"),
-            }
+    pub fn export_pdf_to_path(&mut self, path: &std::path::Path, color_blocks: bool) {
+        let opts = PdfExportOptions {
+            color_blocks,
+            ..Default::default()
+        };
+        match export_pdf(&self.project, path, &opts) {
+            Ok(()) => self.status_message = format!("Exported PDF chart to {}", path.display()),
+            Err(err) => self.status_message = format!("PDF export failed: {err}"),
         }
     }
 }

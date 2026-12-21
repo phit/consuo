@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod canvas;
 mod color_picker;
 mod icons;
@@ -9,8 +11,8 @@ use consuo_core::HalfGridPoint;
 use gpui::{
     App, AppContext, Application, Bounds, Context, FocusHandle, Focusable, InteractiveElement,
     IntoElement, KeyDownEvent, KeyUpEvent, MouseButton, MouseMoveEvent, MouseUpEvent,
-    ParentElement, Pixels, Point, Render, Styled, Window, WindowBounds, WindowOptions, div, px,
-    size,
+    ParentElement, PathPromptOptions, Pixels, Point, Render, SharedString, Styled, Window,
+    WindowBounds, WindowOptions, div, px, size,
 };
 
 use crate::canvas::render_stitch_canvas;
@@ -76,6 +78,151 @@ impl ConsuoApp {
         }
     }
 
+    pub fn spawn_open_dialog<Apply>(
+        cx: &mut Context<Self>,
+        prompt: &'static str,
+        apply: Apply,
+    ) where
+        Apply: FnOnce(&mut Self, std::path::PathBuf, &mut Context<Self>) + 'static,
+    {
+        let receiver = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some(SharedString::from(prompt)),
+        });
+        cx.spawn(async move |weak, cx| {
+            if let Ok(Ok(Some(paths))) = receiver.await {
+                if let Some(path) = paths.into_iter().next() {
+                    let _ = weak.update(cx, |this, cx| {
+                        apply(this, path, cx);
+                        cx.notify();
+                    });
+                }
+            }
+        })
+        .detach();
+    }
+
+    pub fn spawn_save_dialog<Apply>(
+        &self,
+        cx: &mut Context<Self>,
+        suggested_name: String,
+        apply: Apply,
+    ) where
+        Apply: FnOnce(&mut Self, std::path::PathBuf, &mut Context<Self>) + 'static,
+    {
+        let dir = self
+            .state
+            .project_path
+            .as_ref()
+            .and_then(|p| p.parent())
+            .map(|p| p.to_path_buf())
+            .or_else(|| std::env::current_dir().ok())
+            .unwrap_or_else(|| std::path::PathBuf::from("."));
+        let receiver = cx.prompt_for_new_path(&dir, Some(&suggested_name));
+        cx.spawn(async move |weak, cx| {
+            if let Ok(Ok(Some(path))) = receiver.await {
+                let _ = weak.update(cx, |this, cx| {
+                    apply(this, path, cx);
+                    cx.notify();
+                });
+            }
+        })
+        .detach();
+    }
+
+    pub fn open_project_async(&mut self, cx: &mut Context<Self>) {
+        Self::spawn_open_dialog(cx, "Open Consuo Project (.consuo.svg)", |this, path, _| {
+            this.state.open_project_path(path);
+        });
+    }
+
+    pub fn save_project_async(
+        &mut self,
+        close_window_on_save: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(existing) = self.state.project_path.clone() {
+            self.state.save_project_to_path(existing);
+            if close_window_on_save && !self.state.dirty {
+                self.state.show_close_prompt = false;
+                window.remove_window();
+            }
+            cx.notify();
+            return;
+        }
+        let default_name = format!("{}.consuo.svg", self.state.project.title.replace(' ', "_"));
+        let dir = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+        let receiver = cx.prompt_for_new_path(&dir, Some(&default_name));
+        let window_handle = window.window_handle();
+        cx.spawn(async move |weak, cx| {
+            if let Ok(Ok(Some(path))) = receiver.await {
+                let mut should_close = false;
+                let _ = weak.update(cx, |this, cx| {
+                    this.state.save_project_to_path(path);
+                    if close_window_on_save && !this.state.dirty {
+                        this.state.show_close_prompt = false;
+                        should_close = true;
+                    }
+                    cx.notify();
+                });
+                if should_close {
+                    let _ = window_handle.update(cx, |_, window, _| {
+                        window.remove_window();
+                    });
+                }
+            }
+        })
+        .detach();
+    }
+
+    pub fn load_reference_image_async(&mut self, cx: &mut Context<Self>) {
+        Self::spawn_open_dialog(cx, "Select Reference Image", |this, path, _| {
+            this.state.load_reference_image_from_path(&path);
+        });
+    }
+
+    pub fn import_png_async(&mut self, cx: &mut Context<Self>) {
+        Self::spawn_open_dialog(cx, "Import PNG / Image", |this, path, _| {
+            this.state.prepare_png_import(path);
+        });
+    }
+
+    pub fn import_psd_async(&mut self, cx: &mut Context<Self>) {
+        Self::spawn_open_dialog(cx, "Import Photoshop (.psd)", |this, path, _| {
+            this.state.prepare_psd_import(path);
+        });
+    }
+
+    pub fn import_oxs_async(&mut self, cx: &mut Context<Self>) {
+        Self::spawn_open_dialog(cx, "Import OXS Chart", |this, path, _| {
+            this.state.import_oxs_from_path(&path);
+        });
+    }
+
+    pub fn import_pk_pdf_async(&mut self, cx: &mut Context<Self>) {
+        Self::spawn_open_dialog(cx, "Import Pattern Keeper PDF", |this, path, _| {
+            this.state.import_pk_pdf_from_path(&path);
+        });
+    }
+
+    pub fn export_oxs_async(&mut self, cx: &mut Context<Self>) {
+        let default_name = format!("{}.oxs", self.state.project.title.replace(' ', "_"));
+        self.spawn_save_dialog(cx, default_name, |this, path, _| {
+            this.state.export_oxs_to_path(&path);
+        });
+    }
+
+    pub fn export_pdf_async(&mut self, color_blocks: bool, cx: &mut Context<Self>) {
+        let suffix = if color_blocks { "color" } else { "bw" };
+        let default_name = format!("{}_{suffix}.pdf", self.state.project.title.replace(' ', "_"));
+        self.spawn_save_dialog(cx, default_name, move |this, path, _| {
+            this.state.export_pdf_to_path(&path, color_blocks);
+        });
+    }
+
     pub fn jump_camera_from_minimap(&mut self, pos: Point<Pixels>) {
         let (Some(mb), Some(cb)) = (self.last_minimap_bounds, self.last_canvas_bounds) else {
             return;
@@ -102,6 +249,7 @@ impl ConsuoApp {
             if let Some(layer) = self.state.project.layers.get_mut(idx) {
                 layer.opacity = frac;
                 self.state.dirty = true;
+                self.state.invalidate_render_cache();
             }
         }
     }
@@ -254,7 +402,7 @@ impl ConsuoApp {
         }
     }
 
-    fn handle_key_down(&mut self, event: &KeyDownEvent, _window: &mut Window, cx: &mut Context<Self>) {
+    fn handle_key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let key = event.keystroke.key.as_str();
         let ctrl = event.keystroke.modifiers.control || event.keystroke.modifiers.platform;
 
@@ -284,20 +432,22 @@ impl ConsuoApp {
         if ctrl {
             match key {
                 "z" => {
-                    self.state.history.undo(&mut self.state.project);
+                    if self.state.history.undo(&mut self.state.project) {
+                        self.state.invalidate_render_cache();
+                    }
                     cx.notify();
                 }
                 "y" => {
-                    self.state.history.redo(&mut self.state.project);
+                    if self.state.history.redo(&mut self.state.project) {
+                        self.state.invalidate_render_cache();
+                    }
                     cx.notify();
                 }
                 "s" => {
-                    self.state.save_project_dialog();
-                    cx.notify();
+                    self.save_project_async(false, window, cx);
                 }
                 "o" => {
-                    self.state.open_project_dialog();
-                    cx.notify();
+                    self.open_project_async(cx);
                 }
                 _ => {}
             }

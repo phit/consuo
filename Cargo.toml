@@ -27,5 +27,6 @@ uuid = { version = "1", features = ["v4", "serde"] }
 zip = "2"
 ag-psd = "0.3"
 krilla = "0.2"
+lopdf = "0.35"
 rfd = "0.15"
 gpui = "0.2"

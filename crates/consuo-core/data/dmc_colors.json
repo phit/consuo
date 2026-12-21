@@ -4,9 +4,9 @@
         "code":  "3713",
         "name":  "Salmon - Very Light",
         "rgb":  [
-                    253,
-                    213,
-                    208
+                    255,
+                    226,
+                    226
                 ],
         "color_card_column":  1
     },
@@ -15,9 +15,9 @@
         "code":  "894",
         "name":  "Carnation - Very Light",
         "rgb":  [
-                    253,
-                    149,
-                    163
+                    255,
+                    178,
+                    187
                 ],
         "color_card_column":  2
     },
@@ -37,9 +37,9 @@
         "code":  "778",
         "name":  "Antique Mauve - Very Light",
         "rgb":  [
-                    220,
-                    166,
-                    164
+                    223,
+                    179,
+                    187
                 ],
         "color_card_column":  4
     },
@@ -48,9 +48,9 @@
         "code":  "3743",
         "name":  "Antique Violet - Very Light",
         "rgb":  [
-                    207,
-                    194,
-                    201
+                    215,
+                    203,
+                    211
                 ],
         "color_card_column":  5
     },
@@ -59,9 +59,9 @@
         "code":  "3840",
         "name":  "Lavender Blue - Light",
         "rgb":  [
-                    178,
-                    189,
-                    234
+                    176,
+                    192,
+                    218
                 ],
         "color_card_column":  6
     },
@@ -70,9 +70,9 @@
         "code":  "159",
         "name":  "Petrol Blue - Light",
         "rgb":  [
-                    188,
-                    181,
-                    222
+                    199,
+                    202,
+                    215
                 ],
         "color_card_column":  7
     },
@@ -81,9 +81,9 @@
         "code":  "828",
         "name":  "Blue - Ultra Very Light",
         "rgb":  [
-                    195,
-                    215,
-                    230
+                    197,
+                    232,
+                    237
                 ],
         "color_card_column":  8
     },
@@ -92,9 +92,9 @@
         "code":  "964",
         "name":  "Seagreen - Light",
         "rgb":  [
-                    165,
-                    228,
-                    212
+                    169,
+                    226,
+                    216
                 ],
         "color_card_column":  9
     },
@@ -103,8 +103,8 @@
         "code":  "955",
         "name":  "Nile Green - Light",
         "rgb":  [
-                    168,
-                    235,
+                    162,
+                    214,
                     173
                 ],
         "color_card_column":  10
@@ -147,9 +147,9 @@
         "code":  "676",
         "name":  "Old Gold - Light",
         "rgb":  [
-                    236,
-                    191,
-                    125
+                    229,
+                    206,
+                    151
                 ],
         "color_card_column":  14
     },
@@ -158,9 +158,9 @@
         "code":  "445",
         "name":  "Lemon - Light",
         "rgb":  [
-                    252,
-                    249,
-                    153
+                    255,
+                    251,
+                    139
                 ],
         "color_card_column":  15
     },
@@ -169,9 +169,9 @@
         "code":  "951",
         "name":  "Tawny - Light",
         "rgb":  [
-                    250,
-                    221,
-                    182
+                    255,
+                    226,
+                    207
                 ],
         "color_card_column":  16
     },
@@ -180,9 +180,9 @@
         "code":  "948",
         "name":  "Peach - Very Light",
         "rgb":  [
-                    253,
-                    230,
-                    211
+                    254,
+                    231,
+                    218
                 ],
         "color_card_column":  17
     },
@@ -191,9 +191,9 @@
         "code":  "453",
         "name":  "Shell Gray - Light",
         "rgb":  [
-                    204,
-                    184,
-                    170
+                    215,
+                    206,
+                    203
                 ],
         "color_card_column":  18
     },
@@ -202,9 +202,9 @@
         "code":  "3865",
         "name":  "Winter White",
         "rgb":  [
-                    255,
-                    253,
-                    249
+                    249,
+                    247,
+                    241
                 ],
         "color_card_column":  19
     },
@@ -213,9 +213,9 @@
         "code":  "3072",
         "name":  "Beaver Gray - Very Light",
         "rgb":  [
-                    210,
-                    210,
-                    202
+                    230,
+                    232,
+                    232
                 ],
         "color_card_column":  20
     },
@@ -301,9 +301,9 @@
         "code":  "761",
         "name":  "Salmon - Light",
         "rgb":  [
-                    248,
-                    180,
-                    173
+                    255,
+                    201,
+                    201
                 ],
         "color_card_column":  1
     },
@@ -312,9 +312,9 @@
         "code":  "893",
         "name":  "Carnation - Light",
         "rgb":  [
-                    246,
-                    104,
-                    121
+                    252,
+                    144,
+                    162
                 ],
         "color_card_column":  2
     },
@@ -323,9 +323,9 @@
         "code":  "3689",
         "name":  "Mauve - Light",
         "rgb":  [
-                    248,
-                    187,
-                    200
+                    251,
+                    191,
+                    194
                 ],
         "color_card_column":  3
     },
@@ -334,9 +334,9 @@
         "code":  "3727",
         "name":  "Antique Mauve - Light",
         "rgb":  [
-                    218,
-                    158,
-                    166
+                    219,
+                    169,
+                    178
                 ],
         "color_card_column":  4
     },
@@ -345,9 +345,9 @@
         "code":  "3042",
         "name":  "Antique Violet - Light",
         "rgb":  [
-                    175,
-                    152,
-                    160
+                    183,
+                    157,
+                    167
                 ],
         "color_card_column":  5
     },
@@ -356,9 +356,9 @@
         "code":  "3839",
         "name":  "Lavender Blue - Medium",
         "rgb":  [
-                    122,
-                    126,
-                    197
+                    123,
+                    142,
+                    171
                 ],
         "color_card_column":  6
     },
@@ -367,9 +367,9 @@
         "code":  "160",
         "name":  "Petrol Blue - Medium",
         "rgb":  [
-                    129,
-                    120,
-                    169
+                    153,
+                    159,
+                    183
                 ],
         "color_card_column":  7
     },
@@ -378,9 +378,9 @@
         "code":  "3761",
         "name":  "Sky Blue - Light",
         "rgb":  [
-                    177,
-                    208,
-                    223
+                    172,
+                    216,
+                    226
                 ],
         "color_card_column":  8
     },
@@ -389,9 +389,9 @@
         "code":  "959",
         "name":  "Seagreen - Medium",
         "rgb":  [
-                    114,
-                    208,
-                    183
+                    89,
+                    199,
+                    180
                 ],
         "color_card_column":  9
     },
@@ -444,9 +444,9 @@
         "code":  "729",
         "name":  "Old Gold - Medium",
         "rgb":  [
-                    206,
-                    150,
-                    87
+                    208,
+                    165,
+                    62
                 ],
         "color_card_column":  14
     },
@@ -456,8 +456,8 @@
         "name":  "Lemon",
         "rgb":  [
                     253,
-                    233,
-                    73
+                    237,
+                    84
                 ],
         "color_card_column":  15
     },
@@ -466,9 +466,9 @@
         "code":  "3856",
         "name":  "Mahogany - Ultra Very Light",
         "rgb":  [
-                    253,
-                    190,
-                    142
+                    255,
+                    211,
+                    181
                 ],
         "color_card_column":  16
     },
@@ -478,8 +478,8 @@
         "name":  "Peach - Light",
         "rgb":  [
                     247,
-                    201,
-                    176
+                    203,
+                    191
                 ],
         "color_card_column":  17
     },
@@ -488,9 +488,9 @@
         "code":  "452",
         "name":  "Shell Gray - Medium",
         "rgb":  [
-                    173,
-                    153,
-                    148
+                    192,
+                    179,
+                    174
                 ],
         "color_card_column":  18
     },
@@ -499,9 +499,9 @@
         "code":  "Ecru",
         "name":  "Ecru/off-white",
         "rgb":  [
-                    255,
-                    247,
-                    231
+                    240,
+                    234,
+                    218
                 ],
         "color_card_column":  19
     },
@@ -510,9 +510,9 @@
         "code":  "647",
         "name":  "Beaver Gray - Medium",
         "rgb":  [
-                    144,
-                    142,
-                    133
+                    176,
+                    166,
+                    156
                 ],
         "color_card_column":  20
     },
@@ -598,9 +598,9 @@
         "code":  "760",
         "name":  "Salmon",
         "rgb":  [
-                    236,
-                    136,
-                    128
+                    245,
+                    173,
+                    173
                 ],
         "color_card_column":  1
     },
@@ -609,9 +609,9 @@
         "code":  "892",
         "name":  "Carnation - Medium",
         "rgb":  [
-                    244,
-                    71,
-                    83
+                    255,
+                    121,
+                    140
                 ],
         "color_card_column":  2
     },
@@ -620,9 +620,9 @@
         "code":  "3688",
         "name":  "Mauve - Medium",
         "rgb":  [
-                    220,
-                    124,
-                    134
+                    231,
+                    169,
+                    172
                 ],
         "color_card_column":  3
     },
@@ -631,8 +631,8 @@
         "code":  "316",
         "name":  "Antique Mauve - Medium",
         "rgb":  [
-                    188,
-                    117,
+                    183,
+                    115,
                     127
                 ],
         "color_card_column":  4
@@ -642,9 +642,9 @@
         "code":  "3041",
         "name":  "Antique Violet - Medium",
         "rgb":  [
-                    134,
-                    106,
-                    118
+                    149,
+                    111,
+                    124
                 ],
         "color_card_column":  5
     },
@@ -653,9 +653,9 @@
         "code":  "3838",
         "name":  "Lavender Blue - Dark",
         "rgb":  [
-                    96,
-                    107,
-                    173
+                    92,
+                    114,
+                    148
                 ],
         "color_card_column":  6
     },
@@ -664,9 +664,9 @@
         "code":  "161",
         "name":  "Petrol Blue - Dark",
         "rgb":  [
-                    96,
-                    86,
-                    139
+                    120,
+                    128,
+                    164
                 ],
         "color_card_column":  7
     },
@@ -675,9 +675,9 @@
         "code":  "519",
         "name":  "Sky Blue",
         "rgb":  [
-                    148,
-                    183,
-                    203
+                    126,
+                    177,
+                    200
                 ],
         "color_card_column":  8
     },
@@ -686,9 +686,9 @@
         "code":  "958",
         "name":  "Seagreen - Dark",
         "rgb":  [
-                    13,
-                    178,
-                    148
+                    62,
+                    182,
+                    161
                 ],
         "color_card_column":  9
     },
@@ -697,9 +697,9 @@
         "code":  "954",
         "name":  "Nile Green",
         "rgb":  [
-                    111,
-                    218,
-                    138
+                    136,
+                    186,
+                    145
                 ],
         "color_card_column":  10
     },
@@ -730,9 +730,9 @@
         "code":  "834",
         "name":  "Golden Olive - Very Light",
         "rgb":  [
-                    210,
-                    180,
-                    104
+                    219,
+                    190,
+                    127
                 ],
         "color_card_column":  13
     },
@@ -741,9 +741,9 @@
         "code":  "680",
         "name":  "Old Gold - Dark",
         "rgb":  [
-                    176,
-                    123,
-                    70
+                    188,
+                    141,
+                    14
                 ],
         "color_card_column":  14
     },
@@ -752,9 +752,9 @@
         "code":  "973",
         "name":  "Canary - Bright",
         "rgb":  [
-                    252,
-                    205,
-                    45
+                    255,
+                    227,
+                    0
                 ],
         "color_card_column":  15
     },
@@ -763,9 +763,9 @@
         "code":  "722",
         "name":  "Orange Spice - Light",
         "rgb":  [
-                    249,
-                    135,
-                    86
+                    247,
+                    151,
+                    111
                 ],
         "color_card_column":  16
     },
@@ -774,9 +774,9 @@
         "code":  "3771",
         "name":  "Peach - Dark",
         "rgb":  [
-                    232,
-                    172,
-                    155
+                    244,
+                    187,
+                    169
                 ],
         "color_card_column":  17
     },
@@ -785,8 +785,8 @@
         "code":  "451",
         "name":  "Shell Gray - Dark",
         "rgb":  [
-                    136,
-                    119,
+                    145,
+                    123,
                     115
                 ],
         "color_card_column":  18
@@ -796,9 +796,9 @@
         "code":  "822",
         "name":  "Beige Gray - Light",
         "rgb":  [
-                    232,
-                    223,
-                    199
+                    231,
+                    226,
+                    211
                 ],
         "color_card_column":  19
     },
@@ -807,9 +807,9 @@
         "code":  "3023",
         "name":  "Brown Gray - Light",
         "rgb":  [
-                    162,
-                    155,
-                    134
+                    177,
+                    170,
+                    151
                 ],
         "color_card_column":  20
     },
@@ -884,9 +884,9 @@
         "code":  "3712",
         "name":  "Salmon - Medium",
         "rgb":  [
-                    217,
-                    93,
-                    93
+                    241,
+                    135,
+                    135
                 ],
         "color_card_column":  1
     },
@@ -895,9 +895,9 @@
         "code":  "891",
         "name":  "Carnation - Dark",
         "rgb":  [
-                    238,
-                    50,
-                    70
+                    255,
+                    87,
+                    115
                 ],
         "color_card_column":  2
     },
@@ -906,9 +906,9 @@
         "code":  "3687",
         "name":  "Mauve",
         "rgb":  [
-                    181,
-                    69,
-                    93
+                    201,
+                    107,
+                    112
                 ],
         "color_card_column":  3
     },
@@ -917,9 +917,9 @@
         "code":  "3726",
         "name":  "Antique Mauve - Dark",
         "rgb":  [
-                    149,
-                    86,
-                    92
+                    155,
+                    91,
+                    102
                 ],
         "color_card_column":  4
     },
@@ -928,9 +928,9 @@
         "code":  "3740",
         "name":  "Antique Violet - Dark",
         "rgb":  [
-                    113,
-                    83,
-                    93
+                    120,
+                    87,
+                    98
                 ],
         "color_card_column":  5
     },
@@ -939,9 +939,9 @@
         "code":  "800",
         "name":  "Delft Blue - Pale",
         "rgb":  [
-                    181,
-                    199,
-                    233
+                    192,
+                    204,
+                    222
                 ],
         "color_card_column":  6
     },
@@ -950,9 +950,9 @@
         "code":  "3756",
         "name":  "Baby Blue - Light",
         "rgb":  [
-                    233,
-                    244,
-                    250
+                    238,
+                    252,
+                    252
                 ],
         "color_card_column":  7
     },
@@ -961,9 +961,9 @@
         "code":  "518",
         "name":  "Wedgewood - Light",
         "rgb":  [
-                    80,
-                    129,
-                    156
+                    79,
+                    147,
+                    167
                 ],
         "color_card_column":  8
     },
@@ -972,8 +972,8 @@
         "code":  "3812",
         "name":  "Seagreen - Very Dark",
         "rgb":  [
-                    7,
-                    161,
+                    47,
+                    140,
                     132
                 ],
         "color_card_column":  9
@@ -983,9 +983,9 @@
         "code":  "913",
         "name":  "Nile Green - Medium",
         "rgb":  [
-                    85,
-                    202,
-                    125
+                    109,
+                    171,
+                    119
                 ],
         "color_card_column":  10
     },
@@ -994,9 +994,9 @@
         "code":  "704",
         "name":  "Chartreuse - Bright",
         "rgb":  [
-                    136,
-                    197,
-                    58
+                    158,
+                    207,
+                    52
                 ],
         "color_card_column":  11
     },
@@ -1005,9 +1005,9 @@
         "code":  "165",
         "name":  "Green - Bright",
         "rgb":  [
-                    225,
+                    239,
                     244,
-                    119
+                    164
                 ],
         "color_card_column":  12
     },
@@ -1016,9 +1016,9 @@
         "code":  "833",
         "name":  "Golden Olive - Light",
         "rgb":  [
-                    185,
-                    153,
-                    86
+                    200,
+                    171,
+                    108
                 ],
         "color_card_column":  13
     },
@@ -1027,9 +1027,9 @@
         "code":  "3829",
         "name":  "Old Gold - Very Dark",
         "rgb":  [
-                    167,
-                    103,
-                    29
+                    169,
+                    130,
+                    4
                 ],
         "color_card_column":  14
     },
@@ -1038,9 +1038,9 @@
         "code":  "444",
         "name":  "Lemon - Dark",
         "rgb":  [
-                    245,
-                    188,
-                    19
+                    255,
+                    214,
+                    0
                 ],
         "color_card_column":  15
     },
@@ -1049,9 +1049,9 @@
         "code":  "721",
         "name":  "Orange Spice - Medium",
         "rgb":  [
-                    244,
-                    100,
-                    64
+                    242,
+                    120,
+                    66
                 ],
         "color_card_column":  16
     },
@@ -1060,9 +1060,9 @@
         "code":  "758",
         "name":  "Terra Cotta - Very Light",
         "rgb":  [
-                    233,
-                    159,
-                    131
+                    238,
+                    170,
+                    155
                 ],
         "color_card_column":  17
     },
@@ -1071,9 +1071,9 @@
         "code":  "3861",
         "name":  "Cocoa - Light",
         "rgb":  [
-                    172,
-                    133,
-                    131
+                    166,
+                    136,
+                    129
                 ],
         "color_card_column":  18
     },
@@ -1082,9 +1082,9 @@
         "code":  "644",
         "name":  "Beige Gray - Medium",
         "rgb":  [
-                    196,
-                    190,
-                    166
+                    221,
+                    216,
+                    203
                 ],
         "color_card_column":  19
     },
@@ -1093,9 +1093,9 @@
         "code":  "3022",
         "name":  "Brown Gray - Medium",
         "rgb":  [
-                    132,
-                    130,
-                    116
+                    142,
+                    144,
+                    120
                 ],
         "color_card_column":  20
     },
@@ -1170,9 +1170,9 @@
         "code":  "3328",
         "name":  "Salmon - Dark",
         "rgb":  [
-                    190,
-                    68,
-                    74
+                    227,
+                    109,
+                    109
                 ],
         "color_card_column":  1
     },
@@ -1181,9 +1181,9 @@
         "code":  "818",
         "name":  "Baby Pink",
         "rgb":  [
-                    254,
-                    222,
-                    221
+                    255,
+                    223,
+                    217
                 ],
         "color_card_column":  2
     },
@@ -1192,9 +1192,9 @@
         "code":  "3803",
         "name":  "Mauve - Dark",
         "rgb":  [
-                    135,
-                    42,
-                    67
+                    171,
+                    51,
+                    87
                 ],
         "color_card_column":  3
     },
@@ -1203,9 +1203,9 @@
         "code":  "315",
         "name":  "Antique Mauve - Medium Dark",
         "rgb":  [
-                    125,
-                    66,
-                    70
+                    129,
+                    73,
+                    82
                 ],
         "color_card_column":  4
     },
@@ -1225,9 +1225,9 @@
         "code":  "809",
         "name":  "Delft Blue",
         "rgb":  [
-                    145,
-                    159,
-                    213
+                    148,
+                    168,
+                    198
                 ],
         "color_card_column":  6
     },
@@ -1236,9 +1236,9 @@
         "code":  "775",
         "name":  "Baby Blue - Very Light",
         "rgb":  [
-                    212,
-                    227,
-                    239
+                    217,
+                    235,
+                    241
                 ],
         "color_card_column":  7
     },
@@ -1247,9 +1247,9 @@
         "code":  "3760",
         "name":  "Wedgewood - Medium**PREVIOUSLY 806**",
         "rgb":  [
-                    70,
-                    114,
-                    147
+                    62,
+                    133,
+                    162
                 ],
         "color_card_column":  8
     },
@@ -1258,9 +1258,9 @@
         "code":  "3851",
         "name":  "Bright Green - Light",
         "rgb":  [
-                    97,
-                    187,
-                    132
+                    73,
+                    179,
+                    161
                 ],
         "color_card_column":  9
     },
@@ -1269,8 +1269,8 @@
         "code":  "912",
         "name":  "Emerald Green - Light",
         "rgb":  [
-                    54,
-                    178,
+                    27,
+                    157,
                     107
                 ],
         "color_card_column":  10
@@ -1280,9 +1280,9 @@
         "code":  "703",
         "name":  "Chartreuse",
         "rgb":  [
-                    99,
-                    179,
-                    48
+                    123,
+                    181,
+                    71
                 ],
         "color_card_column":  11
     },
@@ -1291,9 +1291,9 @@
         "code":  "3819",
         "name":  "Moss Green - Light",
         "rgb":  [
-                    204,
-                    201,
-                    89
+                    224,
+                    232,
+                    104
                 ],
         "color_card_column":  12
     },
@@ -1302,9 +1302,9 @@
         "code":  "832",
         "name":  "Golden Olive",
         "rgb":  [
-                    156,
-                    114,
-                    48
+                    189,
+                    155,
+                    81
                 ],
         "color_card_column":  13
     },
@@ -1313,9 +1313,9 @@
         "code":  "3822",
         "name":  "Straw - Light",
         "rgb":  [
-                    247,
-                    209,
-                    105
+                    246,
+                    220,
+                    152
                 ],
         "color_card_column":  14
     },
@@ -1324,9 +1324,9 @@
         "code":  "3078",
         "name":  "Golden Yellow - Very Light",
         "rgb":  [
-                    252,
-                    246,
-                    182
+                    253,
+                    249,
+                    205
                 ],
         "color_card_column":  15
     },
@@ -1335,9 +1335,9 @@
         "code":  "720",
         "name":  "Orange Spice - Dark",
         "rgb":  [
-                    200,
-                    58,
-                    36
+                    229,
+                    92,
+                    31
                 ],
         "color_card_column":  16
     },
@@ -1346,9 +1346,9 @@
         "code":  "3778",
         "name":  "Terra Cotta - Light",
         "rgb":  [
-                    210,
-                    112,
-                    92
+                    217,
+                    137,
+                    120
                 ],
         "color_card_column":  17
     },
@@ -1357,9 +1357,9 @@
         "code":  "3860",
         "name":  "Cocoa",
         "rgb":  [
-                    137,
-                    99,
-                    98
+                    125,
+                    93,
+                    87
                 ],
         "color_card_column":  18
     },
@@ -1368,9 +1368,9 @@
         "code":  "642",
         "name":  "Beige Gray - Dark",
         "rgb":  [
-                    149,
-                    141,
-                    121
+                    164,
+                    152,
+                    120
                 ],
         "color_card_column":  19
     },
@@ -1379,9 +1379,9 @@
         "code":  "3024",
         "name":  "Brown Gray - Very Light",
         "rgb":  [
-                    190,
-                    184,
-                    172
+                    235,
+                    234,
+                    231
                 ],
         "color_card_column":  20
     },
@@ -1456,9 +1456,9 @@
         "code":  "347",
         "name":  "Salmon - Very Dark",
         "rgb":  [
-                    171,
-                    27,
-                    51
+                    191,
+                    45,
+                    45
                 ],
         "color_card_column":  1
     },
@@ -1468,8 +1468,8 @@
         "name":  "Geranium - Pale",
         "rgb":  [
                     253,
-                    153,
-                    175
+                    181,
+                    181
                 ],
         "color_card_column":  2
     },
@@ -1478,9 +1478,9 @@
         "code":  "3685",
         "name":  "Mauve - Very Dark",
         "rgb":  [
-                    121,
-                    38,
-                    59
+                    136,
+                    21,
+                    49
                 ],
         "color_card_column":  3
     },
@@ -1489,9 +1489,9 @@
         "code":  "3802",
         "name":  "Antique Mauve - Very Dark",
         "rgb":  [
-                    103,
-                    42,
-                    51
+                    113,
+                    65,
+                    73
                 ],
         "color_card_column":  4
     },
@@ -1511,9 +1511,9 @@
         "code":  "799",
         "name":  "Delft Blue - Medium",
         "rgb":  [
-                    107,
-                    127,
-                    192
+                    116,
+                    142,
+                    182
                 ],
         "color_card_column":  6
     },
@@ -1522,9 +1522,9 @@
         "code":  "3841",
         "name":  "Baby Blue - Pale",
         "rgb":  [
-                    217,
-                    234,
-                    242
+                    205,
+                    223,
+                    237
                 ],
         "color_card_column":  7
     },
@@ -1533,9 +1533,9 @@
         "code":  "517",
         "name":  "Wedgewood - Dark",
         "rgb":  [
-                    33,
-                    98,
-                    133
+                    59,
+                    118,
+                    143
                 ],
         "color_card_column":  8
     },
@@ -1544,9 +1544,9 @@
         "code":  "943",
         "name":  "Aquamarine - Medium",
         "rgb":  [
-                    0,
-                    154,
-                    119
+                    61,
+                    147,
+                    132
                 ],
         "color_card_column":  9
     },
@@ -1555,9 +1555,9 @@
         "code":  "911",
         "name":  "Emerald Green - Medium",
         "rgb":  [
-                    16,
-                    146,
-                    86
+                    24,
+                    144,
+                    101
                 ],
         "color_card_column":  10
     },
@@ -1566,9 +1566,9 @@
         "code":  "702",
         "name":  "Kelly Green",
         "rgb":  [
-                    55,
-                    145,
-                    48
+                    71,
+                    167,
+                    47
                 ],
         "color_card_column":  11
     },
@@ -1577,9 +1577,9 @@
         "code":  "166",
         "name":  "Lime Green",
         "rgb":  [
-                    173,
-                    194,
-                    56
+                    192,
+                    200,
+                    64
                 ],
         "color_card_column":  12
     },
@@ -1588,9 +1588,9 @@
         "code":  "831",
         "name":  "Golden Olive - Medium",
         "rgb":  [
-                    124,
-                    95,
-                    32
+                    170,
+                    143,
+                    86
                 ],
         "color_card_column":  13
     },
@@ -1599,9 +1599,9 @@
         "code":  "3821",
         "name":  "Straw",
         "rgb":  [
-                    235,
-                    187,
-                    82
+                    243,
+                    206,
+                    117
                 ],
         "color_card_column":  14
     },
@@ -1610,9 +1610,9 @@
         "code":  "727",
         "name":  "Topaz - Very Light",
         "rgb":  [
-                    253,
-                    233,
-                    139
+                    255,
+                    241,
+                    175
                 ],
         "color_card_column":  15
     },
@@ -1621,9 +1621,9 @@
         "code":  "3825",
         "name":  "Pumpkin - Pale",
         "rgb":  [
-                    254,
-                    163,
-                    112
+                    253,
+                    189,
+                    150
                 ],
         "color_card_column":  16
     },
@@ -1632,9 +1632,9 @@
         "code":  "356",
         "name":  "Terra Cotta - Medium",
         "rgb":  [
-                    190,
-                    92,
-                    75
+                    197,
+                    106,
+                    91
                 ],
         "color_card_column":  17
     },
@@ -1643,9 +1643,9 @@
         "code":  "779",
         "name":  "Brown",
         "rgb":  [
-                    83,
-                    51,
-                    45
+                    98,
+                    75,
+                    69
                 ],
         "color_card_column":  18
     },
@@ -1654,9 +1654,9 @@
         "code":  "640",
         "name":  "Beige Gray - Very Dark",
         "rgb":  [
-                    129,
-                    120,
-                    104
+                    133,
+                    123,
+                    97
                 ],
         "color_card_column":  19
     },
@@ -1665,9 +1665,9 @@
         "code":  "648",
         "name":  "Beaver Gray - Light",
         "rgb":  [
-                    167,
-                    166,
-                    159
+                    188,
+                    180,
+                    172
                 ],
         "color_card_column":  20
     },
@@ -1742,9 +1742,9 @@
         "code":  "353",
         "name":  "Peach",
         "rgb":  [
-                    253,
-                    180,
-                    161
+                    254,
+                    215,
+                    204
                 ],
         "color_card_column":  1
     },
@@ -1753,9 +1753,9 @@
         "code":  "956",
         "name":  "Geranium",
         "rgb":  [
-                    247,
-                    86,
-                    109
+                    255,
+                    145,
+                    145
                 ],
         "color_card_column":  2
     },
@@ -1764,9 +1764,9 @@
         "code":  "605",
         "name":  "Cranberry - Very Light",
         "rgb":  [
-                    251,
-                    172,
-                    196
+                    255,
+                    192,
+                    205
                 ],
         "color_card_column":  3
     },
@@ -1775,9 +1775,9 @@
         "code":  "902",
         "name":  "Garnet - Very Dark",
         "rgb":  [
-                    101,
-                    19,
-                    41
+                    130,
+                    38,
+                    55
                 ],
         "color_card_column":  4
     },
@@ -1797,9 +1797,9 @@
         "code":  "798",
         "name":  "Delft Blue - Dark",
         "rgb":  [
-                    78,
-                    92,
-                    167
+                    70,
+                    106,
+                    142
                 ],
         "color_card_column":  6
     },
@@ -1808,9 +1808,9 @@
         "code":  "3325",
         "name":  "Baby Blue - Light",
         "rgb":  [
-                    173,
-                    205,
-                    231
+                    184,
+                    210,
+                    230
                 ],
         "color_card_column":  7
     },
@@ -1819,9 +1819,9 @@
         "code":  "3842",
         "name":  "Wedgewood - Dark",
         "rgb":  [
-                    6,
-                    80,
-                    106
+                    50,
+                    102,
+                    124
                 ],
         "color_card_column":  8
     },
@@ -1830,9 +1830,9 @@
         "code":  "3850",
         "name":  "Bright Green - Dark",
         "rgb":  [
-                    32,
-                    139,
-                    70
+                    55,
+                    132,
+                    119
                 ],
         "color_card_column":  9
     },
@@ -1841,9 +1841,9 @@
         "code":  "910",
         "name":  "Emerald Green - Dark",
         "rgb":  [
-                    16,
-                    129,
-                    78
+                    24,
+                    126,
+                    86
                 ],
         "color_card_column":  10
     },
@@ -1852,9 +1852,9 @@
         "code":  "701",
         "name":  "Green - Light",
         "rgb":  [
-                    33,
-                    124,
-                    54
+                    63,
+                    143,
+                    41
                 ],
         "color_card_column":  11
     },
@@ -1863,9 +1863,9 @@
         "code":  "581",
         "name":  "Moss Green",
         "rgb":  [
-                    131,
-                    138,
-                    41
+                    167,
+                    174,
+                    56
                 ],
         "color_card_column":  12
     },
@@ -1874,9 +1874,9 @@
         "code":  "830",
         "name":  "Golden Olive - Dark",
         "rgb":  [
-                    110,
-                    80,
-                    29
+                    141,
+                    120,
+                    75
                 ],
         "color_card_column":  13
     },
@@ -1885,9 +1885,9 @@
         "code":  "3820",
         "name":  "Straw - Dark",
         "rgb":  [
-                    219,
-                    165,
-                    62
+                    223,
+                    182,
+                    95
                 ],
         "color_card_column":  14
     },
@@ -1897,8 +1897,8 @@
         "name":  "Topaz - Light",
         "rgb":  [
                     253,
-                    219,
-                    99
+                    215,
+                    85
                 ],
         "color_card_column":  15
     },
@@ -1907,9 +1907,9 @@
         "code":  "922",
         "name":  "Copper - Light",
         "rgb":  [
-                    221,
-                    110,
-                    76
+                    226,
+                    115,
+                    35
                 ],
         "color_card_column":  16
     },
@@ -1918,9 +1918,9 @@
         "code":  "3830",
         "name":  "Terra Cotta",
         "rgb":  [
-                    169,
-                    65,
-                    56
+                    185,
+                    85,
+                    68
                 ],
         "color_card_column":  17
     },
@@ -1941,8 +1941,8 @@
         "name":  "Brown Gray - Dark",
         "rgb":  [
                     98,
-                    82,
-                    76
+                    93,
+                    80
                 ],
         "color_card_column":  19
     },
@@ -1951,9 +1951,9 @@
         "code":  "646",
         "name":  "Beaver Gray - Dark",
         "rgb":  [
-                    107,
-                    104,
-                    96
+                    135,
+                    125,
+                    115
                 ],
         "color_card_column":  20
     },
@@ -2028,9 +2028,9 @@
         "code":  "352",
         "name":  "Coral - Light",
         "rgb":  [
-                    247,
-                    131,
-                    114
+                    253,
+                    156,
+                    151
                 ],
         "color_card_column":  1
     },
@@ -2039,9 +2039,9 @@
         "code":  "3708",
         "name":  "Melon - Light",
         "rgb":  [
-                    253,
-                    160,
-                    174
+                    255,
+                    203,
+                    213
                 ],
         "color_card_column":  2
     },
@@ -2050,9 +2050,9 @@
         "code":  "604",
         "name":  "Cranberry - Light",
         "rgb":  [
-                    247,
-                    147,
-                    178
+                    255,
+                    176,
+                    190
                 ],
         "color_card_column":  3
     },
@@ -2061,9 +2061,9 @@
         "code":  "3836",
         "name":  "Grape - Light",
         "rgb":  [
-                    197,
-                    151,
-                    185
+                    186,
+                    145,
+                    170
                 ],
         "color_card_column":  4
     },
@@ -2072,9 +2072,9 @@
         "code":  "3747",
         "name":  "Blue Violet - Very Light",
         "rgb":  [
-                    208,
-                    197,
-                    236
+                    211,
+                    215,
+                    237
                 ],
         "color_card_column":  5
     },
@@ -2083,9 +2083,9 @@
         "code":  "797",
         "name":  "Royal Blue",
         "rgb":  [
-                    43,
-                    50,
-                    136
+                    19,
+                    71,
+                    125
                 ],
         "color_card_column":  6
     },
@@ -2094,9 +2094,9 @@
         "code":  "3755",
         "name":  "Baby Blue",
         "rgb":  [
-                    129,
-                    165,
-                    216
+                    147,
+                    180,
+                    206
                 ],
         "color_card_column":  7
     },
@@ -2105,9 +2105,9 @@
         "code":  "311",
         "name":  "Blue - Medium",
         "rgb":  [
-                    0,
-                    42,
-                    100
+                    28,
+                    80,
+                    102
                 ],
         "color_card_column":  8
     },
@@ -2116,9 +2116,9 @@
         "code":  "993",
         "name":  "Aquamarine - Very Light",
         "rgb":  [
-                    98,
-                    216,
-                    182
+                    144,
+                    192,
+                    180
                 ],
         "color_card_column":  9
     },
@@ -2127,9 +2127,9 @@
         "code":  "909",
         "name":  "Emerald Green - Very Dark",
         "rgb":  [
-                    16,
-                    107,
-                    67
+                    21,
+                    111,
+                    73
                 ],
         "color_card_column":  10
     },
@@ -2139,8 +2139,8 @@
         "name":  "Green - Bright",
         "rgb":  [
                     7,
-                    108,
-                    52
+                    115,
+                    27
                 ],
         "color_card_column":  11
     },
@@ -2149,9 +2149,9 @@
         "code":  "580",
         "name":  "Moss Green - Dark",
         "rgb":  [
-                    53,
-                    95,
-                    11
+                    136,
+                    141,
+                    51
                 ],
         "color_card_column":  12
     },
@@ -2160,9 +2160,9 @@
         "code":  "829",
         "name":  "Golden Olive - Very Dark",
         "rgb":  [
-                    100,
-                    72,
-                    12
+                    126,
+                    107,
+                    66
                 ],
         "color_card_column":  13
     },
@@ -2171,9 +2171,9 @@
         "code":  "3852",
         "name":  "Straw - Very Dark",
         "rgb":  [
-                    227,
-                    167,
-                    48
+                    205,
+                    157,
+                    55
                 ],
         "color_card_column":  14
     },
@@ -2182,9 +2182,9 @@
         "code":  "725",
         "name":  "Topaz",
         "rgb":  [
-                    249,
-                    193,
-                    91
+                    255,
+                    200,
+                    64
                 ],
         "color_card_column":  15
     },
@@ -2193,9 +2193,9 @@
         "code":  "921",
         "name":  "Copper",
         "rgb":  [
-                    192,
-                    87,
-                    61
+                    198,
+                    98,
+                    24
                 ],
         "color_card_column":  16
     },
@@ -2204,9 +2204,9 @@
         "code":  "355",
         "name":  "Terra Cotta - Dark",
         "rgb":  [
-                    151,
-                    56,
-                    43
+                    152,
+                    68,
+                    54
                 ],
         "color_card_column":  17
     },
@@ -2215,9 +2215,9 @@
         "code":  "712",
         "name":  "Cream",
         "rgb":  [
-                    246,
-                    239,
-                    218
+                    255,
+                    251,
+                    239
                 ],
         "color_card_column":  18
     },
@@ -2226,9 +2226,9 @@
         "code":  "3021",
         "name":  "Brown Gray - Very Dark",
         "rgb":  [
-                    80,
-                    64,
-                    59
+                    79,
+                    75,
+                    65
                 ],
         "color_card_column":  19
     },
@@ -2237,9 +2237,9 @@
         "code":  "645",
         "name":  "Beaver Gray - Very Dark",
         "rgb":  [
-                    93,
-                    93,
-                    84
+                    110,
+                    101,
+                    92
                 ],
         "color_card_column":  20
     },
@@ -2314,9 +2314,9 @@
         "code":  "351",
         "name":  "Coral",
         "rgb":  [
-                    237,
-                    98,
-                    91
+                    233,
+                    106,
+                    103
                 ],
         "color_card_column":  1
     },
@@ -2325,9 +2325,9 @@
         "code":  "3706",
         "name":  "Melon - Medium",
         "rgb":  [
-                    253,
-                    110,
-                    112
+                    255,
+                    173,
+                    188
                 ],
         "color_card_column":  2
     },
@@ -2336,9 +2336,9 @@
         "code":  "603",
         "name":  "Cranberry - Light Medium",
         "rgb":  [
-                    251,
-                    75,
-                    124
+                    255,
+                    164,
+                    190
                 ],
         "color_card_column":  3
     },
@@ -2347,9 +2347,9 @@
         "code":  "3835",
         "name":  "Grape - Medium",
         "rgb":  [
-                    146,
-                    77,
-                    120
+                    148,
+                    96,
+                    131
                 ],
         "color_card_column":  4
     },
@@ -2358,9 +2358,9 @@
         "code":  "341",
         "name":  "Blue Violet - Light",
         "rgb":  [
-                    163,
-                    154,
-                    215
+                    183,
+                    191,
+                    221
                 ],
         "color_card_column":  5
     },
@@ -2369,9 +2369,9 @@
         "code":  "796",
         "name":  "Royal Blue - Dark",
         "rgb":  [
-                    39,
-                    34,
-                    118
+                    17,
+                    65,
+                    109
                 ],
         "color_card_column":  6
     },
@@ -2380,9 +2380,9 @@
         "code":  "334",
         "name":  "Baby Blue - Medium",
         "rgb":  [
-                    96,
-                    133,
-                    184
+                    115,
+                    159,
+                    193
                 ],
         "color_card_column":  7
     },
@@ -2391,9 +2391,9 @@
         "code":  "747",
         "name":  "Sky Blue - Very Light",
         "rgb":  [
-                    206,
-                    233,
-                    234
+                    229,
+                    252,
+                    253
                 ],
         "color_card_column":  8
     },
@@ -2402,9 +2402,9 @@
         "code":  "992",
         "name":  "Aquamarine - Light",
         "rgb":  [
-                    66,
-                    181,
-                    158
+                    111,
+                    174,
+                    159
                 ],
         "color_card_column":  9
     },
@@ -2413,9 +2413,9 @@
         "code":  "3818",
         "name":  "Emerald Green - Ultra Very Dark",
         "rgb":  [
-                    0,
-                    93,
-                    46
+                    17,
+                    90,
+                    59
                 ],
         "color_card_column":  10
     },
@@ -2424,9 +2424,9 @@
         "code":  "699",
         "name":  "Green",
         "rgb":  [
-                    7,
-                    91,
-                    38
+                    5,
+                    101,
+                    23
                 ],
         "color_card_column":  11
     },
@@ -2435,9 +2435,9 @@
         "code":  "523",
         "name":  "Fern Green - Light",
         "rgb":  [
-                    149,
-                    159,
-                    122
+                    171,
+                    177,
+                    151
                 ],
         "color_card_column":  12
     },
@@ -2446,9 +2446,9 @@
         "code":  "746",
         "name":  "Off White",
         "rgb":  [
-                    250,
-                    242,
-                    213
+                    252,
+                    252,
+                    238
                 ],
         "color_card_column":  13
     },
@@ -2457,9 +2457,9 @@
         "code":  "728",
         "name":  "Golden Yellow",
         "rgb":  [
-                    242,
-                    174,
-                    63
+                    228,
+                    180,
+                    104
                 ],
         "color_card_column":  14
     },
@@ -2468,9 +2468,9 @@
         "code":  "972",
         "name":  "Canary - Deep",
         "rgb":  [
-                    251,
-                    159,
-                    17
+                    255,
+                    181,
+                    21
                 ],
         "color_card_column":  15
     },
@@ -2479,9 +2479,9 @@
         "code":  "920",
         "name":  "Copper - Medium",
         "rgb":  [
-                    171,
-                    72,
-                    54
+                    172,
+                    84,
+                    20
                 ],
         "color_card_column":  16
     },
@@ -2490,9 +2490,9 @@
         "code":  "3777",
         "name":  "Terra Cotta - Very Dark",
         "rgb":  [
-                    146,
-                    47,
-                    37
+                    134,
+                    48,
+                    34
                 ],
         "color_card_column":  17
     },
@@ -2501,9 +2501,9 @@
         "code":  "739",
         "name":  "Tan - Ultra Very Light",
         "rgb":  [
-                    242,
-                    222,
-                    185
+                    248,
+                    228,
+                    200
                 ],
         "color_card_column":  18
     },
@@ -2512,9 +2512,9 @@
         "code":  "844",
         "name":  "Beaver Gray - Ultra Dark",
         "rgb":  [
-                    73,
                     72,
-                    66
+                    72,
+                    72
                 ],
         "color_card_column":  19
     },
@@ -2600,9 +2600,9 @@
         "code":  "350",
         "name":  "Coral - Medium",
         "rgb":  [
-                    222,
-                    63,
-                    64
+                    224,
+                    72,
+                    72
                 ],
         "color_card_column":  1
     },
@@ -2611,9 +2611,9 @@
         "code":  "3705",
         "name":  "Melon - Dark",
         "rgb":  [
-                    242,
-                    73,
-                    79
+                    255,
+                    121,
+                    146
                 ],
         "color_card_column":  2
     },
@@ -2622,9 +2622,9 @@
         "code":  "602",
         "name":  "Cranberry - Medium",
         "rgb":  [
-                    214,
-                    63,
-                    104
+                    226,
+                    72,
+                    116
                 ],
         "color_card_column":  3
     },
@@ -2633,9 +2633,9 @@
         "code":  "3834",
         "name":  "Grape - Dark",
         "rgb":  [
-                    106,
-                    34,
-                    88
+                    114,
+                    55,
+                    93
                 ],
         "color_card_column":  4
     },
@@ -2644,9 +2644,9 @@
         "code":  "156",
         "name":  "Blue - Medium",
         "rgb":  [
-                    133,
-                    119,
-                    180
+                    163,
+                    174,
+                    209
                 ],
         "color_card_column":  5
     },
@@ -2655,9 +2655,9 @@
         "code":  "820",
         "name":  "Royal Blue - Very Dark",
         "rgb":  [
-                    21,
-                    18,
-                    100
+                    14,
+                    54,
+                    92
                 ],
         "color_card_column":  6
     },
@@ -2666,9 +2666,9 @@
         "code":  "322",
         "name":  "Baby Blue",
         "rgb":  [
-                    58,
-                    96,
-                    157
+                    90,
+                    143,
+                    184
                 ],
         "color_card_column":  7
     },
@@ -2677,9 +2677,9 @@
         "code":  "3766",
         "name":  "Peacock Blue - Light",
         "rgb":  [
-                    75,
-                    138,
-                    161
+                    153,
+                    207,
+                    217
                 ],
         "color_card_column":  8
     },
@@ -2688,9 +2688,9 @@
         "code":  "3814",
         "name":  "Aquamarine",
         "rgb":  [
-                    11,
-                    134,
-                    115
+                    80,
+                    139,
+                    125
                 ],
         "color_card_column":  9
     },
@@ -2699,9 +2699,9 @@
         "code":  "369",
         "name":  "Pistachio Green - Very Light",
         "rgb":  [
-                    205,
-                    239,
-                    166
+                    215,
+                    237,
+                    204
                 ],
         "color_card_column":  10
     },
@@ -2710,9 +2710,9 @@
         "code":  "907",
         "name":  "Parrot Green - Light",
         "rgb":  [
-                    157,
                     199,
-                    45
+                    230,
+                    102
                 ],
         "color_card_column":  11
     },
@@ -2721,9 +2721,9 @@
         "code":  "3053",
         "name":  "Green Gray",
         "rgb":  [
-                    153,
-                    157,
-                    117
+                    156,
+                    164,
+                    130
                 ],
         "color_card_column":  12
     },
@@ -2732,9 +2732,9 @@
         "code":  "677",
         "name":  "Old Gold - Very Light",
         "rgb":  [
-                    242,
-                    220,
-                    159
+                    245,
+                    236,
+                    203
                 ],
         "color_card_column":  13
     },
@@ -2743,9 +2743,9 @@
         "code":  "783",
         "name":  "Topaz - Medium",
         "rgb":  [
-                    208,
-                    136,
-                    61
+                    206,
+                    145,
+                    36
                 ],
         "color_card_column":  14
     },
@@ -2754,9 +2754,9 @@
         "code":  "745",
         "name":  "Yellow - Light Pale",
         "rgb":  [
-                    254,
-                    235,
-                    165
+                    255,
+                    233,
+                    173
                 ],
         "color_card_column":  15
     },
@@ -2765,9 +2765,9 @@
         "code":  "919",
         "name":  "Red Copper",
         "rgb":  [
-                    155,
-                    55,
-                    27
+                    166,
+                    69,
+                    16
                 ],
         "color_card_column":  16
     },
@@ -2776,9 +2776,9 @@
         "code":  "3779",
         "name":  "Terra Cotta - Ultra Very Light",
         "rgb":  [
-                    242,
-                    171,
-                    149
+                    248,
+                    202,
+                    200
                 ],
         "color_card_column":  17
     },
@@ -2787,9 +2787,9 @@
         "code":  "738",
         "name":  "Tan - Very Light",
         "rgb":  [
-                    226,
-                    183,
-                    131
+                    236,
+                    204,
+                    158
                 ],
         "color_card_column":  18
     },
@@ -2798,9 +2798,9 @@
         "code":  "3033",
         "name":  "Mocha Brown - Very Light",
         "rgb":  [
-                    219,
-                    199,
-                    173
+                    227,
+                    216,
+                    204
                 ],
         "color_card_column":  19
     },
@@ -2810,8 +2810,8 @@
         "name":  "White",
         "rgb":  [
                     252,
-                    252,
-                    255
+                    251,
+                    248
                 ],
         "color_card_column":  20
     },
@@ -2886,9 +2886,9 @@
         "code":  "349",
         "name":  "Coral - Dark",
         "rgb":  [
-                    198,
-                    44,
-                    56
+                    210,
+                    16,
+                    53
                 ],
         "color_card_column":  1
     },
@@ -2897,9 +2897,9 @@
         "code":  "963",
         "name":  "Dusty Rose - Ultra Very Light",
         "rgb":  [
-                    253,
-                    204,
-                    209
+                    255,
+                    215,
+                    215
                 ],
         "color_card_column":  2
     },
@@ -2908,9 +2908,9 @@
         "code":  "601",
         "name":  "Cranberry - Dark",
         "rgb":  [
-                    198,
-                    42,
-                    83
+                    209,
+                    40,
+                    106
                 ],
         "color_card_column":  3
     },
@@ -2919,9 +2919,9 @@
         "code":  "154",
         "name":  "Red - Very Dark",
         "rgb":  [
-                    75,
-                    35,
-                    58
+                    87,
+                    36,
+                    51
                 ],
         "color_card_column":  4
     },
@@ -2930,9 +2930,9 @@
         "code":  "340",
         "name":  "Blue Violet - Medium",
         "rgb":  [
-                    153,
-                    109,
-                    195
+                    173,
+                    167,
+                    199
                 ],
         "color_card_column":  5
     },
@@ -2941,9 +2941,9 @@
         "code":  "162",
         "name":  "Baby Blue - Light",
         "rgb":  [
-                    202,
-                    231,
-                    240
+                    219,
+                    236,
+                    245
                 ],
         "color_card_column":  6
     },
@@ -2952,9 +2952,9 @@
         "code":  "312",
         "name":  "Baby Blue - Very Dark",
         "rgb":  [
-                    31,
-                    50,
-                    121
+                    53,
+                    102,
+                    139
                 ],
         "color_card_column":  7
     },
@@ -2963,9 +2963,9 @@
         "code":  "807",
         "name":  "Peacock Blue",
         "rgb":  [
-                    85,
-                    139,
-                    158
+                    100,
+                    171,
+                    186
                 ],
         "color_card_column":  8
     },
@@ -2974,9 +2974,9 @@
         "code":  "991",
         "name":  "Aquamarine - Dark",
         "rgb":  [
-                    19,
-                    95,
-                    85
+                    71,
+                    123,
+                    110
                 ],
         "color_card_column":  9
     },
@@ -2985,9 +2985,9 @@
         "code":  "368",
         "name":  "Pistachio Green - Light",
         "rgb":  [
-                    127,
-                    198,
-                    109
+                    166,
+                    194,
+                    152
                 ],
         "color_card_column":  10
     },
@@ -2996,9 +2996,9 @@
         "code":  "906",
         "name":  "Parrot Green - Medium",
         "rgb":  [
-                    108,
-                    158,
-                    41
+                    127,
+                    179,
+                    53
                 ],
         "color_card_column":  11
     },
@@ -3007,9 +3007,9 @@
         "code":  "3052",
         "name":  "Green Gray - Medium",
         "rgb":  [
-                    120,
-                    126,
-                    92
+                    136,
+                    146,
+                    104
                 ],
         "color_card_column":  12
     },
@@ -3018,9 +3018,9 @@
         "code":  "422",
         "name":  "Hazelnut Brown - Light",
         "rgb":  [
-                    201,
-                    154,
-                    103
+                    198,
+                    159,
+                    123
                 ],
         "color_card_column":  13
     },
@@ -3029,9 +3029,9 @@
         "code":  "782",
         "name":  "Topaz - Dark**PREVIOUSLY 781**",
         "rgb":  [
-                    178,
-                    105,
-                    35
+                    174,
+                    119,
+                    32
                 ],
         "color_card_column":  14
     },
@@ -3040,9 +3040,9 @@
         "code":  "744",
         "name":  "Yellow - Pale",
         "rgb":  [
-                    254,
-                    232,
-                    141
+                    255,
+                    231,
+                    147
                 ],
         "color_card_column":  15
     },
@@ -3051,9 +3051,9 @@
         "code":  "918",
         "name":  "Red Copper - Dark",
         "rgb":  [
-                    136,
-                    54,
-                    48
+                    130,
+                    52,
+                    10
                 ],
         "color_card_column":  16
     },
@@ -3063,8 +3063,8 @@
         "name":  "Rosewood - Light",
         "rgb":  [
                     186,
-                    122,
-                    108
+                    139,
+                    124
                 ],
         "color_card_column":  17
     },
@@ -3073,9 +3073,9 @@
         "code":  "437",
         "name":  "Tan - Light",
         "rgb":  [
-                    218,
-                    162,
-                    111
+                    228,
+                    187,
+                    142
                 ],
         "color_card_column":  18
     },
@@ -3084,9 +3084,9 @@
         "code":  "3782",
         "name":  "Mocha Brown - Light",
         "rgb":  [
-                    182,
-                    157,
-                    128
+                    210,
+                    188,
+                    166
                 ],
         "color_card_column":  19
     },
@@ -3096,8 +3096,8 @@
         "name":  "White",
         "rgb":  [
                     252,
-                    252,
-                    255
+                    251,
+                    248
                 ],
         "color_card_column":  20
     },
@@ -3173,8 +3173,8 @@
         "name":  "Coral Red - Very Dark",
         "rgb":  [
                     187,
-                    22,
-                    48
+                    5,
+                    31
                 ],
         "color_card_column":  1
     },
@@ -3183,9 +3183,9 @@
         "code":  "3716",
         "name":  "Dusty Rose - Very Light",
         "rgb":  [
-                    252,
-                    175,
-                    185
+                    255,
+                    189,
+                    189
                 ],
         "color_card_column":  2
     },
@@ -3194,9 +3194,9 @@
         "code":  "600",
         "name":  "Cranberry - Very Dark",
         "rgb":  [
-                    191,
-                    28,
-                    72
+                    205,
+                    47,
+                    99
                 ],
         "color_card_column":  3
     },
@@ -3216,8 +3216,8 @@
         "code":  "155",
         "name":  "Forget-me-not Blue",
         "rgb":  [
-                    151,
-                    116,
+                    152,
+                    145,
                     182
                 ],
         "color_card_column":  5
@@ -3227,9 +3227,9 @@
         "code":  "827",
         "name":  "Blue - Very Light",
         "rgb":  [
-                    164,
-                    193,
-                    222
+                    189,
+                    221,
+                    237
                 ],
         "color_card_column":  6
     },
@@ -3238,9 +3238,9 @@
         "code":  "803",
         "name":  "Blue - Deep",
         "rgb":  [
-                    32,
-                    39,
-                    84
+                    44,
+                    89,
+                    124
                 ],
         "color_card_column":  7
     },
@@ -3249,9 +3249,9 @@
         "code":  "3765",
         "name":  "Peacock Blue - Very Dark",
         "rgb":  [
-                    23,
-                    94,
-                    120
+                    52,
+                    127,
+                    140
                 ],
         "color_card_column":  8
     },
@@ -3260,9 +3260,9 @@
         "code":  "966",
         "name":  "Baby Green - Medium",
         "rgb":  [
-                    148,
-                    210,
-                    138
+                    185,
+                    215,
+                    192
                 ],
         "color_card_column":  9
     },
@@ -3271,9 +3271,9 @@
         "code":  "320",
         "name":  "Pistachio Green - Medium",
         "rgb":  [
-                    96,
-                    140,
-                    89
+                    105,
+                    136,
+                    90
                 ],
         "color_card_column":  10
     },
@@ -3282,9 +3282,9 @@
         "code":  "905",
         "name":  "Parrot Green - Dark",
         "rgb":  [
-                    70,
-                    121,
-                    36
+                    98,
+                    138,
+                    40
                 ],
         "color_card_column":  11
     },
@@ -3293,9 +3293,9 @@
         "code":  "3051",
         "name":  "Green Gray - Dark",
         "rgb":  [
-                    76,
-                    76,
-                    30
+                    95,
+                    102,
+                    72
                 ],
         "color_card_column":  12
     },
@@ -3304,9 +3304,9 @@
         "code":  "3828",
         "name":  "Hazelnut Brown",
         "rgb":  [
-                    170,
-                    124,
-                    67
+                    183,
+                    139,
+                    97
                 ],
         "color_card_column":  13
     },
@@ -3316,8 +3316,8 @@
         "name":  "Topaz - Ultra Very Dark",
         "rgb":  [
                     148,
-                    80,
-                    38
+                    99,
+                    26
                 ],
         "color_card_column":  14
     },
@@ -3326,9 +3326,9 @@
         "code":  "743",
         "name":  "Yellow - Medium",
         "rgb":  [
-                    253,
-                    215,
-                    105
+                    254,
+                    211,
+                    118
                 ],
         "color_card_column":  15
     },
@@ -3337,9 +3337,9 @@
         "code":  "3770",
         "name":  "Tawny - Very Light",
         "rgb":  [
-                    254,
-                    241,
-                    216
+                    255,
+                    238,
+                    227
                 ],
         "color_card_column":  16
     },
@@ -3348,9 +3348,9 @@
         "code":  "3858",
         "name":  "Rosewood - Medium",
         "rgb":  [
-                    128,
-                    58,
-                    50
+                    150,
+                    74,
+                    63
                 ],
         "color_card_column":  17
     },
@@ -3359,9 +3359,9 @@
         "code":  "436",
         "name":  "Tan",
         "rgb":  [
-                    199,
-                    133,
-                    89
+                    203,
+                    144,
+                    81
                 ],
         "color_card_column":  18
     },
@@ -3370,9 +3370,9 @@
         "code":  "3032",
         "name":  "Mocha Brown - Medium",
         "rgb":  [
-                    157,
-                    136,
-                    104
+                    179,
+                    159,
+                    139
                 ],
         "color_card_column":  19
     },
@@ -3381,9 +3381,9 @@
         "code":  "762",
         "name":  "Pearl Gray - Very Light",
         "rgb":  [
-                    209,
-                    208,
-                    210
+                    236,
+                    236,
+                    236
                 ],
         "color_card_column":  20
     },
@@ -3458,9 +3458,9 @@
         "code":  "304",
         "name":  "Red - Medium",
         "rgb":  [
-                    161,
-                    12,
-                    57
+                    183,
+                    31,
+                    51
                 ],
         "color_card_column":  1
     },
@@ -3469,9 +3469,9 @@
         "code":  "962",
         "name":  "Dusty Rose - Medium",
         "rgb":  [
-                    235,
-                    113,
-                    131
+                    230,
+                    138,
+                    138
                 ],
         "color_card_column":  2
     },
@@ -3480,9 +3480,9 @@
         "code":  "3806",
         "name":  "Cyclamen Pink - Light",
         "rgb":  [
-                    241,
-                    90,
-                    145
+                    255,
+                    140,
+                    174
                 ],
         "color_card_column":  3
     },
@@ -3502,9 +3502,9 @@
         "code":  "3746",
         "name":  "Blue Violet - Dark",
         "rgb":  [
-                    132,
-                    74,
-                    181
+                    119,
+                    107,
+                    152
                 ],
         "color_card_column":  5
     },
@@ -3513,9 +3513,9 @@
         "code":  "813",
         "name":  "Blue - Light",
         "rgb":  [
-                    127,
-                    160,
-                    198
+                    161,
+                    194,
+                    215
                 ],
         "color_card_column":  6
     },
@@ -3524,9 +3524,9 @@
         "code":  "336",
         "name":  "Blue",
         "rgb":  [
-                    12,
-                    39,
-                    94
+                    37,
+                    59,
+                    115
                 ],
         "color_card_column":  7
     },
@@ -3535,9 +3535,9 @@
         "code":  "3811",
         "name":  "Turquoise - Very Light",
         "rgb":  [
-                    168,
-                    226,
-                    229
+                    188,
+                    227,
+                    230
                 ],
         "color_card_column":  8
     },
@@ -3546,8 +3546,8 @@
         "code":  "564",
         "name":  "Jade - Very Light",
         "rgb":  [
-                    149,
-                    228,
+                    167,
+                    205,
                     175
                 ],
         "color_card_column":  9
@@ -3557,9 +3557,9 @@
         "code":  "367",
         "name":  "Pistachio Green - Dark",
         "rgb":  [
-                    68,
-                    107,
-                    69
+                    97,
+                    122,
+                    82
                 ],
         "color_card_column":  10
     },
@@ -3568,9 +3568,9 @@
         "code":  "904",
         "name":  "Parrot Green - Very Dark",
         "rgb":  [
-                    56,
-                    99,
-                    36
+                    85,
+                    120,
+                    34
                 ],
         "color_card_column":  11
     },
@@ -3579,9 +3579,9 @@
         "code":  "524",
         "name":  "Fern Green - Very Light",
         "rgb":  [
-                    174,
-                    167,
-                    142
+                    196,
+                    205,
+                    172
                 ],
         "color_card_column":  12
     },
@@ -3590,9 +3590,9 @@
         "code":  "420",
         "name":  "Hazelnut Brown - Dark",
         "rgb":  [
-                    133,
-                    90,
-                    48
+                    160,
+                    112,
+                    66
                 ],
         "color_card_column":  13
     },
@@ -3601,9 +3601,9 @@
         "code":  "3823",
         "name":  "Yellow - Ultra Pale",
         "rgb":  [
-                    254,
-                    245,
-                    205
+                    255,
+                    253,
+                    227
                 ],
         "color_card_column":  14
     },
@@ -3612,9 +3612,9 @@
         "code":  "742",
         "name":  "Tangerine - Light",
         "rgb":  [
-                    253,
-                    174,
-                    60
+                    255,
+                    191,
+                    87
                 ],
         "color_card_column":  15
     },
@@ -3623,9 +3623,9 @@
         "code":  "945",
         "name":  "Tawny",
         "rgb":  [
-                    246,
-                    193,
-                    154
+                    251,
+                    213,
+                    187
                 ],
         "color_card_column":  16
     },
@@ -3634,9 +3634,9 @@
         "code":  "3857",
         "name":  "Rosewood - Dark",
         "rgb":  [
-                    106,
-                    47,
-                    38
+                    104,
+                    37,
+                    26
                 ],
         "color_card_column":  17
     },
@@ -3645,9 +3645,9 @@
         "code":  "435",
         "name":  "Brown - Very Light",
         "rgb":  [
-                    169,
-                    101,
-                    56
+                    184,
+                    119,
+                    72
                 ],
         "color_card_column":  18
     },
@@ -3656,9 +3656,9 @@
         "code":  "3790",
         "name":  "Beige Gray - Ultra Dark",
         "rgb":  [
-                    109,
-                    90,
-                    75
+                    127,
+                    106,
+                    85
                 ],
         "color_card_column":  19
     },
@@ -3667,9 +3667,9 @@
         "code":  "415",
         "name":  "Pearl Gray",
         "rgb":  [
-                    184,
-                    185,
-                    189
+                    211,
+                    211,
+                    214
                 ],
         "color_card_column":  20
     },
@@ -3745,8 +3745,8 @@
         "name":  "Raspberry - Light",
         "rgb":  [
                     234,
-                    139,
-                    150
+                    134,
+                    153
                 ],
         "color_card_column":  1
     },
@@ -3755,9 +3755,9 @@
         "code":  "961",
         "name":  "Dusty Rose - Dark",
         "rgb":  [
-                    222,
-                    88,
-                    108
+                    207,
+                    115,
+                    115
                 ],
         "color_card_column":  2
     },
@@ -3766,9 +3766,9 @@
         "code":  "3805",
         "name":  "Cyclamen Pink",
         "rgb":  [
-                    223,
-                    60,
-                    115
+                    243,
+                    71,
+                    139
                 ],
         "color_card_column":  3
     },
@@ -3788,9 +3788,9 @@
         "code":  "333",
         "name":  "Blue Violet - Very Dark",
         "rgb":  [
-                    110,
-                    46,
-                    155
+                    92,
+                    84,
+                    120
                 ],
         "color_card_column":  5
     },
@@ -3799,9 +3799,9 @@
         "code":  "826",
         "name":  "Blue - Medium",
         "rgb":  [
-                    80,
-                    117,
-                    167
+                    107,
+                    158,
+                    191
                 ],
         "color_card_column":  6
     },
@@ -3810,9 +3810,9 @@
         "code":  "823",
         "name":  "Blue - Dark",
         "rgb":  [
-                    0,
-                    11,
-                    68
+                    33,
+                    48,
+                    99
                 ],
         "color_card_column":  7
     },
@@ -3821,9 +3821,9 @@
         "code":  "598",
         "name":  "Turquoise - Light",
         "rgb":  [
-                    151,
-                    216,
-                    211
+                    144,
+                    195,
+                    204
                 ],
         "color_card_column":  8
     },
@@ -3832,9 +3832,9 @@
         "code":  "563",
         "name":  "Jade - Light",
         "rgb":  [
-                    110,
-                    211,
-                    154
+                    143,
+                    192,
+                    152
                 ],
         "color_card_column":  9
     },
@@ -3843,9 +3843,9 @@
         "code":  "319",
         "name":  "Pistachio Green - Very Dark",
         "rgb":  [
-                    58,
-                    85,
-                    59
+                    32,
+                    95,
+                    46
                 ],
         "color_card_column":  10
     },
@@ -3854,9 +3854,9 @@
         "code":  "472",
         "name":  "Avocado Green - Ultra Light",
         "rgb":  [
-                    209,
-                    222,
-                    117
+                    216,
+                    228,
+                    152
                 ],
         "color_card_column":  11
     },
@@ -3865,9 +3865,9 @@
         "code":  "522",
         "name":  "Fern Green",
         "rgb":  [
-                    128,
-                    139,
-                    110
+                    150,
+                    158,
+                    126
                 ],
         "color_card_column":  12
     },
@@ -3876,9 +3876,9 @@
         "code":  "869",
         "name":  "Hazelnut Brown - Very Dark",
         "rgb":  [
-                    120,
-                    76,
-                    40
+                    131,
+                    94,
+                    57
                 ],
         "color_card_column":  13
     },
@@ -3887,9 +3887,9 @@
         "code":  "3855",
         "name":  "Autumn Gold - Light",
         "rgb":  [
-                    253,
-                    223,
-                    160
+                    250,
+                    211,
+                    150
                 ],
         "color_card_column":  14
     },
@@ -3898,9 +3898,9 @@
         "code":  "741",
         "name":  "Tangerine - Medium",
         "rgb":  [
-                    252,
-                    139,
-                    16
+                    255,
+                    163,
+                    43
                 ],
         "color_card_column":  15
     },
@@ -3909,9 +3909,9 @@
         "code":  "402",
         "name":  "Mahogany - Very Light",
         "rgb":  [
-                    239,
-                    158,
-                    116
+                    247,
+                    167,
+                    119
                 ],
         "color_card_column":  16
     },
@@ -3931,9 +3931,9 @@
         "code":  "434",
         "name":  "Brown - Light",
         "rgb":  [
-                    143,
-                    83,
-                    50
+                    152,
+                    94,
+                    51
                 ],
         "color_card_column":  18
     },
@@ -3942,9 +3942,9 @@
         "code":  "3781",
         "name":  "Mocha Brown - Dark",
         "rgb":  [
-                    89,
-                    63,
-                    43
+                    107,
+                    87,
+                    67
                 ],
         "color_card_column":  19
     },
@@ -3953,9 +3953,9 @@
         "code":  "318",
         "name":  "Steel Gray - Light",
         "rgb":  [
-                    153,
-                    155,
-                    157
+                    171,
+                    171,
+                    171
                 ],
         "color_card_column":  20
     },
@@ -4030,9 +4030,9 @@
         "code":  "3832",
         "name":  "Raspberry - Medium",
         "rgb":  [
-                    227,
-                    99,
-                    112
+                    219,
+                    85,
+                    110
                 ],
         "color_card_column":  1
     },
@@ -4041,9 +4041,9 @@
         "code":  "309",
         "name":  "Rose - Dark",
         "rgb":  [
-                    186,
-                    32,
-                    68
+                    214,
+                    43,
+                    91
                 ],
         "color_card_column":  2
     },
@@ -4052,9 +4052,9 @@
         "code":  "3804",
         "name":  "Cyclamen Pink - Dark",
         "rgb":  [
-                    206,
-                    43,
-                    99
+                    224,
+                    40,
+                    118
                 ],
         "color_card_column":  3
     },
@@ -4063,9 +4063,9 @@
         "code":  "211",
         "name":  "Lavender - Light",
         "rgb":  [
-                    229,
-                    189,
-                    237
+                    227,
+                    203,
+                    227
                 ],
         "color_card_column":  4
     },
@@ -4085,9 +4085,9 @@
         "code":  "825",
         "name":  "Blue - Dark",
         "rgb":  [
-                    52,
-                    88,
-                    143
+                    71,
+                    129,
+                    165
                 ],
         "color_card_column":  6
     },
@@ -4096,9 +4096,9 @@
         "code":  "939",
         "name":  "Blue - Very Dark",
         "rgb":  [
-                    9,
-                    9,
-                    47
+                    27,
+                    40,
+                    83
                 ],
         "color_card_column":  7
     },
@@ -4107,9 +4107,9 @@
         "code":  "597",
         "name":  "Turquoise",
         "rgb":  [
-                    82,
-                    173,
-                    171
+                    91,
+                    163,
+                    179
                 ],
         "color_card_column":  8
     },
@@ -4118,9 +4118,9 @@
         "code":  "562",
         "name":  "Jade - Medium",
         "rgb":  [
-                    59,
-                    140,
-                    90
+                    83,
+                    151,
+                    106
                 ],
         "color_card_column":  9
     },
@@ -4129,9 +4129,9 @@
         "code":  "890",
         "name":  "Pistachio Green - Ultra Dark",
         "rgb":  [
-                    50,
-                    66,
-                    51
+                    23,
+                    73,
+                    35
                 ],
         "color_card_column":  10
     },
@@ -4140,9 +4140,9 @@
         "code":  "471",
         "name":  "Avocado Green - Very Light",
         "rgb":  [
-                    158,
-                    179,
-                    87
+                    174,
+                    191,
+                    121
                 ],
         "color_card_column":  11
     },
@@ -4151,9 +4151,9 @@
         "code":  "520",
         "name":  "Fern Green - Dark",
         "rgb":  [
-                    56,
-                    69,
-                    38
+                    102,
+                    109,
+                    79
                 ],
         "color_card_column":  12
     },
@@ -4162,9 +4162,9 @@
         "code":  "613",
         "name":  "Drab Brown - Very Light",
         "rgb":  [
-                    185,
-                    159,
-                    114
+                    220,
+                    196,
+                    170
                 ],
         "color_card_column":  13
     },
@@ -4184,9 +4184,9 @@
         "code":  "740",
         "name":  "Tangerine**PREVIOUSLY 971**",
         "rgb":  [
-                    253,
-                    111,
-                    26
+                    255,
+                    139,
+                    0
                 ],
         "color_card_column":  15
     },
@@ -4195,9 +4195,9 @@
         "code":  "3776",
         "name":  "Mahogany - Light",
         "rgb":  [
-                    201,
-                    100,
-                    68
+                    207,
+                    121,
+                    57
                 ],
         "color_card_column":  16
     },
@@ -4217,9 +4217,9 @@
         "code":  "433",
         "name":  "Brown - Medium",
         "rgb":  [
-                    115,
-                    66,
-                    30
+                    122,
+                    69,
+                    31
                 ],
         "color_card_column":  18
     },
@@ -4239,9 +4239,9 @@
         "code":  "414",
         "name":  "Steel Gray - Dark",
         "rgb":  [
-                    118,
-                    110,
-                    114
+                    140,
+                    140,
+                    140
                 ],
         "color_card_column":  20
     },
@@ -4305,9 +4305,9 @@
         "code":  "3831",
         "name":  "Raspberry - Dark",
         "rgb":  [
-                    193,
-                    43,
-                    82
+                    179,
+                    47,
+                    72
                 ],
         "color_card_column":  1
     },
@@ -4316,9 +4316,9 @@
         "code":  "819",
         "name":  "Baby Pink - Light",
         "rgb":  [
-                    252,
-                    235,
-                    222
+                    255,
+                    238,
+                    235
                 ],
         "color_card_column":  2
     },
@@ -4327,9 +4327,9 @@
         "code":  "3609",
         "name":  "Plum - Ultra Light",
         "rgb":  [
-                    246,
-                    176,
-                    223
+                    244,
+                    174,
+                    213
                 ],
         "color_card_column":  3
     },
@@ -4338,9 +4338,9 @@
         "code":  "210",
         "name":  "Lavender - Medium",
         "rgb":  [
-                    212,
+                    195,
                     159,
-                    225
+                    195
                 ],
         "color_card_column":  4
     },
@@ -4360,9 +4360,9 @@
         "code":  "824",
         "name":  "Blue - Very Dark",
         "rgb":  [
-                    40,
-                    71,
-                    121
+                    57,
+                    105,
+                    135
                 ],
         "color_card_column":  6
     },
@@ -4371,9 +4371,9 @@
         "code":  "3753",
         "name":  "Antique Blue - Ultra Very Light",
         "rgb":  [
-                    217,
-                    230,
-                    236
+                    219,
+                    226,
+                    233
                 ],
         "color_card_column":  7
     },
@@ -4382,9 +4382,9 @@
         "code":  "3810",
         "name":  "Turquoise - Dark",
         "rgb":  [
-                    45,
-                    141,
-                    152
+                    72,
+                    142,
+                    154
                 ],
         "color_card_column":  8
     },
@@ -4404,9 +4404,9 @@
         "code":  "164",
         "name":  "Green - Light",
         "rgb":  [
-                    186,
-                    228,
-                    182
+                    200,
+                    216,
+                    184
                 ],
         "color_card_column":  10
     },
@@ -4415,9 +4415,9 @@
         "code":  "470",
         "name":  "Avocado Green - Light",
         "rgb":  [
-                    114,
-                    129,
-                    62
+                    148,
+                    171,
+                    79
                 ],
         "color_card_column":  11
     },
@@ -4426,9 +4426,9 @@
         "code":  "734",
         "name":  "Olive Green - Light",
         "rgb":  [
-                    187,
-                    156,
-                    84
+                    199,
+                    192,
+                    119
                 ],
         "color_card_column":  12
     },
@@ -4437,9 +4437,9 @@
         "code":  "612",
         "name":  "Drab Brown - Light",
         "rgb":  [
-                    166,
-                    136,
-                    94
+                    188,
+                    154,
+                    120
                 ],
         "color_card_column":  13
     },
@@ -4448,9 +4448,9 @@
         "code":  "3854",
         "name":  "Autumn Gold - Medium",
         "rgb":  [
-                    251,
-                    172,
-                    86
+                    242,
+                    175,
+                    104
                 ],
         "color_card_column":  14
     },
@@ -4459,9 +4459,9 @@
         "code":  "970",
         "name":  "Pumpkin - Light",
         "rgb":  [
-                    251,
-                    103,
-                    33
+                    247,
+                    139,
+                    19
                 ],
         "color_card_column":  15
     },
@@ -4470,9 +4470,9 @@
         "code":  "301",
         "name":  "Mahogany - Medium",
         "rgb":  [
-                    170,
-                    82,
-                    55
+                    179,
+                    95,
+                    43
                 ],
         "color_card_column":  16
     },
@@ -4492,9 +4492,9 @@
         "code":  "801",
         "name":  "Coffee Brown - Dark",
         "rgb":  [
-                    96,
+                    101,
                     57,
-                    29
+                    25
                 ],
         "color_card_column":  18
     },
@@ -4569,9 +4569,9 @@
         "code":  "777",
         "name":  "Red - Deep",
         "rgb":  [
-                    155,
-                    0,
-                    66
+                    145,
+                    53,
+                    70
                 ],
         "color_card_column":  1
     },
@@ -4580,9 +4580,9 @@
         "code":  "3326",
         "name":  "Rose - Light**PREVIOUSLY 776**",
         "rgb":  [
-                    249,
-                    151,
-                    156
+                    251,
+                    173,
+                    180
                 ],
         "color_card_column":  2
     },
@@ -4591,9 +4591,9 @@
         "code":  "3608",
         "name":  "Plum - Very Light",
         "rgb":  [
-                    236,
-                    129,
-                    190
+                    234,
+                    156,
+                    196
                 ],
         "color_card_column":  3
     },
@@ -4602,9 +4602,9 @@
         "code":  "209",
         "name":  "Lavender - Dark",
         "rgb":  [
-                    186,
-                    114,
-                    198
+                    163,
+                    123,
+                    167
                 ],
         "color_card_column":  4
     },
@@ -4624,9 +4624,9 @@
         "code":  "996",
         "name":  "Electric Blue - Medium",
         "rgb":  [
-                    73,
-                    168,
-                    235
+                    48,
+                    194,
+                    236
                 ],
         "color_card_column":  6
     },
@@ -4635,9 +4635,9 @@
         "code":  "3752",
         "name":  "Antique Blue - Very Light",
         "rgb":  [
-                    186,
-                    201,
-                    204
+                    199,
+                    209,
+                    219
                 ],
         "color_card_column":  7
     },
@@ -4646,9 +4646,9 @@
         "code":  "3809",
         "name":  "Turquoise - Very Dark",
         "rgb":  [
-                    19,
-                    106,
-                    117
+                    63,
+                    124,
+                    133
                 ],
         "color_card_column":  8
     },
@@ -4657,9 +4657,9 @@
         "code":  "3817",
         "name":  "Celadon Green - Light",
         "rgb":  [
-                    129,
-                    198,
-                    164
+                    153,
+                    195,
+                    170
                 ],
         "color_card_column":  9
     },
@@ -4668,9 +4668,9 @@
         "code":  "989",
         "name":  "Forest Green",
         "rgb":  [
-                    113,
-                    167,
-                    78
+                    141,
+                    166,
+                    117
                 ],
         "color_card_column":  10
     },
@@ -4679,9 +4679,9 @@
         "code":  "469",
         "name":  "Avocado Green",
         "rgb":  [
-                    91,
-                    101,
-                    51
+                    114,
+                    132,
+                    60
                 ],
         "color_card_column":  11
     },
@@ -4690,9 +4690,9 @@
         "code":  "733",
         "name":  "Olive Green - Medium",
         "rgb":  [
-                    167,
-                    138,
-                    68
+                    188,
+                    179,
+                    76
                 ],
         "color_card_column":  12
     },
@@ -4701,9 +4701,9 @@
         "code":  "611",
         "name":  "Drab Brown",
         "rgb":  [
-                    124,
-                    95,
-                    70
+                    150,
+                    118,
+                    86
                 ],
         "color_card_column":  13
     },
@@ -4712,9 +4712,9 @@
         "code":  "3853",
         "name":  "Autumn Gold - Dark",
         "rgb":  [
-                    239,
-                    129,
-                    37
+                    242,
+                    151,
+                    70
                 ],
         "color_card_column":  14
     },
@@ -4723,9 +4723,9 @@
         "code":  "947",
         "name":  "Burnt Orange",
         "rgb":  [
-                    252,
-                    79,
-                    22
+                    255,
+                    123,
+                    77
                 ],
         "color_card_column":  15
     },
@@ -4734,9 +4734,9 @@
         "code":  "400",
         "name":  "Mahogany - Dark",
         "rgb":  [
-                    129,
-                    55,
-                    24
+                    143,
+                    67,
+                    15
                 ],
         "color_card_column":  16
     },
@@ -4746,8 +4746,8 @@
         "name":  "Desert Sand - Very Light",
         "rgb":  [
                     243,
-                    207,
-                    180
+                    225,
+                    215
                 ],
         "color_card_column":  17
     },
@@ -4756,9 +4756,9 @@
         "code":  "898",
         "name":  "Coffee Brown - Very Dark",
         "rgb":  [
-                    83,
-                    47,
-                    27
+                    73,
+                    42,
+                    19
                 ],
         "color_card_column":  18
     },
@@ -4833,9 +4833,9 @@
         "code":  "3801",
         "name":  "Melon - Very Dark",
         "rgb":  [
-                    228,
-                    53,
-                    61
+                    231,
+                    73,
+                    103
                 ],
         "color_card_column":  1
     },
@@ -4844,9 +4844,9 @@
         "code":  "899",
         "name":  "Rose - Medium",
         "rgb":  [
-                    234,
-                    107,
-                    120
+                    242,
+                    118,
+                    136
                 ],
         "color_card_column":  2
     },
@@ -4855,9 +4855,9 @@
         "code":  "3607",
         "name":  "Plum - Light",
         "rgb":  [
-                    217,
-                    76,
-                    157
+                    197,
+                    73,
+                    137
                 ],
         "color_card_column":  3
     },
@@ -4866,9 +4866,9 @@
         "code":  "208",
         "name":  "Lavender - Very Dark",
         "rgb":  [
-                    148,
-                    66,
-                    167
+                    131,
+                    91,
+                    139
                 ],
         "color_card_column":  4
     },
@@ -4877,9 +4877,9 @@
         "code":  "157",
         "name":  "Blue - Light",
         "rgb":  [
-                    181,
-                    184,
-                    234
+                    187,
+                    195,
+                    217
                 ],
         "color_card_column":  5
     },
@@ -4888,9 +4888,9 @@
         "code":  "3843",
         "name":  "Electric Blue",
         "rgb":  [
-                    40,
-                    163,
-                    222
+                    20,
+                    170,
+                    208
                 ],
         "color_card_column":  6
     },
@@ -4899,9 +4899,9 @@
         "code":  "932",
         "name":  "Antique Blue - Light",
         "rgb":  [
-                    147,
-                    160,
-                    175
+                    162,
+                    181,
+                    198
                 ],
         "color_card_column":  7
     },
@@ -4910,9 +4910,9 @@
         "code":  "3808",
         "name":  "Turquoise - Ultra Very Dark",
         "rgb":  [
-                    3,
-                    83,
-                    92
+                    54,
+                    105,
+                    112
                 ],
         "color_card_column":  8
     },
@@ -4921,9 +4921,9 @@
         "code":  "3816",
         "name":  "Celadon Green",
         "rgb":  [
-                    96,
-                    147,
-                    122
+                    101,
+                    165,
+                    125
                 ],
         "color_card_column":  9
     },
@@ -4932,9 +4932,9 @@
         "code":  "988",
         "name":  "Forest Green - Medium",
         "rgb":  [
-                    102,
-                    146,
-                    74
+                    115,
+                    139,
+                    91
                 ],
         "color_card_column":  10
     },
@@ -4943,9 +4943,9 @@
         "code":  "937",
         "name":  "Avocado Green - Medium",
         "rgb":  [
-                    67,
-                    79,
-                    44
+                    98,
+                    113,
+                    51
                 ],
         "color_card_column":  11
     },
@@ -4954,9 +4954,9 @@
         "code":  "732",
         "name":  "Olive Green**PREVIOUSLY 731**",
         "rgb":  [
-                    114,
-                    92,
-                    12
+                    148,
+                    140,
+                    54
                 ],
         "color_card_column":  12
     },
@@ -4965,9 +4965,9 @@
         "code":  "610",
         "name":  "Drab Brown - Dark",
         "rgb":  [
-                    107,
-                    80,
-                    57
+                    121,
+                    96,
+                    71
                 ],
         "color_card_column":  13
     },
@@ -4976,9 +4976,9 @@
         "code":  "3827",
         "name":  "Golden Brown - Pale",
         "rgb":  [
-                    234,
-                    166,
-                    100
+                    247,
+                    187,
+                    119
                 ],
         "color_card_column":  14
     },
@@ -4987,9 +4987,9 @@
         "code":  "946",
         "name":  "Burnt Orange - Medium",
         "rgb":  [
-                    237,
-                    65,
-                    21
+                    235,
+                    99,
+                    7
                 ],
         "color_card_column":  15
     },
@@ -4998,9 +4998,9 @@
         "code":  "300",
         "name":  "Mahogany - Very Dark",
         "rgb":  [
-                    108,
-                    49,
-                    22
+                    111,
+                    47,
+                    0
                 ],
         "color_card_column":  16
     },
@@ -5009,9 +5009,9 @@
         "code":  "950",
         "name":  "Desert Sand - Light",
         "rgb":  [
-                    229,
-                    172,
-                    141
+                    238,
+                    211,
+                    196
                 ],
         "color_card_column":  17
     },
@@ -5020,9 +5020,9 @@
         "code":  "938",
         "name":  "Coffee Brown - Ultra Dark",
         "rgb":  [
-                    69,
-                    39,
-                    26
+                    54,
+                    31,
+                    14
                 ],
         "color_card_column":  18
     },
@@ -5097,9 +5097,9 @@
         "code":  "666",
         "name":  "Red - Bright",
         "rgb":  [
-                    206,
-                    27,
-                    51
+                    227,
+                    29,
+                    66
                 ],
         "color_card_column":  1
     },
@@ -5108,9 +5108,9 @@
         "code":  "335",
         "name":  "Rose",
         "rgb":  [
-                    214,
-                    61,
-                    87
+                    238,
+                    84,
+                    110
                 ],
         "color_card_column":  2
     },
@@ -5119,9 +5119,9 @@
         "code":  "718",
         "name":  "Plum",
         "rgb":  [
-                    203,
-                    32,
-                    137
+                    156,
+                    36,
+                    98
                 ],
         "color_card_column":  3
     },
@@ -5130,9 +5130,9 @@
         "code":  "3837",
         "name":  "Lavender - Ultra Dark",
         "rgb":  [
-                    138,
-                    42,
-                    143
+                    108,
+                    58,
+                    110
                 ],
         "color_card_column":  4
     },
@@ -5141,9 +5141,9 @@
         "code":  "794",
         "name":  "Cornflower Blue - Light",
         "rgb":  [
-                    160,
-                    178,
-                    215
+                    143,
+                    156,
+                    193
                 ],
         "color_card_column":  5
     },
@@ -5152,9 +5152,9 @@
         "code":  "995",
         "name":  "Electric Blue - Dark",
         "rgb":  [
-                    0,
-                    97,
-                    176
+                    38,
+                    150,
+                    182
                 ],
         "color_card_column":  6
     },
@@ -5163,9 +5163,9 @@
         "code":  "931",
         "name":  "Antique Blue - Medium",
         "rgb":  [
-                    102,
-                    118,
-                    132
+                    106,
+                    133,
+                    158
                 ],
         "color_card_column":  7
     },
@@ -5174,9 +5174,9 @@
         "code":  "928",
         "name":  "Gray Green - Very Light",
         "rgb":  [
-                    192,
-                    198,
-                    192
+                    221,
+                    227,
+                    227
                 ],
         "color_card_column":  8
     },
@@ -5185,9 +5185,9 @@
         "code":  "163",
         "name":  "Green",
         "rgb":  [
-                    85,
-                    122,
-                    96
+                    77,
+                    131,
+                    97
                 ],
         "color_card_column":  9
     },
@@ -5196,9 +5196,9 @@
         "code":  "987",
         "name":  "Forest Green - Dark",
         "rgb":  [
-                    67,
-                    104,
-                    56
+                    88,
+                    113,
+                    65
                 ],
         "color_card_column":  10
     },
@@ -5207,9 +5207,9 @@
         "code":  "936",
         "name":  "Avocado Green - Very Dark",
         "rgb":  [
-                    63,
-                    66,
-                    39
+                    76,
+                    88,
+                    38
                 ],
         "color_card_column":  11
     },
@@ -5218,9 +5218,9 @@
         "code":  "730",
         "name":  "Olive Green - Very Dark",
         "rgb":  [
-                    99,
-                    82,
-                    11
+                    130,
+                    123,
+                    48
                 ],
         "color_card_column":  12
     },
@@ -5229,9 +5229,9 @@
         "code":  "3047",
         "name":  "Yellow Beige - Light",
         "rgb":  [
-                    234,
-                    216,
-                    171
+                    231,
+                    214,
+                    193
                 ],
         "color_card_column":  13
     },
@@ -5240,9 +5240,9 @@
         "code":  "977",
         "name":  "Golden Brown - Light",
         "rgb":  [
-                    236,
-                    143,
-                    67
+                    220,
+                    156,
+                    86
                 ],
         "color_card_column":  14
     },
@@ -5251,9 +5251,9 @@
         "code":  "900",
         "name":  "Burnt Orange - Dark",
         "rgb":  [
-                    198,
-                    49,
-                    23
+                    209,
+                    88,
+                    7
                 ],
         "color_card_column":  15
     },
@@ -5262,9 +5262,9 @@
         "code":  "225",
         "name":  "Shell Pink - Ultra Very Light",
         "rgb":  [
-                    248,
-                    217,
-                    205
+                    255,
+                    223,
+                    213
                 ],
         "color_card_column":  16
     },
@@ -5273,9 +5273,9 @@
         "code":  "3064",
         "name":  "Desert Sand",
         "rgb":  [
-                    186,
-                    112,
-                    86
+                    196,
+                    142,
+                    112
                 ],
         "color_card_column":  17
     },
@@ -5284,9 +5284,9 @@
         "code":  "3371",
         "name":  "Black Brown",
         "rgb":  [
-                    54,
-                    34,
-                    14
+                    30,
+                    17,
+                    8
                 ],
         "color_card_column":  18
     },
@@ -5295,9 +5295,9 @@
         "code":  "3866",
         "name":  "Mocha Brown - Ultra Very Light",
         "rgb":  [
-                    240,
-                    230,
-                    215
+                    250,
+                    246,
+                    240
                 ],
         "color_card_column":  19
     },
@@ -5350,9 +5350,9 @@
         "code":  "321",
         "name":  "Red",
         "rgb":  [
-                    189,
-                    17,
-                    54
+                    199,
+                    43,
+                    59
                 ],
         "color_card_column":  1
     },
@@ -5361,9 +5361,9 @@
         "code":  "326",
         "name":  "Rose - Very Dark",
         "rgb":  [
-                    172,
-                    28,
-                    55
+                    179,
+                    59,
+                    75
                 ],
         "color_card_column":  2
     },
@@ -5372,9 +5372,9 @@
         "code":  "917",
         "name":  "Plum - Medium",
         "rgb":  [
-                    172,
-                    16,
-                    113
+                    155,
+                    19,
+                    89
                 ],
         "color_card_column":  3
     },
@@ -5383,9 +5383,9 @@
         "code":  "327",
         "name":  "Violet",
         "rgb":  [
-                    94,
-                    15,
-                    119
+                    99,
+                    54,
+                    102
                 ],
         "color_card_column":  4
     },
@@ -5394,9 +5394,9 @@
         "code":  "793",
         "name":  "Cornflower Blue - Medium",
         "rgb":  [
-                    124,
-                    130,
-                    181
+                    112,
+                    125,
+                    162
                 ],
         "color_card_column":  5
     },
@@ -5405,9 +5405,9 @@
         "code":  "3846",
         "name":  "Bright Turquoise - Light",
         "rgb":  [
-                    94,
-                    204,
-                    236
+                    6,
+                    227,
+                    230
                 ],
         "color_card_column":  6
     },
@@ -5416,9 +5416,9 @@
         "code":  "930",
         "name":  "Antique Blue - Dark",
         "rgb":  [
-                    73,
+                    69,
                     92,
-                    107
+                    113
                 ],
         "color_card_column":  7
     },
@@ -5427,9 +5427,9 @@
         "code":  "927",
         "name":  "Gray Green - Light",
         "rgb":  [
-                    159,
-                    168,
-                    165
+                    189,
+                    203,
+                    203
                 ],
         "color_card_column":  8
     },
@@ -5438,8 +5438,8 @@
         "code":  "3815",
         "name":  "Celadon Green - Dark",
         "rgb":  [
-                    67,
-                    114,
+                    71,
+                    119,
                     89
                 ],
         "color_card_column":  9
@@ -5449,7 +5449,7 @@
         "code":  "986",
         "name":  "Forest Green - Very Dark",
         "rgb":  [
-                    46,
+                    64,
                     82,
                     48
                 ],
@@ -5460,9 +5460,9 @@
         "code":  "935",
         "name":  "Avocado Green - Dark",
         "rgb":  [
-                    56,
-                    58,
-                    42
+                    66,
+                    77,
+                    33
                 ],
         "color_card_column":  11
     },
@@ -5471,9 +5471,9 @@
         "code":  "3013",
         "name":  "Khaki Green - Light",
         "rgb":  [
-                    175,
-                    169,
-                    123
+                    185,
+                    185,
+                    130
                 ],
         "color_card_column":  12
     },
@@ -5482,9 +5482,9 @@
         "code":  "3046",
         "name":  "Yellow Beige - Medium",
         "rgb":  [
-                    206,
-                    176,
-                    116
+                    216,
+                    188,
+                    154
                 ],
         "color_card_column":  13
     },
@@ -5493,9 +5493,9 @@
         "code":  "976",
         "name":  "Golden Brown - Medium",
         "rgb":  [
-                    207,
-                    117,
-                    50
+                    194,
+                    129,
+                    66
                 ],
         "color_card_column":  14
     },
@@ -5505,8 +5505,8 @@
         "name":  "Peach - Light",
         "rgb":  [
                     255,
-                    194,
-                    172
+                    222,
+                    213
                 ],
         "color_card_column":  15
     },
@@ -5515,9 +5515,9 @@
         "code":  "224",
         "name":  "Shell Pink - Very Light",
         "rgb":  [
-                    226,
-                    165,
-                    152
+                    235,
+                    183,
+                    175
                 ],
         "color_card_column":  16
     },
@@ -5526,9 +5526,9 @@
         "code":  "407",
         "name":  "Desert Sand - Dark**PREVIOUSLY 3773**",
         "rgb":  [
-                    183,
-                    113,
-                    89
+                    187,
+                    129,
+                    97
                 ],
         "color_card_column":  17
     },
@@ -5537,9 +5537,9 @@
         "code":  "543",
         "name":  "Beige Brown - Ultra Very Light",
         "rgb":  [
-                    234,
-                    208,
-                    181
+                    242,
+                    227,
+                    206
                 ],
         "color_card_column":  18
     },
@@ -5548,9 +5548,9 @@
         "code":  "842",
         "name":  "Beige Brown - Very Light",
         "rgb":  [
-                    203,
-                    176,
-                    148
+                    209,
+                    186,
+                    161
                 ],
         "color_card_column":  19
     },
@@ -5559,9 +5559,9 @@
         "code":  "535",
         "name":  "Ash Gray - Very Light",
         "rgb":  [
-                    75,
-                    75,
-                    73
+                    99,
+                    100,
+                    88
                 ],
         "color_card_column":  20
     },
@@ -5603,9 +5603,9 @@
         "code":  "498",
         "name":  "Red - Dark",
         "rgb":  [
-                    151,
-                    11,
-                    44
+                    167,
+                    19,
+                    43
                 ],
         "color_card_column":  1
     },
@@ -5614,9 +5614,9 @@
         "code":  "151",
         "name":  "Pink",
         "rgb":  [
-                    255,
-                    203,
-                    215
+                    240,
+                    206,
+                    212
                 ],
         "color_card_column":  2
     },
@@ -5625,9 +5625,9 @@
         "code":  "915",
         "name":  "Plum - Dark",
         "rgb":  [
-                    149,
-                    8,
-                    90
+                    130,
+                    0,
+                    67
                 ],
         "color_card_column":  3
     },
@@ -5636,9 +5636,9 @@
         "code":  "153",
         "name":  "Lilac",
         "rgb":  [
-                    234,
-                    197,
-                    235
+                    230,
+                    204,
+                    217
                 ],
         "color_card_column":  4
     },
@@ -5647,9 +5647,9 @@
         "code":  "3807",
         "name":  "Cornflower Blue",
         "rgb":  [
-                    75,
-                    89,
-                    158
+                    96,
+                    103,
+                    140
                 ],
         "color_card_column":  5
     },
@@ -5658,9 +5658,9 @@
         "code":  "3845",
         "name":  "Bright Turquoise - Medium",
         "rgb":  [
-                    43,
-                    173,
-                    209
+                    4,
+                    196,
+                    202
                 ],
         "color_card_column":  6
     },
@@ -5669,9 +5669,9 @@
         "code":  "3750",
         "name":  "Antique Blue - Very Dark",
         "rgb":  [
-                    29,
-                    69,
-                    82
+                    56,
+                    76,
+                    94
                 ],
         "color_card_column":  7
     },
@@ -5680,9 +5680,9 @@
         "code":  "926",
         "name":  "Gray Green - Medium",
         "rgb":  [
-                    97,
-                    118,
-                    116
+                    152,
+                    174,
+                    174
                 ],
         "color_card_column":  8
     },
@@ -5691,9 +5691,9 @@
         "code":  "561",
         "name":  "Jade - Very Dark",
         "rgb":  [
-                    40,
-                    94,
-                    72
+                    44,
+                    106,
+                    69
                 ],
         "color_card_column":  9
     },
@@ -5702,9 +5702,9 @@
         "code":  "772",
         "name":  "Yellow Green - Very Light",
         "rgb":  [
-                    215,
-                    239,
-                    167
+                    228,
+                    236,
+                    212
                 ],
         "color_card_column":  10
     },
@@ -5713,9 +5713,9 @@
         "code":  "934",
         "name":  "Avocado Green - BLACK",
         "rgb":  [
-                    50,
-                    51,
-                    36
+                    49,
+                    57,
+                    25
                 ],
         "color_card_column":  11
     },
@@ -5724,9 +5724,9 @@
         "code":  "3012",
         "name":  "Khaki Green - Medium",
         "rgb":  [
-                    139,
-                    123,
-                    78
+                    166,
+                    167,
+                    93
                 ],
         "color_card_column":  12
     },
@@ -5735,9 +5735,9 @@
         "code":  "3045",
         "name":  "Yellow Beige - Dark",
         "rgb":  [
-                    175,
-                    129,
-                    82
+                    188,
+                    150,
+                    106
                 ],
         "color_card_column":  13
     },
@@ -5746,9 +5746,9 @@
         "code":  "3826",
         "name":  "Golden Brown",
         "rgb":  [
-                    177,
-                    102,
-                    51
+                    173,
+                    114,
+                    57
                 ],
         "color_card_column":  14
     },
@@ -5757,9 +5757,9 @@
         "code":  "3824",
         "name":  "Apricot - Light",
         "rgb":  [
-                    252,
-                    174,
-                    153
+                    254,
+                    205,
+                    194
                 ],
         "color_card_column":  15
     },
@@ -5768,9 +5768,9 @@
         "code":  "152",
         "name":  "Tawny - Dark",
         "rgb":  [
-                    225,
-                    161,
-                    161
+                    226,
+                    160,
+                    153
                 ],
         "color_card_column":  16
     },
@@ -5779,9 +5779,9 @@
         "code":  "3772",
         "name":  "Desert Sand - Very Dark",
         "rgb":  [
-                    153,
-                    87,
-                    68
+                    160,
+                    108,
+                    80
                 ],
         "color_card_column":  17
     },
@@ -5790,9 +5790,9 @@
         "code":  "3864",
         "name":  "Mocha Beige - Light",
         "rgb":  [
-                    201,
-                    170,
-                    146
+                    203,
+                    182,
+                    156
                 ],
         "color_card_column":  18
     },
@@ -5801,9 +5801,9 @@
         "code":  "841",
         "name":  "Beige Brown - Light",
         "rgb":  [
-                    163,
-                    125,
-                    100
+                    182,
+                    155,
+                    126
                 ],
         "color_card_column":  19
     },
@@ -5812,9 +5812,9 @@
         "code":  "168",
         "name":  "Silver Gray",
         "rgb":  [
-                    177,
-                    174,
-                    183
+                    209,
+                    209,
+                    209
                 ],
         "color_card_column":  20
     },
@@ -5856,9 +5856,9 @@
         "code":  "816",
         "name":  "Garnet",
         "rgb":  [
-                    146,
-                    18,
-                    56
+                    151,
+                    11,
+                    35
                 ],
         "color_card_column":  1
     },
@@ -5867,8 +5867,8 @@
         "code":  "3354",
         "name":  "Dusty Rose - Light",
         "rgb":  [
-                    239,
-                    165,
+                    228,
+                    166,
                     172
                 ],
         "color_card_column":  2
@@ -5889,9 +5889,9 @@
         "code":  "554",
         "name":  "Violet - Light",
         "rgb":  [
-                    220,
-                    156,
-                    222
+                    219,
+                    179,
+                    203
                 ],
         "color_card_column":  4
     },
@@ -5900,9 +5900,9 @@
         "code":  "792",
         "name":  "Cornflower Blue - Dark",
         "rgb":  [
-                    69,
-                    75,
-                    139
+                    85,
+                    91,
+                    123
                 ],
         "color_card_column":  5
     },
@@ -5911,9 +5911,9 @@
         "code":  "3844",
         "name":  "Bright Turquoise - Dark",
         "rgb":  [
-                    31,
-                    127,
-                    160
+                    18,
+                    174,
+                    186
                 ],
         "color_card_column":  6
     },
@@ -5922,9 +5922,9 @@
         "code":  "3768",
         "name":  "Gray Green - Dark",
         "rgb":  [
-                    76,
-                    96,
-                    95
+                    101,
+                    127,
+                    127
                 ],
         "color_card_column":  8
     },
@@ -5933,9 +5933,9 @@
         "code":  "3813",
         "name":  "Blue Green - Light**PREVIOUSLY 504**",
         "rgb":  [
-                    134,
-                    195,
-                    171
+                    178,
+                    212,
+                    189
                 ],
         "color_card_column":  9
     },
@@ -5944,9 +5944,9 @@
         "code":  "3348",
         "name":  "Yellow Green - Light",
         "rgb":  [
-                    190,
-                    223,
-                    116
+                    204,
+                    217,
+                    177
                 ],
         "color_card_column":  10
     },
@@ -5955,9 +5955,9 @@
         "code":  "3364",
         "name":  "Pine Green",
         "rgb":  [
-                    142,
-                    155,
-                    109
+                    131,
+                    151,
+                    95
                 ],
         "color_card_column":  11
     },
@@ -5966,9 +5966,9 @@
         "code":  "3011",
         "name":  "Khaki Green - Dark",
         "rgb":  [
-                    101,
-                    89,
-                    53
+                    137,
+                    138,
+                    88
                 ],
         "color_card_column":  12
     },
@@ -5977,9 +5977,9 @@
         "code":  "167",
         "name":  "Khaki Brown",
         "rgb":  [
-                    133,
-                    93,
-                    49
+                    167,
+                    124,
+                    73
                 ],
         "color_card_column":  13
     },
@@ -5988,9 +5988,9 @@
         "code":  "975",
         "name":  "Golden Brown - Dark",
         "rgb":  [
-                    129,
-                    60,
-                    17
+                    145,
+                    79,
+                    18
                 ],
         "color_card_column":  14
     },
@@ -5999,9 +5999,9 @@
         "code":  "3341",
         "name":  "Apricot",
         "rgb":  [
-                    253,
-                    142,
-                    120
+                    252,
+                    171,
+                    152
                 ],
         "color_card_column":  15
     },
@@ -6010,9 +6010,9 @@
         "code":  "223",
         "name":  "Shell Pink - Light",
         "rgb":  [
-                    187,
-                    104,
-                    100
+                    204,
+                    132,
+                    124
                 ],
         "color_card_column":  16
     },
@@ -6021,9 +6021,9 @@
         "code":  "632",
         "name":  "Desert Sand - Ultra Very Dark",
         "rgb":  [
-                    127,
-                    66,
-                    50
+                    135,
+                    85,
+                    57
                 ],
         "color_card_column":  17
     },
@@ -6032,9 +6032,9 @@
         "code":  "3863",
         "name":  "Mocha Beige - Medium",
         "rgb":  [
-                    148,
-                    114,
-                    93
+                    164,
+                    131,
+                    92
                 ],
         "color_card_column":  18
     },
@@ -6043,9 +6043,9 @@
         "code":  "840",
         "name":  "Beige Brown - Medium",
         "rgb":  [
-                    122,
-                    89,
-                    57
+                    154,
+                    124,
+                    92
                 ],
         "color_card_column":  19
     },
@@ -6054,9 +6054,9 @@
         "code":  "169",
         "name":  "Pewter Gray",
         "rgb":  [
-                    130,
-                    125,
-                    125
+                    132,
+                    132,
+                    132
                 ],
         "color_card_column":  20
     },
@@ -6087,9 +6087,9 @@
         "code":  "815",
         "name":  "Garnet - Medium",
         "rgb":  [
-                    128,
-                    11,
-                    52
+                    135,
+                    7,
+                    31
                 ],
         "color_card_column":  1
     },
@@ -6098,9 +6098,9 @@
         "code":  "3733",
         "name":  "Dusty Rose",
         "rgb":  [
-                    234,
-                    126,
-                    134
+                    232,
+                    135,
+                    155
                 ],
         "color_card_column":  2
     },
@@ -6120,9 +6120,9 @@
         "code":  "553",
         "name":  "Violet",
         "rgb":  [
-                    164,
-                    73,
-                    172
+                    163,
+                    99,
+                    139
                 ],
         "color_card_column":  4
     },
@@ -6131,9 +6131,9 @@
         "code":  "158",
         "name":  "Blue - Dark",
         "rgb":  [
-                    57,
-                    48,
-                    104
+                    76,
+                    82,
+                    110
                 ],
         "color_card_column":  5
     },
@@ -6142,9 +6142,9 @@
         "code":  "924",
         "name":  "Gray Green - Very Dark",
         "rgb":  [
-                    56,
-                    74,
-                    74
+                    86,
+                    106,
+                    106
                 ],
         "color_card_column":  8
     },
@@ -6153,9 +6153,9 @@
         "code":  "503",
         "name":  "Blue Green - Medium",
         "rgb":  [
-                    137,
-                    184,
-                    159
+                    123,
+                    172,
+                    148
                 ],
         "color_card_column":  9
     },
@@ -6164,9 +6164,9 @@
         "code":  "3347",
         "name":  "Yellow Green - Medium",
         "rgb":  [
-                    109,
-                    150,
-                    70
+                    113,
+                    147,
+                    92
                 ],
         "color_card_column":  10
     },
@@ -6175,9 +6175,9 @@
         "code":  "3363",
         "name":  "Pine Green - Medium",
         "rgb":  [
-                    97,
-                    116,
-                    81
+                    114,
+                    130,
+                    86
                 ],
         "color_card_column":  11
     },
@@ -6186,9 +6186,9 @@
         "code":  "372",
         "name":  "Mustard - Light",
         "rgb":  [
-                    173,
-                    149,
-                    100
+                    204,
+                    183,
+                    132
                 ],
         "color_card_column":  12
     },
@@ -6197,9 +6197,9 @@
         "code":  "3340",
         "name":  "Apricot - Medium",
         "rgb":  [
-                    253,
-                    107,
-                    79
+                    255,
+                    131,
+                    111
                 ],
         "color_card_column":  15
     },
@@ -6208,9 +6208,9 @@
         "code":  "3722",
         "name":  "Shell Pink - Medium",
         "rgb":  [
-                    160,
-                    75,
-                    76
+                    188,
+                    108,
+                    100
                 ],
         "color_card_column":  16
     },
@@ -6219,9 +6219,9 @@
         "code":  "3862",
         "name":  "Mocha Beige - Dark",
         "rgb":  [
+                    138,
                     110,
-                    73,
-                    42
+                    78
                 ],
         "color_card_column":  18
     },
@@ -6230,9 +6230,9 @@
         "code":  "839",
         "name":  "Beige Brown - Dark",
         "rgb":  [
-                    90,
-                    60,
-                    45
+                    103,
+                    85,
+                    65
                 ],
         "color_card_column":  19
     },
@@ -6241,9 +6241,9 @@
         "code":  "317",
         "name":  "Pewter Gray",
         "rgb":  [
-                    109,
-                    100,
-                    105
+                    108,
+                    108,
+                    108
                 ],
         "color_card_column":  20
     },
@@ -6263,9 +6263,9 @@
         "code":  "814",
         "name":  "Garnet - Dark",
         "rgb":  [
-                    113,
-                    16,
-                    51
+                    123,
+                    0,
+                    27
                 ],
         "color_card_column":  1
     },
@@ -6274,9 +6274,9 @@
         "code":  "3731",
         "name":  "Dusty Rose - Very Dark",
         "rgb":  [
-                    195,
-                    76,
-                    92
+                    218,
+                    103,
+                    131
                 ],
         "color_card_column":  2
     },
@@ -6296,9 +6296,9 @@
         "code":  "552",
         "name":  "Violet - Medium",
         "rgb":  [
-                    144,
-                    47,
-                    153
+                    128,
+                    58,
+                    107
                 ],
         "color_card_column":  4
     },
@@ -6307,9 +6307,9 @@
         "code":  "791",
         "name":  "Cornflower Blue - Very Dark",
         "rgb":  [
-                    45,
-                    32,
-                    104
+                    70,
+                    69,
+                    99
                 ],
         "color_card_column":  5
     },
@@ -6318,9 +6318,9 @@
         "code":  "3849",
         "name":  "Teal Green - Light",
         "rgb":  [
-                    53,
-                    177,
-                    147
+                    82,
+                    179,
+                    164
                 ],
         "color_card_column":  8
     },
@@ -6329,9 +6329,9 @@
         "code":  "502",
         "name":  "Blue Green",
         "rgb":  [
-                    87,
-                    130,
-                    110
+                    91,
+                    144,
+                    113
                 ],
         "color_card_column":  9
     },
@@ -6340,9 +6340,9 @@
         "code":  "3346",
         "name":  "Hunter Green",
         "rgb":  [
-                    86,
-                    116,
-                    59
+                    64,
+                    106,
+                    58
                 ],
         "color_card_column":  10
     },
@@ -6351,9 +6351,9 @@
         "code":  "3362",
         "name":  "Pine Green - Dark",
         "rgb":  [
-                    73,
-                    82,
-                    60
+                    94,
+                    107,
+                    71
                 ],
         "color_card_column":  11
     },
@@ -6362,9 +6362,9 @@
         "code":  "371",
         "name":  "Mustard",
         "rgb":  [
-                    159,
-                    131,
-                    82
+                    191,
+                    166,
+                    113
                 ],
         "color_card_column":  12
     },
@@ -6374,8 +6374,8 @@
         "name":  "Orange - Bright",
         "rgb":  [
                     253,
-                    72,
-                    12
+                    93,
+                    53
                 ],
         "color_card_column":  15
     },
@@ -6384,9 +6384,9 @@
         "code":  "3721",
         "name":  "Shell Pink - Dark",
         "rgb":  [
-                    147,
-                    59,
-                    61
+                    161,
+                    75,
+                    81
                 ],
         "color_card_column":  16
     },
@@ -6395,9 +6395,9 @@
         "code":  "3031",
         "name":  "Mocha Brown - Very Dark",
         "rgb":  [
-                    66,
-                    48,
-                    20
+                    75,
+                    60,
+                    42
                 ],
         "color_card_column":  18
     },
@@ -6406,9 +6406,9 @@
         "code":  "838",
         "name":  "Beige Brown - Very Dark",
         "rgb":  [
-                    74,
-                    48,
-                    33
+                    89,
+                    73,
+                    55
                 ],
         "color_card_column":  19
     },
@@ -6417,9 +6417,9 @@
         "code":  "413",
         "name":  "Pewter Gray - Dark",
         "rgb":  [
-                    74,
-                    71,
-                    73
+                    86,
+                    86,
+                    86
                 ],
         "color_card_column":  20
     },
@@ -6439,9 +6439,9 @@
         "code":  "3350",
         "name":  "Dusty Rose - Ultra Dark",
         "rgb":  [
-                    170,
-                    57,
-                    73
+                    188,
+                    67,
+                    101
                 ],
         "color_card_column":  2
     },
@@ -6450,9 +6450,9 @@
         "code":  "550",
         "name":  "Violet - Very Dark",
         "rgb":  [
-                    88,
-                    14,
-                    92
+                    92,
+                    24,
+                    78
                 ],
         "color_card_column":  4
     },
@@ -6461,9 +6461,9 @@
         "code":  "3848",
         "name":  "Teal Green - Medium",
         "rgb":  [
-                    32,
-                    126,
-                    114
+                    85,
+                    147,
+                    146
                 ],
         "color_card_column":  8
     },
@@ -6472,9 +6472,9 @@
         "code":  "501",
         "name":  "Blue Green - Dark",
         "rgb":  [
-                    47,
-                    84,
-                    70
+                    57,
+                    111,
+                    82
                 ],
         "color_card_column":  9
     },
@@ -6483,9 +6483,9 @@
         "code":  "3345",
         "name":  "Hunter Green - Dark",
         "rgb":  [
-                    64,
-                    85,
-                    46
+                    27,
+                    89,
+                    21
                 ],
         "color_card_column":  10
     },
@@ -6494,9 +6494,9 @@
         "code":  "370",
         "name":  "Mustard - Medium",
         "rgb":  [
-                    145,
-                    114,
-                    69
+                    184,
+                    157,
+                    100
                 ],
         "color_card_column":  12
     },
@@ -6505,9 +6505,9 @@
         "code":  "606",
         "name":  "Orange-red - Bright",
         "rgb":  [
-                    247,
-                    15,
-                    0
+                    250,
+                    50,
+                    3
                 ],
         "color_card_column":  15
     },
@@ -6516,9 +6516,9 @@
         "code":  "221",
         "name":  "Shell Pink - Very Dark",
         "rgb":  [
-                    121,
-                    38,
-                    49
+                    136,
+                    62,
+                    67
                 ],
         "color_card_column":  16
     },
@@ -6527,9 +6527,9 @@
         "code":  "3799",
         "name":  "Pewter Gray - Very Dark",
         "rgb":  [
-                    57,
-                    57,
-                    61
+                    66,
+                    66,
+                    66
                 ],
         "color_card_column":  20
     },
@@ -6549,9 +6549,9 @@
         "code":  "150",
         "name":  "Red - Bright",
         "rgb":  [
-                    207,
-                    0,
-                    83
+                    171,
+                    2,
+                    73
                 ],
         "color_card_column":  2
     },
@@ -6560,9 +6560,9 @@
         "code":  "3847",
         "name":  "Teal Green - Dark",
         "rgb":  [
-                    24,
-                    99,
-                    88
+                    52,
+                    125,
+                    117
                 ],
         "color_card_column":  8
     },
@@ -6571,9 +6571,9 @@
         "code":  "500",
         "name":  "Blue Green - Very Dark",
         "rgb":  [
-                    29,
-                    54,
-                    42
+                    4,
+                    77,
+                    51
                 ],
         "color_card_column":  9
     },
@@ -6582,9 +6582,9 @@
         "code":  "895",
         "name":  "Hunter Green - Very Dark",
         "rgb":  [
-                    52,
-                    75,
-                    46
+                    27,
+                    83,
+                    0
                 ],
         "color_card_column":  10
     },
